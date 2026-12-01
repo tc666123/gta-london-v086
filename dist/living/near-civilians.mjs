@@ -1,0 +1,251 @@
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+
+const limits={low:0,mid:2,balanced:2,high:3,cinematic:3};
+const acquireDistance=12;
+const releaseDistance=18;
+const walkMetresPerSecond=1.3;
+const modelPaths=[0,1].map(lod=>new URL(`../assets/models/people/sam-lod${lod}.glb`,import.meta.url).href);
+const reactionJoints=['head','spine_03','pelvis','upperarm_l','upperarm_r','lowerarm_l','lowerarm_r',
+ 'thigh_l','thigh_r','calf_l','calf_r'];
+const supportRadii={head:.095,spine_03:.18,pelvis:.15,foot_l:.048,foot_r:.048,hand_l:.031,hand_r:.031};
+
+function idleFromWalk(walk){
+ const tracks=walk.tracks.map(track=>{
+  const sample=track.createInterpolant();
+  const average=sample.evaluate(0).slice();
+  const quaternion=track.ValueTypeName==='quaternion';
+  const rotation=quaternion?new THREE.Quaternion().fromArray(average):null;
+  const nextRotation=quaternion?new THREE.Quaternion():null;
+  for(let phase=1;phase<8;phase++){
+   const next=sample.evaluate(walk.duration*phase/8);
+   if(quaternion)rotation.slerp(nextRotation.fromArray(next),1/(phase+1));
+   else for(let i=0;i<average.length;i++)average[i]+=(next[i]-average[i])/(phase+1);
+  }
+  if(quaternion)rotation.toArray(average);
+  return new track.constructor(track.name,[0],average);
+ });
+ return new THREE.AnimationClip('Standing from the relaxed walk',1,tracks);
+}
+
+function createVariant(asset){
+ const model=clone(asset.scene);
+ model.visible=false;
+ model.traverse(object=>{
+  if(!object.isSkinnedMesh)return;
+  object.castShadow=true;
+  object.receiveShadow=true;
+  // Animated extremities and the prone pose can leave the import's bind-pose bounds.
+  object.frustumCulled=false;
+ });
+ const mixer=new THREE.AnimationMixer(model);
+ const walk=mixer.clipAction(asset.walk).play();
+ const idle=mixer.clipAction(asset.idle).play();
+ const joints={};
+ for(const name of new Set([...reactionJoints,...Object.keys(supportRadii)]))joints[name]=model.getObjectByName(name);
+ const base=reactionJoints.map(name=>({bone:joints[name],quaternion:new THREE.Quaternion()}));
+ return {model,mixer,walk,idle,joints,base};
+}
+
+function createSlot(assets,parent){
+ const root=new THREE.Group();root.visible=false;
+ const body=new THREE.Group();root.add(body);parent.add(root);
+ const variants=assets.map(createVariant);
+ for(const variant of variants)body.add(variant.model);
+ return {root,body,variants,ped:null,lod:1,walkBlend:0,downAge:0,wasDown:false,health:100,flinch:0,selected:false};
+}
+
+function release(slot){
+ if(slot.ped)slot.ped.highVisual=false;
+ slot.ped=null;
+ slot.root.visible=false;
+}
+
+function assign(slot,ped,lod){
+ slot.ped=ped;
+ slot.lod=lod;
+ slot.walkBlend=ped.walking===false?0:1;
+ slot.health=ped.health??100;
+ slot.flinch=0;
+ slot.wasDown=false;
+ slot.downAge=0;
+ slot.selected=false;
+ for(const variant of slot.variants){
+  variant.model.visible=false;
+  variant.walk.reset().play();
+  variant.walk.time=((ped.phase||0)/(2*Math.PI))*variant.walk.getClip().duration;
+  variant.idle.reset().play();
+ }
+}
+
+function isEligible(ped,world,time){
+ if(ped.style!=='man'||!Number.isFinite(ped.x)||!Number.isFinite(ped.z))return false;
+ const down=(ped.downUntil||0)>time||ped.health===0;
+ return !(ped.hasUmbrella&&(world?.rain||0)>.18&&!down&&ped.state!=='fleeing');
+}
+
+function distanceSquared(ped,camera){
+ return (ped.x-camera.position.x)**2+((ped.y||0)+.85-camera.position.y)**2+(ped.z-camera.position.z)**2;
+}
+
+function chooseActors(slots,budget,peds,camera,world,time){
+ const present=new Set(peds);
+ const active=new Set();
+ for(const slot of slots.slice(0,budget)){
+  if(!slot.ped)continue;
+  if(!present.has(slot.ped))release(slot);
+  else active.add(slot.ped);
+ }
+ const candidates=[];
+ const view=camera.getWorldDirection(new THREE.Vector3());
+ for(const ped of peds){
+  if(active.has(ped)||!isEligible(ped,world,time))continue;
+  const distance=distanceSquared(ped,camera);
+  if(distance>acquireDistance**2)continue;
+  const ahead=(ped.x-camera.position.x)*view.x+(ped.z-camera.position.z)*view.z;
+  candidates.push({ped,distance,priority:distance*(ahead>0?1:3)});
+ }
+ candidates.sort((a,b)=>a.priority-b.priority);
+ for(const slot of slots.slice(0,budget)){
+  if(slot.ped||!candidates.length)continue;
+  const next=candidates.shift();
+  assign(slot,next.ped,next.distance<7**2?0:1);
+ }
+}
+
+const supportPoint=new THREE.Vector3();
+const armTarget=new THREE.Vector3(),armOrigin=new THREE.Vector3();
+const armDirection=new THREE.Vector3(),armGoal=new THREE.Vector3();
+const armDelta=new THREE.Quaternion(),armWorld=new THREE.Quaternion(),armParent=new THREE.Quaternion();
+
+function aimJoint(bone,child,target,blend){
+ bone.getWorldPosition(armOrigin);
+ child.getWorldPosition(armDirection).sub(armOrigin).normalize();
+ armGoal.copy(target).sub(armOrigin).normalize();
+ armDelta.setFromUnitVectors(armDirection,armGoal);
+ bone.getWorldQuaternion(armWorld);
+ bone.parent.getWorldQuaternion(armParent).invert();
+ bone.quaternion.slerp(armParent.multiply(armDelta.multiply(armWorld)),blend);
+}
+
+function foldArm(body,joints,side,sign,blend){
+ const upper=joints[`upperarm_${side}`],lower=joints[`lowerarm_${side}`],hand=joints[`hand_${side}`];
+ aimJoint(upper,lower,body.localToWorld(armTarget.set(sign*.16,1.09,.05)),blend);
+ aimJoint(lower,hand,body.localToWorld(armTarget.set(sign*.04,.98,.15)),blend);
+}
+
+function poseActor(slot,dt,camera,world,time){
+ const ped=slot.ped;
+ const distance=distanceSquared(ped,camera);
+ const lod=slot.lod===0?Number(distance>8.7**2):Number(distance>6.8**2);
+ const variant=slot.variants[lod];
+ const oldVariant=slot.variants[slot.lod];
+ if(slot.selected&&lod!==slot.lod){
+  variant.walk.time=oldVariant.walk.time;
+  oldVariant.model.visible=false;
+ }
+ slot.lod=lod;
+ const health=ped.health??100;
+ const dead=health<=0;
+ const down=dead||(ped.downUntil||0)>time;
+ if(health<slot.health)slot.flinch=1;
+ slot.flinch=Math.max(0,slot.flinch-dt*4.5);
+ slot.health=health;
+ if(down){
+  if(!slot.wasDown)slot.downAge=slot.selected?0:1;
+  slot.downAge+=dt;
+ }
+ slot.wasDown=down;
+ const descent=down?THREE.MathUtils.smoothstep(slot.downAge,0,.38):0;
+ const recovery=dead?1:THREE.MathUtils.smoothstep((ped.downUntil||0)-time,0,.52);
+ const fall=descent*recovery;
+ const phase=ped.phase||0;
+ const side=phase<Math.PI?1:-1;
+ const walk=ped.walking!==false&&!down;
+ slot.walkBlend=THREE.MathUtils.damp(slot.walkBlend,Number(walk),9,dt);
+ const panic=(ped.panicUntil||0)>time?1.8:1;
+ variant.walk.setEffectiveWeight(slot.walkBlend).setEffectiveTimeScale(
+  Math.max(0,(ped.v||0)*(1+(world?.rain||0)*.2)*panic/walkMetresPerSecond)
+ );
+ variant.idle.setEffectiveWeight(1-slot.walkBlend);
+ // Remove last frame's rotation offsets before the mixer updates its pose.
+ if(variant.hasBase)for(const {bone,quaternion} of variant.base)bone.quaternion.copy(quaternion);
+ variant.mixer.update(dt);
+ for(const {bone,quaternion} of variant.base)quaternion.copy(bone.quaternion);
+ variant.hasBase=true;
+ const j=variant.joints;
+ const sway=Math.sin(time*1.65+phase)*(1-slot.walkBlend)*(1-fall);
+ j.spine_03.rotateZ(sway*.025-slot.flinch*.17*side);
+ j.head.rotateY(sway*.05+slot.flinch*.25*side);
+ j.upperarm_l.rotateX(-slot.flinch*.23);
+ j.upperarm_r.rotateX(-slot.flinch*.31);
+ j.thigh_l.rotateX(fall*.2);j.thigh_r.rotateX(fall*.34);
+ j.calf_l.rotateX(-fall*.28);j.calf_r.rotateX(-fall*.54);
+ const ground=ped.y||0;
+ slot.root.position.set(ped.x,ground,ped.z);
+ slot.root.rotation.y=ped.yaw||0;
+ slot.root.scale.set(ped.width||1,ped.height||1,ped.width||1);
+ slot.body.rotation.set(-slot.flinch*.15*(1-fall),0,Math.PI*.5*fall*side);
+ // Averaging the authored gait for the idle stance lifts its soles by 2.25 cm.
+ slot.body.position.set(0,-.0225*(1-slot.walkBlend)*(1-fall),0);
+ if(fall>0){
+  foldArm(slot.body,j,'l',1,fall);
+  foldArm(slot.body,j,'r',-1,fall);
+ }
+ if(fall>.25){
+  // Use the lowest supporting joint to keep the torso, head and limbs above the pavement.
+  let minimum=ground;
+  for(const [name,radius] of Object.entries(supportRadii)){
+   j[name].getWorldPosition(supportPoint);
+   minimum=Math.min(minimum,supportPoint.y-radius);
+  }
+  slot.body.position.y+=(ground-minimum)*THREE.MathUtils.smoothstep(fall,.25,.68)/slot.root.scale.y;
+ }
+ variant.model.visible=true;
+ slot.root.visible=true;
+ slot.selected=true;
+ ped.highVisual=true;
+}
+
+let sharedAssets;
+async function loadCivilianAssets(){
+ if(!sharedAssets){const loader=new GLTFLoader();sharedAssets=Promise.all(modelPaths.map(async url=>{const gltf=await loader.loadAsync(url);const walk=gltf.animations.find(clip=>clip.name==='Walk_Relaxed');if(!walk||[...reactionJoints,...Object.keys(supportRadii)].some(name=>!gltf.scene.getObjectByName(name)))throw new Error('Civilian pose joints missing');return {scene:gltf.scene,walk,idle:idleFromWalk(walk)}})).catch(error=>{sharedAssets=null;throw error});}
+ return sharedAssets;
+}
+export async function createCivilianHost(){
+ const assets=await loadCivilianAssets(),v=createVariant(assets[0]);v.model.visible=true;v.walk.setEffectiveWeight(0);v.idle.setEffectiveWeight(1);v.model.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(v.model),scale=1.77/(bounds.max.y-bounds.min.y);const root=new THREE.Group();root.add(v.model);v.model.scale.setScalar(scale);v.model.position.y=-bounds.min.y*scale;
+ return {root,update(dt){v.mixer.update(Math.min(dt,.08));const chest=v.joints.spine_03;if(chest)chest.rotation.x+=Math.sin(performance.now()*.0015)*.008;}};
+}
+export async function installNearCivilians(scene,{quality=()=> 'mid',getPeds=()=>[],blocked=()=>false}={}){
+ const loader=new GLTFLoader();
+ let assets;
+ try{
+  assets=await loadCivilianAssets();
+ }catch(error){
+  console.warn('Nearby civilian model unavailable; using city pedestrian meshes.',error);
+  return {update(){}};
+ }
+ const pool=new THREE.Group();pool.name='Nearby skinned civilians';scene.add(pool);
+ const slots=Array.from({length:3},()=>createSlot(assets,pool));
+ let untilSelection=0,previousBudget=0;
+ return {update(dt,camera,peds=getPeds(),world={},time=0){
+  const budget=blocked()?0:(limits[quality()]??2);
+  const elapsed=Math.min(.10,Math.max(0,dt||0));
+  for(let i=0;i<slots.length;i++){
+   const slot=slots[i];
+   if(slot.ped&&(i>=budget||!isEligible(slot.ped,world,time)||distanceSquared(slot.ped,camera)>releaseDistance**2)){
+    release(slot);untilSelection=0;
+   }
+  }
+  if(!budget){previousBudget=0;return;}
+  untilSelection-=elapsed;
+  if(untilSelection<=0||budget!==previousBudget){
+   chooseActors(slots,budget,peds,camera,world,time);
+   untilSelection=.18;
+  }
+  previousBudget=budget;
+  for(const slot of slots)if(slot.ped)poseActor(slot,elapsed,camera,world,time);
+ }};
+}

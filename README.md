@@ -1,0 +1,1 @@
+GTA London 0.8.6 public static build. Original geometry and textures preserved; large GLB repackaged losslessly into glTF external buffers. Phone relay/local APIs unavailable on static hosting.

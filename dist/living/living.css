@@ -1,0 +1,19 @@
+#ll-open{position:fixed;left:16px;top:70px;z-index:30;background:#143b50;border-color:#6e9aab;letter-spacing:.08em;font-weight:600}
+#ll-panel{position:fixed;right:16px;top:16px;bottom:26px;width:326px;overflow:auto;z-index:50;background:rgba(19,35,43,.96);border:1px solid #6e8993;border-radius:10px;padding:18px;box-shadow:0 10px 40px #0008;user-select:text;font-size:12px}
+#ll-panel[hidden]{display:none}#ll-panel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#ll-panel h2{font-family:Georgia,'Microsoft YaHei',serif;font-size:23px;font-weight:400;margin:0;color:#e6e3d9}#ll-panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:#a8c7d1;margin:18px 0 10px;border-top:1px solid #45616d;padding-top:12px}
+#ll-panel label{display:block;margin:8px 0;color:#dae2e5}#ll-panel input:not([type=checkbox]),#ll-panel select{display:block;width:100%;margin-top:5px;background:#263e49;color:#f1f1e8;border:1px solid #66808b;padding:5px;border-radius:4px;font:inherit;color-scheme:dark}
+#ll-panel input[type=range]{padding:0;accent-color:#d0d5b1}#ll-panel button{margin:3px 3px 3px 0;font-size:12px}#ll-panel button:focus-visible,#ll-open:focus-visible{outline:2px solid #ffe4a0;outline-offset:2px}
+#ll-panel .ll-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ll-panel .ll-note{font-size:11px;line-height:1.5;color:#a7bdc7}#ll-status{font:11px/1.6 Consolas,monospace;color:#d1dbd8;white-space:pre-line;min-height:50px}
+#ll-photo-strip{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:55;padding:9px 15px;background:#102a35e8;border:1px solid #86a0a8;border-radius:5px;color:#e3e1d3;pointer-events:none;white-space:nowrap;letter-spacing:.03em;font-size:12px}
+#ll-photo-strip[hidden]{display:none}.ll-clean #topbar,.ll-clean #side,.ll-clean #mapwrap,.ll-clean #help,.ll-clean #bottom,.ll-clean #street,.ll-clean #drivehud,.ll-clean #speedo,.ll-clean #clock,.ll-clean .lbl,.ll-clean #crosshair,.ll-clean #lockhint{display:none!important}
+.ll-hide-tools #ll-panel,.ll-hide-tools #ll-open,.ll-hide-tools #ll-photo-strip{visibility:hidden}
+.ll-clean #mission,.ll-clean #mission-banner,.ll-clean #wanted,.ll-clean #police-alert,.ll-clean #speedo2,.ll-clean #twop-btn,.ll-clean #phone-btn,.ll-clean #fps,.ll-clean #toast,.ll-clean #crt{display:none!important}
+body.ll-clean::after{display:none!important}
+.ll-clean #dispatch,.ll-clean #view-huds,.ll-clean #edge-arrows,.ll-clean #join-overlay{display:none!important}
+.ll-immersive #side,.ll-immersive .lbl,.ll-immersive #fps{display:none!important}
+.ll-immersive #mapwrap{width:190px}
+.ll-immersive #dispatch{top:auto;bottom:120px;width:min(480px,65vw);font-size:13px}
+.ll-immersive #dispatch .d-head{font-size:10px}
+.ll-immersive #help{font-size:11px;max-width:390px;opacity:.8}
+@media(max-width:700px){#ll-panel{width:min(326px,calc(100vw - 24px));right:12px;top:12px}#ll-open{top:auto;bottom:16px}#ll-photo-strip{bottom:62px;font-size:10px}}

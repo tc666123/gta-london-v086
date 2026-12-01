@@ -1,0 +1,15 @@
+{
+  "licence": "Project-authored original geometry",
+  "scale": "metres",
+  "realWorldClaim": "fictional interior",
+  "lods": [
+    {
+      "lod": 0,
+      "file": "civic-archive-lod0.glb"
+    },
+    {
+      "lod": 1,
+      "file": "civic-archive-lod1.glb"
+    }
+  ]
+}

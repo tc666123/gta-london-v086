@@ -1,0 +1,91 @@
+.location-banner {
+  position: fixed;
+  z-index: 7;
+  inset-inline-start: max(clamp(.95rem, 2vw, 1.75rem), env(safe-area-inset-left));
+  top: max(clamp(7.5rem, 17vh, 9.75rem), calc(var(--location-objective-bottom, 0px) + .7rem));
+  max-width: min(28rem, calc(100vw - 2rem));
+  padding: .75rem clamp(.75rem, 2vw, 1.35rem) .8rem .75rem;
+  pointer-events: none;
+  user-select: none;
+  color: #f8efdc;
+  opacity: 0;
+  background: linear-gradient(90deg, #111919e8, #111919bd 66%, #11191900);
+  text-shadow: 0 1px 8px #080c0a;
+}
+
+.location-banner[data-active] {
+  animation: location-banner-in .5s cubic-bezier(.2, .7, .2, 1) both,
+    location-banner-out .55s ease-in calc(var(--location-duration) - .55s) forwards;
+}
+
+.location-banner::before {
+  content: '';
+  display: block;
+  height: 1px;
+  width: clamp(2.75rem, 9vw, 5.5rem);
+  margin-bottom: .53rem;
+  background: linear-gradient(90deg, #ebcd8a, #9e8150 68%, #9e815000);
+  transform-origin: left;
+}
+
+.location-banner[data-active]::before {
+  animation: location-banner-line .55s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.location-banner-title {
+  font: 400 clamp(1rem, 2.35vw, 1.65rem)/1.15 Georgia, 'Times New Roman', serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.location-banner-description {
+  margin-top: .24rem;
+  color: #dfc999;
+  font: 500 clamp(.67rem, 1.2vw, .78rem)/1.35 'Segoe UI', sans-serif;
+  letter-spacing: .08em;
+}
+
+.location-banner-description:empty {
+  display: none;
+}
+
+.ll-clean .location-banner,
+.ll-hide-tools .location-banner,
+.hidden-ui .location-banner,
+.in-interior .location-banner,
+.terrain-inspect .location-banner,
+.ex-map-open .location-banner {
+  visibility: hidden;
+}
+
+@keyframes location-banner-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes location-banner-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes location-banner-line {
+  from { transform: scaleX(.16); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-banner[data-active] {
+    animation: location-banner-fade .2s linear both,
+      location-banner-out .2s linear calc(var(--location-duration) - .2s) forwards;
+  }
+
+  .location-banner[data-active]::before {
+    animation: none;
+  }
+
+  @keyframes location-banner-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

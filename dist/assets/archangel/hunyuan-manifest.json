@@ -1,0 +1,293 @@
+{
+  "source": "archangel.glb",
+  "sourceScale": 4.648896190330624,
+  "footOffset": 0.095,
+  "hoodHeight": 1.975,
+  "parts": {
+    "HunyuanBody": {
+      "sourceFaces": 1957186,
+      "gameFaces": 580000,
+      "vertices": 542791
+    },
+    "HunyuanSword": {
+      "sourceFaces": 40670,
+      "gameFaces": 23999,
+      "vertices": 15785
+    }
+  },
+  "textureSize": 4096,
+  "rig": "Preserved surface-geodesic body weights; seven articulated wing controls per side; inferred anatomical pivots",
+  "rigBones": [
+    {
+      "name": "Pelvis",
+      "parent": null,
+      "head": [
+        0,
+        1.06,
+        0.12
+      ]
+    },
+    {
+      "name": "Chest",
+      "parent": null,
+      "head": [
+        0,
+        1.18,
+        0
+      ]
+    },
+    {
+      "name": "Hood",
+      "parent": "Chest",
+      "head": [
+        0,
+        1.75,
+        0.16
+      ]
+    },
+    {
+      "name": "WingL",
+      "parent": "Chest",
+      "head": [
+        0.3,
+        1.65,
+        0.015
+      ]
+    },
+    {
+      "name": "ArmL",
+      "parent": "Chest",
+      "head": [
+        0.29,
+        1.6,
+        0.17
+      ]
+    },
+    {
+      "name": "ElbowL",
+      "parent": "ArmL",
+      "head": [
+        0.4,
+        1.33,
+        0.24
+      ]
+    },
+    {
+      "name": "ThighL",
+      "parent": null,
+      "head": [
+        0.115,
+        1.08,
+        0.12
+      ]
+    },
+    {
+      "name": "ShinL",
+      "parent": "ThighL",
+      "head": [
+        0.105,
+        0.51,
+        0.14
+      ]
+    },
+    {
+      "name": "TrainL",
+      "parent": "Chest",
+      "head": [
+        0.16,
+        1.02,
+        0.02
+      ]
+    },
+    {
+      "name": "WingR",
+      "parent": "Chest",
+      "head": [
+        -0.3,
+        1.65,
+        0.015
+      ]
+    },
+    {
+      "name": "ArmR",
+      "parent": "Chest",
+      "head": [
+        -0.29,
+        1.6,
+        0.17
+      ]
+    },
+    {
+      "name": "ElbowR",
+      "parent": "ArmR",
+      "head": [
+        -0.4,
+        1.33,
+        0.24
+      ]
+    },
+    {
+      "name": "ThighR",
+      "parent": null,
+      "head": [
+        -0.115,
+        1.08,
+        0.12
+      ]
+    },
+    {
+      "name": "ShinR",
+      "parent": "ThighR",
+      "head": [
+        -0.105,
+        0.51,
+        0.14
+      ]
+    },
+    {
+      "name": "TrainR",
+      "parent": "Chest",
+      "head": [
+        -0.16,
+        1.02,
+        0.02
+      ]
+    },
+    {
+      "name": "WingUpperL",
+      "parent": "WingL",
+      "head": [
+        0.58,
+        1.75,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "WingElbowL",
+      "parent": "WingUpperL",
+      "head": [
+        1.13,
+        1.86,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "WingWristL",
+      "parent": "WingElbowL",
+      "head": [
+        1.76,
+        2.08,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "PrimaryFeathersL",
+      "parent": "WingWristL",
+      "head": [
+        2.13,
+        2.25,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "SecondaryFeathersL",
+      "parent": "WingElbowL",
+      "head": [
+        1.34,
+        1.57,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "CovertsL",
+      "parent": "WingUpperL",
+      "head": [
+        0.75,
+        1.73,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "WingUpperR",
+      "parent": "WingR",
+      "head": [
+        -0.58,
+        1.75,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "WingElbowR",
+      "parent": "WingUpperR",
+      "head": [
+        -1.13,
+        1.86,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "WingWristR",
+      "parent": "WingElbowR",
+      "head": [
+        -1.76,
+        2.08,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "PrimaryFeathersR",
+      "parent": "WingWristR",
+      "head": [
+        -2.13,
+        2.25,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "SecondaryFeathersR",
+      "parent": "WingElbowR",
+      "head": [
+        -1.34,
+        1.57,
+        0.015
+      ],
+      "inferred": true
+    },
+    {
+      "name": "CovertsR",
+      "parent": "WingUpperR",
+      "head": [
+        -0.75,
+        1.73,
+        0.015
+      ],
+      "inferred": true
+    }
+  ],
+  "rigVertices": 544093,
+  "rigRevision": "7ab82761ed69",
+  "flightRigVersion": "articulated-v1",
+  "geometryFile": "archangel-flight.gltf",
+  "embeddedRig": true,
+  "clips": [
+    "Flight_braking",
+    "Flight_climb",
+    "Flight_descent",
+    "Flight_fly",
+    "Flight_glide",
+    "Flight_hover",
+    "Flight_landing",
+    "Flight_takeoff",
+    "Flight_turn"
+  ]
+}

@@ -1,0 +1,180 @@
+[
+  {
+    "name": "Somerset House",
+    "id": "game-building-3605",
+    "x": -164.99,
+    "z": 63.1,
+    "osCoverage": 0.856,
+    "heightSource": "levels tag",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Palace of Westminster",
+    "id": "game-building-4260",
+    "x": -587.58,
+    "z": 1347.55,
+    "osCoverage": 0.939,
+    "heightSource": "levels tag",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Westminster Abbey",
+    "id": "game-building-521",
+    "x": -789.24,
+    "z": 1345.55,
+    "osCoverage": 0.936,
+    "heightSource": "levels tag",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Elizabeth Tower",
+    "id": "game-building-323",
+    "x": -594.1,
+    "z": 1202.15,
+    "osCoverage": 0.734,
+    "heightSource": "height tag",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Strand Tandoori",
+    "id": "game-building-4027",
+    "x": -534.27,
+    "z": 150.0,
+    "osCoverage": 1.0,
+    "heightSource": "levels tag",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Royal Courts of Justice",
+    "id": "game-building-21070",
+    "x": 192.83,
+    "z": -302.55,
+    "osCoverage": 0.919,
+    "heightSource": "runtime estimate",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "St Martin-in-the-Fields",
+    "id": "game-building-3654",
+    "x": -739.7,
+    "z": 297.35,
+    "osCoverage": 0.847,
+    "heightSource": "runtime estimate",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Savoy Hotel",
+    "id": "game-building-4002",
+    "x": -311.12,
+    "z": 154.7,
+    "osCoverage": 0.937,
+    "heightSource": "runtime estimate",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Novotel London Waterloo",
+    "id": "game-building-289",
+    "x": -187.28,
+    "z": 1891.8,
+    "osCoverage": 0.998,
+    "heightSource": "levels tag",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "St Clement Danes",
+    "id": "game-building-16063",
+    "x": 150.4,
+    "z": -180.35,
+    "osCoverage": 0.916,
+    "heightSource": "runtime estimate",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Wilde Aparthotels Covent Garden",
+    "id": "game-building-4139",
+    "x": -436.14,
+    "z": 180.5,
+    "osCoverage": 0.836,
+    "heightSource": "runtime estimate",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Royal Opera Arcade",
+    "id": "game-building-2204",
+    "x": -1120.56,
+    "z": 408.15,
+    "osCoverage": 0.885,
+    "heightSource": "runtime estimate",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "The Adelphi",
+    "id": "game-building-3931",
+    "x": -429.6,
+    "z": 268.05,
+    "osCoverage": 1.0,
+    "heightSource": "runtime estimate",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "The County Hall North Block",
+    "id": "game-building-4211",
+    "x": -56.82,
+    "z": 1023.4,
+    "osCoverage": 0.9,
+    "heightSource": "height tag",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Whitehall Telephone Exchange",
+    "id": "game-building-2815",
+    "x": -736.01,
+    "z": 511.75,
+    "osCoverage": 0.878,
+    "heightSource": "runtime estimate",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Senate House",
+    "id": "game-building-15987",
+    "x": -847.59,
+    "z": -1057.05,
+    "osCoverage": 0.956,
+    "heightSource": "runtime estimate",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Victoria Tower",
+    "id": "game-building-573",
+    "x": -648.5,
+    "z": 1465.05,
+    "osCoverage": 0.974,
+    "heightSource": "height tag",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Temple Station",
+    "id": "game-building-6549",
+    "x": 154.08,
+    "z": 44.75,
+    "osCoverage": 0.899,
+    "heightSource": "levels tag",
+    "source": "retained OSM position cross-checked against OS; visual inspection required"
+  },
+  {
+    "name": "Wellington Barracks",
+    "id": "game-building-1",
+    "x": -1461.55,
+    "z": 1341.8,
+    "osCoverage": 0.657,
+    "heightSource": "runtime estimate"
+  },
+  {
+    "name": "NIOC House",
+    "id": "game-building-2",
+    "x": -999.0,
+    "z": 1350.9,
+    "osCoverage": 0.884,
+    "heightSource": "levels tag"
+  }
+]

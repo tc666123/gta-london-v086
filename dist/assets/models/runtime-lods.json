@@ -1,0 +1,74 @@
+[
+  {
+    "name": "runtime",
+    "source": "tree_small_02/tree_small_02.gltf",
+    "tool": "gltfpack 1.0 (MIT)",
+    "arguments": [
+      "-si",
+      0.025,
+      "-se",
+      0.01,
+      "-sp",
+      "-tr"
+    ],
+    "triangles": 52360,
+    "files": [
+      {
+        "file": "tree_small_02/runtime.gltf",
+        "sha256": "951d24a232cf130fe90b0dfb4b1c4e95dd4e8afe8df8ad9c318c3081bb5bb19d"
+      },
+      {
+        "file": "tree_small_02/runtime.bin",
+        "sha256": "43e78282393245af2c54897c8fb8d246cb2783bd05ff60094017adedcce3b8fb"
+      }
+    ]
+  },
+  {
+    "name": "mid",
+    "source": "tree_small_02/tree_small_02.gltf",
+    "tool": "gltfpack 1.0 (MIT)",
+    "arguments": [
+      "-si",
+      0.006,
+      "-se",
+      0.025,
+      "-sp",
+      "-tr"
+    ],
+    "triangles": 12958,
+    "files": [
+      {
+        "file": "tree_small_02/mid.gltf",
+        "sha256": "0333a08c9163d9f09b2a565d88fdc6cd7fcf73401f21d9e906d1614e57ae597a"
+      },
+      {
+        "file": "tree_small_02/mid.bin",
+        "sha256": "7558bad8bcd013e94a196cab3d158442e104af5aac70c4489adcf50a23d08127"
+      }
+    ]
+  },
+  {
+    "name": "far",
+    "source": "tree_small_02/tree_small_02.gltf",
+    "tool": "gltfpack 1.0 (MIT)",
+    "arguments": [
+      "-si",
+      0.0015,
+      "-se",
+      0.05,
+      "-sp",
+      "-tr"
+    ],
+    "triangles": 3480,
+    "files": [
+      {
+        "file": "tree_small_02/far.gltf",
+        "sha256": "7193688f5a14abb05143abfabc400150ce7e328c8104148ab00269e0b358ff76"
+      },
+      {
+        "file": "tree_small_02/far.bin",
+        "sha256": "8edea94cd5dec1fd864e84cee64b513f5221cf4da5d2d7c9d647f51ba8bfbcda"
+      }
+    ]
+  }
+]

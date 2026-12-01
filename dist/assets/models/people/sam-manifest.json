@@ -1,0 +1,29 @@
+{
+  "name": "Relaxed walk - Sam 3D Person, Animated",
+  "author": "Innerscene Corp",
+  "source": "https://www.innerscene.com/tools/library/3d-parts/relaxed-walk-sam-3d-person-animated-732f1206",
+  "sourceDownload": "https://www.innerscene.com/api/library/relaxed-walk-sam-3d-person-animated-732f1206/download",
+  "sourceSha256": "fbf6558ff408b6c5d12c82a5aaa506e07ec796f963a9ac1d4b9c88a39b0fd429",
+  "licence": "CC0-1.0",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "lod0": {
+    "triangles": 44246,
+    "bytes": 4487060,
+    "sha256": "f3fd4e758fafb98a24f463343a88c85478d7913192e47ae38e0ee2499da654fe",
+    "joints": 56,
+    "walkSeconds": 2,
+    "primitives": 14,
+    "heightMetres": 1.6984,
+    "texturesMaxPx": 1024
+  },
+  "lod1": {
+    "triangles": 12306,
+    "bytes": 1740164,
+    "sha256": "788f1fcb065911ef723a65ca5cc1e758543107cb128e18bc972b365f510b9b73",
+    "joints": 56,
+    "walkSeconds": 2,
+    "primitives": 14,
+    "heightMetres": 1.7013,
+    "texturesMaxPx": 512
+  }
+}

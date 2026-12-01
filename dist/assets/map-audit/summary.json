@@ -1,0 +1,1634 @@
+{
+  "date": "2026-11-29",
+  "gameRadius": 2000,
+  "origin": [
+    51.5115,
+    -0.116
+  ],
+  "worldAxes": {
+    "x": "east",
+    "z": "south",
+    "unit": "metre"
+  },
+  "osArchiveSha256": "0271ac90feaf041d9af7b1f3bab0ec99765e6f843d6f9e24c50500e2a25bb418",
+  "osArchiveMd5": "94c08ba6f3d9ce4a3b36339fc01b9334",
+  "osSourceCrs": "EPSG:27700",
+  "transformDescription": "unavailable until proj_trans is called",
+  "transformReportedAccuracyMetres": -1.0,
+  "osFeatures": 6040,
+  "osBuildings": 2408,
+  "gameBuildings": 21651,
+  "buildingParts": 6684,
+  "explicitHeights": 4267,
+  "untraceableOsmIds": 21651,
+  "osBuildingArea": 5195554,
+  "osmOverlapOfOsArea": 0.8641,
+  "disagreements": [
+    {
+      "x": -703.9,
+      "z": 1669.4,
+      "osArea": 6572.9,
+      "osmCoverage": 0.54,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1163.4,
+      "z": 643.0,
+      "osArea": 6200.8,
+      "osmCoverage": 0.575,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 711.0,
+      "z": -377.8,
+      "osArea": 5544.4,
+      "osmCoverage": 0.129,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1028.1,
+      "z": 1424.1,
+      "osArea": 5302.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 49.3,
+      "z": -1771.5,
+      "osArea": 4282.1,
+      "osmCoverage": 0.564,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 176.2,
+      "z": -1593.5,
+      "osArea": 2974.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 421.8,
+      "z": -1211.2,
+      "osArea": 2214.9,
+      "osmCoverage": 0.533,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 494.6,
+      "z": -1324.9,
+      "osArea": 2029.7,
+      "osmCoverage": 0.592,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -26.1,
+      "z": 783.4,
+      "osArea": 1791.6,
+      "osmCoverage": 0.399,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 944.8,
+      "z": -1708.4,
+      "osArea": 1708.6,
+      "osmCoverage": 0.379,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 115.0,
+      "z": 1905.5,
+      "osArea": 1679.0,
+      "osmCoverage": 0.464,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1066.5,
+      "z": 784.6,
+      "osArea": 1632.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 55.1,
+      "z": 1972.3,
+      "osArea": 1335.8,
+      "osmCoverage": 0.585,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1115.8,
+      "z": 1278.9,
+      "osArea": 1289.7,
+      "osmCoverage": 0.445,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1236.3,
+      "z": -394.2,
+      "osArea": 1270.6,
+      "osmCoverage": 0.339,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 149.8,
+      "z": -1546.9,
+      "osArea": 1093.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1360.1,
+      "z": 1386.1,
+      "osArea": 1060.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 122.0,
+      "z": -926.6,
+      "osArea": 1036.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 540.6,
+      "z": 397.0,
+      "osArea": 969.7,
+      "osmCoverage": 0.305,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 179.6,
+      "z": -1171.1,
+      "osArea": 965.3,
+      "osmCoverage": 0.463,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 417.7,
+      "z": 652.6,
+      "osArea": 871.4,
+      "osmCoverage": 0.548,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 303.6,
+      "z": 1573.8,
+      "osArea": 843.7,
+      "osmCoverage": 0.598,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1034.9,
+      "z": 1006.0,
+      "osArea": 834.3,
+      "osmCoverage": 0.574,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -235.5,
+      "z": -1507.0,
+      "osArea": 759.9,
+      "osmCoverage": 0.53,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1422.5,
+      "z": -1306.0,
+      "osArea": 709.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 175.5,
+      "z": -1250.2,
+      "osArea": 699.6,
+      "osmCoverage": 0.587,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1007.9,
+      "z": 1704.3,
+      "osArea": 698.2,
+      "osmCoverage": 0.552,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1374.6,
+      "z": 1291.6,
+      "osArea": 675.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 317.8,
+      "z": 476.6,
+      "osArea": 641.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 545.2,
+      "z": 600.4,
+      "osArea": 574.3,
+      "osmCoverage": 0.593,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 704.8,
+      "z": 829.7,
+      "osArea": 571.7,
+      "osmCoverage": 0.454,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 696.7,
+      "z": 789.8,
+      "osArea": 516.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 417.7,
+      "z": 433.5,
+      "osArea": 475.0,
+      "osmCoverage": 0.472,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 229.7,
+      "z": -1220.1,
+      "osArea": 468.2,
+      "osmCoverage": 0.279,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 666.0,
+      "z": -262.6,
+      "osArea": 415.1,
+      "osmCoverage": 0.017,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 670.1,
+      "z": -1457.3,
+      "osArea": 390.1,
+      "osmCoverage": 0.477,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 225.6,
+      "z": -1843.5,
+      "osArea": 389.3,
+      "osmCoverage": 0.591,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 163.2,
+      "z": 1453.2,
+      "osArea": 352.3,
+      "osmCoverage": 0.389,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 967.0,
+      "z": 519.9,
+      "osArea": 334.9,
+      "osmCoverage": 0.504,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 15.0,
+      "z": 1623.1,
+      "osArea": 330.2,
+      "osmCoverage": 0.573,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 175.8,
+      "z": -1522.6,
+      "osArea": 288.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 15.1,
+      "z": 1583.0,
+      "osArea": 272.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1243.4,
+      "z": -1424.6,
+      "osArea": 266.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1784.9,
+      "z": 634.5,
+      "osArea": 263.1,
+      "osmCoverage": 0.596,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 46.4,
+      "z": 1747.5,
+      "osArea": 262.5,
+      "osmCoverage": 0.432,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 976.9,
+      "z": 1060.3,
+      "osArea": 249.6,
+      "osmCoverage": 0.598,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 682.9,
+      "z": 814.0,
+      "osArea": 223.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 36.7,
+      "z": -673.5,
+      "osArea": 216.8,
+      "osmCoverage": 0.246,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -109.7,
+      "z": 618.4,
+      "osArea": 216.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 647.2,
+      "z": -1169.8,
+      "osArea": 214.7,
+      "osmCoverage": 0.166,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 239.9,
+      "z": -1285.0,
+      "osArea": 204.5,
+      "osmCoverage": 0.573,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 885.7,
+      "z": 1090.0,
+      "osArea": 194.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 647.2,
+      "z": 1648.3,
+      "osArea": 184.6,
+      "osmCoverage": 0.576,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -121.8,
+      "z": -1195.4,
+      "osArea": 180.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -307.0,
+      "z": 274.5,
+      "osArea": 174.9,
+      "osmCoverage": 0.003,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1081.7,
+      "z": 51.6,
+      "osArea": 174.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1703.6,
+      "z": 632.5,
+      "osArea": 173.8,
+      "osmCoverage": 0.454,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1465.0,
+      "z": 783.6,
+      "osArea": 173.4,
+      "osmCoverage": 0.115,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -728.4,
+      "z": 1484.6,
+      "osArea": 170.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -461.0,
+      "z": 668.1,
+      "osArea": 167.3,
+      "osmCoverage": 0.396,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -977.5,
+      "z": 1116.1,
+      "osArea": 163.9,
+      "osmCoverage": 0.485,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -620.9,
+      "z": 1891.2,
+      "osArea": 163.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 49.2,
+      "z": 776.1,
+      "osArea": 161.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 942.7,
+      "z": 996.5,
+      "osArea": 160.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -58.3,
+      "z": 1459.6,
+      "osArea": 158.7,
+      "osmCoverage": 0.594,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1408.5,
+      "z": 1330.6,
+      "osArea": 156.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 742.6,
+      "z": 849.2,
+      "osArea": 155.9,
+      "osmCoverage": 0.433,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 813.6,
+      "z": 1820.5,
+      "osArea": 153.3,
+      "osmCoverage": 0.497,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -253.0,
+      "z": -1769.7,
+      "osArea": 152.0,
+      "osmCoverage": 0.589,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1077.1,
+      "z": 1316.4,
+      "osArea": 151.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -869.3,
+      "z": -323.4,
+      "osArea": 148.9,
+      "osmCoverage": 0.372,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 157.1,
+      "z": 1681.5,
+      "osArea": 148.5,
+      "osmCoverage": 0.383,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 129.8,
+      "z": 1560.2,
+      "osArea": 140.1,
+      "osmCoverage": 0.575,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -362.3,
+      "z": 345.5,
+      "osArea": 139.6,
+      "osmCoverage": 0.484,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -17.2,
+      "z": 1471.6,
+      "osArea": 137.1,
+      "osmCoverage": 0.491,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -111.2,
+      "z": -1648.6,
+      "osArea": 131.1,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 707.3,
+      "z": 649.6,
+      "osArea": 130.8,
+      "osmCoverage": 0.418,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -54.2,
+      "z": -139.4,
+      "osArea": 130.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -373.3,
+      "z": 259.8,
+      "osArea": 127.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1926.5,
+      "z": 81.7,
+      "osArea": 126.3,
+      "osmCoverage": 0.534,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 718.3,
+      "z": -1501.8,
+      "osArea": 124.9,
+      "osmCoverage": 0.027,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -398.5,
+      "z": 390.9,
+      "osArea": 119.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 198.0,
+      "z": 817.3,
+      "osArea": 116.8,
+      "osmCoverage": 0.36,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1315.7,
+      "z": -682.2,
+      "osArea": 116.6,
+      "osmCoverage": 0.254,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 754.6,
+      "z": 829.9,
+      "osArea": 115.5,
+      "osmCoverage": 0.454,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -942.9,
+      "z": -1209.7,
+      "osArea": 115.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 30.7,
+      "z": 1562.6,
+      "osArea": 110.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1148.2,
+      "z": -1183.6,
+      "osArea": 109.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 775.8,
+      "z": 1655.1,
+      "osArea": 109.4,
+      "osmCoverage": 0.511,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1014.1,
+      "z": 1058.8,
+      "osArea": 106.9,
+      "osmCoverage": 0.448,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1534.5,
+      "z": -973.4,
+      "osArea": 104.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1087.1,
+      "z": 1212.3,
+      "osArea": 103.1,
+      "osmCoverage": 0.482,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1523.3,
+      "z": 896.5,
+      "osArea": 102.9,
+      "osmCoverage": 0.53,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -597.6,
+      "z": 1027.0,
+      "osArea": 101.7,
+      "osmCoverage": 0.234,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -527.8,
+      "z": -1921.5,
+      "osArea": 100.6,
+      "osmCoverage": 0.544,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -619.9,
+      "z": 1505.8,
+      "osArea": 99.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1082.3,
+      "z": 1232.1,
+      "osArea": 94.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1297.5,
+      "z": 682.2,
+      "osArea": 94.2,
+      "osmCoverage": 0.469,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 143.8,
+      "z": 1400.9,
+      "osArea": 93.9,
+      "osmCoverage": 0.534,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1035.2,
+      "z": -585.4,
+      "osArea": 93.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -529.5,
+      "z": 1084.0,
+      "osArea": 90.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 206.2,
+      "z": -1854.2,
+      "osArea": 90.5,
+      "osmCoverage": 0.285,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1144.5,
+      "z": 1401.0,
+      "osArea": 90.0,
+      "osmCoverage": 0.567,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1547.1,
+      "z": 864.2,
+      "osArea": 89.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 338.4,
+      "z": 1639.8,
+      "osArea": 88.9,
+      "osmCoverage": 0.396,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -532.3,
+      "z": 1130.1,
+      "osArea": 86.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 677.8,
+      "z": -1293.7,
+      "osArea": 86.2,
+      "osmCoverage": 0.55,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 461.4,
+      "z": 1648.0,
+      "osArea": 84.6,
+      "osmCoverage": 0.491,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1971.2,
+      "z": -330.6,
+      "osArea": 84.2,
+      "osmCoverage": 0.31,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 960.7,
+      "z": 801.9,
+      "osArea": 83.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -41.0,
+      "z": -529.2,
+      "osArea": 82.8,
+      "osmCoverage": 0.595,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 492.6,
+      "z": -240.6,
+      "osArea": 81.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -87.9,
+      "z": 583.2,
+      "osArea": 80.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -37.1,
+      "z": -1886.9,
+      "osArea": 79.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -814.8,
+      "z": -1542.0,
+      "osArea": 79.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 801.9,
+      "z": -1803.8,
+      "osArea": 77.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -469.5,
+      "z": 468.5,
+      "osArea": 75.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1176.2,
+      "z": 1469.9,
+      "osArea": 73.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 517.6,
+      "z": 10.1,
+      "osArea": 72.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -385.8,
+      "z": 368.7,
+      "osArea": 72.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -394.2,
+      "z": 496.4,
+      "osArea": 71.1,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 597.8,
+      "z": 833.5,
+      "osArea": 70.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -293.7,
+      "z": -968.4,
+      "osArea": 70.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1968.2,
+      "z": 316.1,
+      "osArea": 70.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 167.7,
+      "z": -1928.5,
+      "osArea": 70.3,
+      "osmCoverage": 0.427,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 510.9,
+      "z": -1509.2,
+      "osArea": 67.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -671.1,
+      "z": -1526.7,
+      "osArea": 67.1,
+      "osmCoverage": 0.544,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -382.1,
+      "z": 471.7,
+      "osArea": 66.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1183.0,
+      "z": 487.8,
+      "osArea": 65.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -415.3,
+      "z": -1261.4,
+      "osArea": 65.8,
+      "osmCoverage": 0.006,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 11.9,
+      "z": 488.8,
+      "osArea": 64.8,
+      "osmCoverage": 0.284,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 119.5,
+      "z": 1553.5,
+      "osArea": 64.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 278.5,
+      "z": -1182.8,
+      "osArea": 63.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -309.3,
+      "z": -303.3,
+      "osArea": 63.6,
+      "osmCoverage": 0.598,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 141.3,
+      "z": -1263.5,
+      "osArea": 62.9,
+      "osmCoverage": 0.151,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -118.6,
+      "z": 188.9,
+      "osArea": 62.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1122.0,
+      "z": -1419.3,
+      "osArea": 62.1,
+      "osmCoverage": 0.535,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 680.3,
+      "z": -1144.0,
+      "osArea": 61.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 345.8,
+      "z": 69.0,
+      "osArea": 61.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 35.6,
+      "z": 1549.0,
+      "osArea": 61.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -322.5,
+      "z": 1971.6,
+      "osArea": 60.4,
+      "osmCoverage": 0.001,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -94.0,
+      "z": 1367.3,
+      "osArea": 59.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1368.1,
+      "z": 926.7,
+      "osArea": 58.9,
+      "osmCoverage": 0.265,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -121.3,
+      "z": -1669.6,
+      "osArea": 58.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 690.1,
+      "z": -1424.6,
+      "osArea": 58.8,
+      "osmCoverage": 0.254,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -280.2,
+      "z": -351.6,
+      "osArea": 58.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 96.9,
+      "z": 891.2,
+      "osArea": 58.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 599.8,
+      "z": 74.4,
+      "osArea": 58.0,
+      "osmCoverage": 0.449,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 11.1,
+      "z": 1303.5,
+      "osArea": 57.9,
+      "osmCoverage": 0.514,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -574.1,
+      "z": -885.2,
+      "osArea": 57.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 235.1,
+      "z": 76.2,
+      "osArea": 56.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -522.0,
+      "z": -987.9,
+      "osArea": 55.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1315.6,
+      "z": 1430.2,
+      "osArea": 55.4,
+      "osmCoverage": 0.283,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1958.4,
+      "z": 301.1,
+      "osArea": 55.1,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -66.1,
+      "z": 163.4,
+      "osArea": 55.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1183.2,
+      "z": 1107.1,
+      "osArea": 54.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 845.4,
+      "z": 649.4,
+      "osArea": 54.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 773.7,
+      "z": 367.1,
+      "osArea": 54.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1053.3,
+      "z": -605.7,
+      "osArea": 54.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 176.7,
+      "z": 1972.3,
+      "osArea": 53.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1234.0,
+      "z": -1078.2,
+      "osArea": 53.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1510.0,
+      "z": 674.7,
+      "osArea": 53.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 902.6,
+      "z": 1094.3,
+      "osArea": 52.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 35.9,
+      "z": 1589.5,
+      "osArea": 51.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 933.7,
+      "z": 775.1,
+      "osArea": 51.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 724.1,
+      "z": -1862.8,
+      "osArea": 51.4,
+      "osmCoverage": 0.487,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -196.0,
+      "z": 232.2,
+      "osArea": 50.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -94.2,
+      "z": -1287.3,
+      "osArea": 50.6,
+      "osmCoverage": 0.003,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1537.1,
+      "z": 1019.2,
+      "osArea": 50.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1314.8,
+      "z": -1050.5,
+      "osArea": 50.3,
+      "osmCoverage": 0.296,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1324.9,
+      "z": 10.5,
+      "osArea": 49.3,
+      "osmCoverage": 0.596,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 224.4,
+      "z": 1671.2,
+      "osArea": 48.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -198.2,
+      "z": 1218.7,
+      "osArea": 48.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -237.2,
+      "z": -1327.0,
+      "osArea": 48.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1131.9,
+      "z": 378.4,
+      "osArea": 48.4,
+      "osmCoverage": 0.345,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 289.5,
+      "z": 1902.7,
+      "osArea": 48.1,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -968.8,
+      "z": 644.8,
+      "osArea": 47.6,
+      "osmCoverage": 0.42,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 58.5,
+      "z": 1526.0,
+      "osArea": 46.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 301.1,
+      "z": 1764.9,
+      "osArea": 46.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 942.6,
+      "z": -1759.8,
+      "osArea": 46.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1441.4,
+      "z": 748.1,
+      "osArea": 46.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 547.3,
+      "z": 1325.4,
+      "osArea": 45.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1317.2,
+      "z": 1343.7,
+      "osArea": 43.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 580.9,
+      "z": 1795.4,
+      "osArea": 43.9,
+      "osmCoverage": 0.442,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 675.7,
+      "z": 1497.2,
+      "osArea": 43.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 395.1,
+      "z": 1140.6,
+      "osArea": 43.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -255.6,
+      "z": -1645.6,
+      "osArea": 43.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 333.0,
+      "z": -1424.7,
+      "osArea": 42.8,
+      "osmCoverage": 0.243,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1044.5,
+      "z": 1491.3,
+      "osArea": 42.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -8.7,
+      "z": 1344.5,
+      "osArea": 42.1,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -295.9,
+      "z": 1721.4,
+      "osArea": 41.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 275.3,
+      "z": 716.4,
+      "osArea": 40.9,
+      "osmCoverage": 0.559,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -24.8,
+      "z": -1672.4,
+      "osArea": 40.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -969.5,
+      "z": 760.7,
+      "osArea": 40.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 252.4,
+      "z": -1974.9,
+      "osArea": 40.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1743.3,
+      "z": 975.3,
+      "osArea": 40.1,
+      "osmCoverage": 0.515,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1242.9,
+      "z": -1429.2,
+      "osArea": 40.1,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -984.4,
+      "z": 941.9,
+      "osArea": 40.0,
+      "osmCoverage": 0.204,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -97.8,
+      "z": 588.4,
+      "osArea": 39.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 131.8,
+      "z": 1627.4,
+      "osArea": 39.7,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 673.5,
+      "z": -1865.4,
+      "osArea": 39.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 163.5,
+      "z": 1988.7,
+      "osArea": 39.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -387.2,
+      "z": -1624.4,
+      "osArea": 38.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 227.7,
+      "z": -1179.8,
+      "osArea": 38.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 921.6,
+      "z": 1388.7,
+      "osArea": 38.8,
+      "osmCoverage": 0.505,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -344.5,
+      "z": -589.5,
+      "osArea": 38.3,
+      "osmCoverage": 0.413,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 917.2,
+      "z": 1516.6,
+      "osArea": 38.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1004.8,
+      "z": 1231.1,
+      "osArea": 37.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -994.3,
+      "z": 901.2,
+      "osArea": 37.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1538.1,
+      "z": -1043.7,
+      "osArea": 37.7,
+      "osmCoverage": 0.533,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1071.1,
+      "z": 927.8,
+      "osArea": 37.5,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -358.3,
+      "z": -1576.4,
+      "osArea": 37.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1657.0,
+      "z": -890.8,
+      "osArea": 36.8,
+      "osmCoverage": 0.441,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 358.6,
+      "z": -983.6,
+      "osArea": 36.4,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1380.8,
+      "z": 1098.0,
+      "osArea": 36.3,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -151.6,
+      "z": 1989.2,
+      "osArea": 36.3,
+      "osmCoverage": 0.556,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -522.2,
+      "z": -1903.0,
+      "osArea": 36.2,
+      "osmCoverage": 0.527,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1023.1,
+      "z": -1546.7,
+      "osArea": 36.0,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 237.2,
+      "z": 1513.0,
+      "osArea": 35.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1040.6,
+      "z": 461.3,
+      "osArea": 35.9,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -1879.8,
+      "z": 562.9,
+      "osArea": 35.8,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 969.8,
+      "z": 787.2,
+      "osArea": 35.6,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": -735.5,
+      "z": 1543.4,
+      "osArea": 35.2,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 1579.3,
+      "z": 1197.9,
+      "osArea": 35.1,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    },
+    {
+      "x": 296.2,
+      "z": 2.1,
+      "osArea": 35.1,
+      "osmCoverage": 0.0,
+      "classification": "source disagreement; inspect before patching"
+    }
+  ],
+  "terrain": {
+    "source": "Environment Agency LIDAR Composite DTM 1m (2022)",
+    "service": "https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wcs",
+    "coverage": "13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m",
+    "license": "Open Government Licence v3.0",
+    "attribution": "\u00a9 Environment Agency copyright and/or database right 2022. All rights reserved.",
+    "sourceCrs": "EPSG:27700",
+    "sourceResolutionMetres": 1,
+    "runtimeStepMetres": 2,
+    "size": 801,
+    "x0": -800,
+    "z0": -800,
+    "latitude": 51.5115,
+    "longitude": -0.116,
+    "heightScale": 0.01,
+    "heightDatum": "Ordnance Datum Newlyn",
+    "min": -31.413000106811523,
+    "max": 26.530000686645508,
+    "referenceHeight": 8.235000610351562,
+    "sourceSha256": "d4038f0058833d61c900eca2fcc4e929eadee4ec3ad1d4708359b2178d93ec01",
+    "sha256": "01cec5da193e465f8334eb2bff654d9fb18deaca306678fe467299b7c6bfcebc",
+    "runtimeFile": "strand-dtm-2m.bin",
+    "status": "Loaded for geographic inspection; city-wide terrain/collision migration not enabled by default"
+  },
+  "limits": [
+    "OS generalised footprints are a cross-check, not survey truth",
+    "Original OSM IDs were discarded by the historical processor",
+    "DTM available only in the central 1.6 km square; terrain remains inspection only",
+    "Generated facades and roof styles need visual verification"
+  ],
+  "source": "https://api.os.uk/downloads/v1/products/OpenMapLocal/downloads?area=TQ"
+}

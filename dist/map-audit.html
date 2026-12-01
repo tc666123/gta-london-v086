@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GTA London · 地图校核</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#11191e;color:#e3ded1;font:14px/1.5 system-ui}canvas{width:100vw;height:100vh;display:block;touch-action:none}aside{position:fixed;left:20px;top:20px;bottom:20px;width:min(330px,calc(100vw - 40px));background:#14202aeb;border:1px solid #9d865b80;padding:20px;overflow:auto;pointer-events:auto}h1{font:26px Georgia,serif;margin:0 0 14px}label{display:block;margin:8px 0}a{color:#dcc28a}select,button{background:#25313a;border:1px solid #8b8273;color:inherit;padding:8px;width:100%;margin:5px 0}#detail{white-space:pre-wrap;font:12px/1.6 ui-monospace,monospace}small{color:#a6b8c0}#status{color:#d4bd85}</style>
+<canvas id="map"></canvas><aside><h1>London · 地图校核</h1><p id="status">载入独立轮廓…</p><label><input id="osm" type="checkbox" checked> OSM 保留轮廓 · 金色</label><label><input id="os" type="checkbox" checked> OS OpenMap Local · 青色</label><label><input id="repairs" type="checkbox" checked> 主体未覆盖区域 · 红色</label><select id="points" aria-label="地理校验点"></select><button id="reset">全图</button><a href="./?lang=zh">进入游戏</a><p id="detail">拖动平移，滚轮缩放，点击建筑查看来源与高度。</p><small>轮廓差异需结合资料与实景复核。高度来自 OSM 或运行时估计，非 OS 高度测量。<br>© OpenStreetMap contributors · ODbL<br>Contains Ordnance Survey data © Crown copyright and database right 2026 · OGL v3<br>地形尚未迁移到全城碰撞系统。</small></aside>
+<script type="module">
+const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d');let cx=0,cz=0,scale=.17,drag=null;
+const [osm,os,summary,points,repairs]=await Promise.all(['osm-buildings.geojson','os-local.geojson','summary.json','checkpoints.json','building-repairs.json'].map(name=>fetch('./assets/map-audit/'+name).then(r=>{if(!r.ok)throw Error(name);return r.json()})));
+$('status').textContent=summary.gameBuildings+' 条保留建筑记录 · '+summary.osBuildings+' 处 OS 建筑轮廓';
+points.forEach((p,i)=>$('points').add(new Option(p.name,i)));
+const world=(x,y)=>[(x-canvas.width/2-140)/scale+cx,(y-canvas.height/2)/scale+cz];
+const screen=(x,z)=>[(x-cx)*scale+canvas.width/2+140,(z-cz)*scale+canvas.height/2];
+function ring(r){r.forEach(([x,z],i)=>{const p=screen(x,z);i?ctx.lineTo(...p):ctx.moveTo(...p)});ctx.closePath()}
+function geometry(g){ctx.beginPath();if(g.type==='Polygon')g.coordinates.forEach(ring);else if(g.type==='MultiPolygon')g.coordinates.forEach(poly=>poly.forEach(ring));else if(g.type==='LineString'){g.coordinates.forEach(([x,z],i)=>{const p=screen(x,z);i?ctx.lineTo(...p):ctx.moveTo(...p)})}else if(g.type==='MultiLineString')g.coordinates.forEach(r=>geometry({type:'LineString',coordinates:r}));ctx.stroke()}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.lineWidth=1;for(const [id,data,color] of [['os',os,'#46bec3'],['osm',osm,'#dbb879']])if($(id).checked){ctx.strokeStyle=color;for(const f of data.features)geometry(f.geometry)}if($('repairs').checked){ctx.strokeStyle='#dd765d';for(const p of repairs)geometry(p.geometry)}ctx.fillStyle='#f7df9b';for(const p of points){const q=screen(p.x,p.z);ctx.fillRect(q[0]-2,q[1]-2,4,4)}
+ const player=window.opener?.game?.player?.pos;if(player){const p=screen(player.x,player.z);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(...p,5,0,7);ctx.fill()}}
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;draw()}addEventListener('resize',resize);resize();
+for(const id of ['osm','os','repairs'])$(id).onchange=draw;
+$('points').onchange=()=>{const p=points[$('points').value];cx=p.x;cz=p.z;scale=2.3;$('detail').textContent=JSON.stringify(p,null,2);draw()};$('reset').onclick=()=>{cx=cz=0;scale=.17;draw()};
+canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,total:0};canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dz=e.clientY-drag.y;cx-=dx/scale;cz-=dz/scale;drag={x:e.clientX,y:e.clientY,total:drag.total+Math.hypot(dx,dz)};draw()};
+function inside(p,r){let result=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [x,z]=r[i],[a,b]=r[j];if((z>p[1])!==(b>p[1])&&p[0]<(a-x)*(p[1]-z)/(b-z)+x)result=!result}return result}
+canvas.onpointerup=e=>{if(drag?.total<5){const p=world(e.clientX,e.clientY),found=osm.features.find(f=>f.geometry.type==='Polygon'&&inside(p,f.geometry.coordinates[0])&&!f.geometry.coordinates.slice(1).some(r=>inside(p,r)));$('detail').textContent=found?JSON.stringify(found.properties,null,2):'此处未命中保留 OSM 建筑轮廓。'}drag=null};
+canvas.onwheel=e=>{e.preventDefault();const p=world(e.clientX,e.clientY);scale=Math.max(.05,Math.min(15,scale*Math.exp(-e.deltaY*.001)));const q=world(e.clientX,e.clientY);cx+=p[0]-q[0];cz+=p[1]-q[1];draw()};
+</script></html>
