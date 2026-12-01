@@ -177,7 +177,7 @@
   #report .r-close{margin-top:10px;font-size:13px;color:#666}
 </style>
 <link rel="stylesheet" href="living/edition.css">
-<link rel="stylesheet" href="living/divine-ui.css?v=0882">
+<link rel="stylesheet" href="living/divine-ui.css?v=0883">
 <link rel="stylesheet" href="living/location-banner.css">
 </head>
 <body>
@@ -185,10 +185,16 @@
  <div class="edition-art" aria-hidden="true"></div>
  <header><span>GTA LONDON</span><span>伦敦 · 斯特兰德</span></header>
  <main><p>THE ARCHANGEL EDITION</p><h1><small>GTA</small>London</h1><h2 data-ui-zh="翼临伦敦" data-ui-en="The Archangel">翼临伦敦</h2>
- <div class="load-status"><div id="loadmsg" role="status">正在载入伦敦街区…</div><div class="bar"><i id="loadbar"></i></div></div>
+ <div class="load-status"><div id="loadmsg" role="status">正在载入伦敦街区…</div><div class="bar" style="height:5px;background:#88714755"><i id="loadbar"></i></div></div>
  <div id="edition-actions" hidden><button id="edition-play">进入伦敦 <span>↗</span></button><button id="edition-view">角色图鉴</button></div></main>
  <footer><span>STRAND &nbsp; / &nbsp; WC2</span><span>0.8.8 &nbsp;·&nbsp; SACRED LONDON</span></footer>
 </section>
+<script>
+(()=>{let bytes=0,active=0,done=0,last=Date.now();const get=()=>document.getElementById('loading');function update(){const root=get();if(!root)return;let box=document.getElementById('boot-transfer');if(!box){box=document.createElement('div');box.id='boot-transfer';box.style.cssText='margin-top:12px;font:12px/1.7 system-ui;color:#e3d4b2';root.querySelector('.load-status').append(box)}box.textContent=active?'正在下载 '+(bytes/1048576).toFixed(1)+' MB · '+active+' 个资源':done?'已下载 '+(bytes/1048576).toFixed(1)+' MB · 正在构建场景':'正在连接游戏资源…';}
+function fail(message){const root=get();if(!root)return;root.classList.add('boot-failed');document.getElementById('loadmsg').textContent='加载未完成：'+message;let b=document.getElementById('boot-retry');if(!b){b=document.createElement('button');b.id='boot-retry';b.textContent='重新连接并加载 / Retry';b.style.cssText='display:block;margin-top:16px;padding:12px 18px;background:#29251b;color:#f2deb0;border:1px solid #cbb37c;cursor:pointer';b.onclick=()=>{const u=new URL(location.href);u.searchParams.set('reconnect',Date.now());location.replace(u)};root.querySelector('.load-status').append(b)}}
+const original=fetch.bind(window);window.fetch=async function(input,options){let resource=false;try{resource=new URL(typeof input==='string'?input:input.url,location.href).pathname.includes('/assets/')}catch{}if(!resource)return original(input,options);active++;last=Date.now();update();try{const response=await original(input,options);if(!response.ok||!response.body){active--;update();return response}const reader=response.body.getReader();const stream=new ReadableStream({async pull(controller){try{const item=await reader.read();if(item.done){active--;done++;update();controller.close();return}bytes+=item.value.byteLength;last=Date.now();update();controller.enqueue(item.value)}catch(e){active--;controller.error(e);update()}},cancel(reason){active--;return reader.cancel(reason)}});return new Response(stream,{status:response.status,statusText:response.statusText,headers:response.headers})}catch(e){active--;update();throw e}};
+window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本下载失败，请检查网络后重试');else if(e.message)fail(e.message)},true);window.addEventListener('unhandledrejection',e=>fail(String(e.reason?.message||e.reason)));window.addEventListener('gta-boot-error',e=>fail(e.detail));const timer=setInterval(()=>{if(!get()){clearInterval(timer);return}update();if(active&&Date.now()-last>25000){document.getElementById('boot-transfer').textContent='网络响应较慢 · 已下载 '+(bytes/1048576).toFixed(1)+' MB';if(Date.now()-last>65000)fail('资源下载停滞，可重新连接；不会清除存档')}},1200);update();})();
+</script>
 <script type="module" src="living/cinematic-loading.mjs?v=0882"></script>
 <div id="app"></div>
 <div id="ui">
@@ -3055,7 +3061,7 @@ function exposeAPI(){window.CityWorld={THREE,scene,camera,renderer,
     available:s.slots.filter(p=>vehicles.some(v=>v.docked&&!v.held&&(v.px-p.x)**2+(v.pz-p.z)**2<0.25)).length})),
   player:DRIVE,setMode,spawnCar:(x,z)=>{if(mode==='drive')return spawnCar(x,z);setMode('drive',DRIVE.kind,{x,z});return mode==='drive';},onUpdate:fn=>{MOD_HOOKS.push(fn);return ()=>{const i=MOD_HOOKS.indexOf(fn);if(i>=0)MOD_HOOKS.splice(i,1);};}};
   window.dispatchEvent(new Event('cityworld-ready'));}
-init().catch(e=>{console.error(e);document.getElementById('loadmsg').textContent=i18n('loadFail')+e.message;});
+init().catch(e=>{window.dispatchEvent(new CustomEvent('gta-boot-error',{detail:e.message}));console.error(e);document.getElementById('loadmsg').textContent=i18n('loadFail')+e.message;});
 </script>
 </body>
 </html>
