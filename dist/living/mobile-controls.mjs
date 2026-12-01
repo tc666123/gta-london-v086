@@ -1,4 +1,4 @@
-import {uiText} from './sacred-experience.mjs?v=088';
+import {uiText} from './sacred-experience.mjs?v=0881';
 export function installMobileControls(L,kb,getPlayer,canvas,attack){
  if(!matchMedia('(pointer: coarse)').matches&&!new URLSearchParams(location.search).has('touch'))return;
  document.body.classList.add('touch-input');canvas.style.touchAction='none';
@@ -23,7 +23,7 @@ export function installMobileControls(L,kb,getPlayer,canvas,attack){
  }
  const labels={flight:['飞行','Fly'],interact:['交互','Interact'],aim:['瞄准','Aim'],attack:['攻击','Attack'],weapons:['装备','Weapons'],view:['视角','View'],up:['上升','Up'],down:['下降','Down'],sprint:['加速','Boost']};
  function translate(){for(const [id,words]of Object.entries(labels)){const b=root.querySelector('[data-touch='+id+']');b.textContent=uiText(...words);b.setAttribute('aria-label',uiText(...words))}root.querySelector('.touch-tip').textContent=uiText('左侧移动 · 右侧拖动视角 · 长按近战蓄力','Left: move · Drag right: look · Hold melee to charge');}
- translate();addEventListener('gta-ui-language',translate);addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});setTimeout(()=>root.querySelector('.touch-tip').classList.add('quiet'),14000);
- let visible=false;L.W.onUpdate(()=>{const context=L.context(),on=['ON_FOOT','AIMING','INTERIOR','DRIVING'].includes(context);if(on!==visible){visible=on;root.hidden=!on;if(!on)reset()}const flying=!!getPlayer()?.flight;root.querySelector('[data-touch=down]').hidden=!flying;root.querySelector('[data-touch=up]').textContent=flying?uiText('上升','Up'):L.drive.getMode()==='walk'?uiText('跃升','Jump'):uiText('制动','Brake');root.querySelector('[data-touch=aim]').setAttribute('aria-pressed',String(!!L.aiming));root.querySelector('[data-touch=flight]').hidden=context==='DRIVING'||context==='INTERIOR';});
+ translate();addEventListener('gta-ui-language',translate);addEventListener('blur',reset);addEventListener('orientationchange',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});setTimeout(()=>root.querySelector('.touch-tip').classList.add('quiet'),14000);
+ let visible=false;L.W.onUpdate(()=>{const context=L.context(),on=['ON_FOOT','AIMING','INTERIOR','DRIVING'].includes(context);if(on!==visible){visible=on;root.hidden=!on;if(!on)reset()}const flying=!!getPlayer()?.flight;root.querySelector('[data-touch=flight]').textContent=flying?uiText('降落','Land'):uiText('飞行','Fly');root.querySelector('[data-touch=down]').hidden=!flying;root.querySelector('[data-touch=up]').textContent=flying?uiText('上升','Up'):L.drive.getMode()==='walk'?uiText('跃升','Jump'):uiText('制动','Brake');root.querySelector('[data-touch=aim]').setAttribute('aria-pressed',String(!!L.aiming));root.querySelector('[data-touch=flight]').hidden=context==='DRIVING'||context==='INTERIOR';});
  root.hidden=true;return {reset,state:()=>({x,y,lookX,lookY,keys:[...virtual],attacking:!!repeat||held!==null})};
 }
