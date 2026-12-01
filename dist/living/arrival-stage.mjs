@@ -24,7 +24,7 @@ export function arrivalStage(renderer,avatar,worldControls,backdrop){
  const esc=e=>{if(study&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();leaveStudy()}};addEventListener('keydown',esc,true);
  const render=stamp=>{
   if(stopped)return;request=requestAnimationFrame(render);
-  if(stamp-last<1000/30||document.hidden||document.getElementById('wardrobe-frame'))return;
+  if(stamp-last<1000/30||document.hidden||document.getElementById('wardrobe-frame')||(!study&&overlay.classList.contains('has-cinematic')))return;
   const dt=Math.min(.05,last?(stamp-last)/1000:.033);last=stamp;time+=dt;
   const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();
   const wide=w>800;if(!study){camera.position.set(.25,1.43,wide?8.4:10.5);camera.lookAt(wide?-.72:.3,1.42,0);}

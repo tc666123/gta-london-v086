@@ -1,0 +1,45 @@
+[
+  {
+    "file": "arrival.webp",
+    "reference": "codex-clipboard-30b8f87a-0f8e-4090-a6f3-9b2ac5d456be.png",
+    "source_sha256": "9d4e0949c0feda865eb569eaab883ac2d5e9400a8d98275aea4e183ad49dff8f",
+    "crop": [
+      0,
+      110,
+      1232,
+      822
+    ],
+    "purpose": "Concept-art title/loading background only; not real gameplay."
+  },
+  {
+    "file": "somerset.webp",
+    "reference": "codex-clipboard-6e3b5c70-d37f-437c-957d-bf0864418b9e.png",
+    "source_sha256": "54f894b034ade4f2861e83c9ad43e47655d049c27745880fd40d789660ae733f",
+    "crop": null,
+    "purpose": "Concept-art title/loading background only; not real gameplay."
+  },
+  {
+    "file": "rain.webp",
+    "reference": "codex-clipboard-cc2007b8-ed6b-4645-812c-933e3cf73968.png",
+    "source_sha256": "8cfc0cf66cf5d93c3f46789963767d09ddbc374fd82c023e8fb859a9a43b8830",
+    "crop": [
+      0,
+      115,
+      1672,
+      800
+    ],
+    "purpose": "Concept-art title/loading background only; not real gameplay."
+  },
+  {
+    "file": "cafe.webp",
+    "reference": "codex-clipboard-5d6cbc72-4fac-4585-b7b6-218f091b47e9.png",
+    "source_sha256": "1fca93135831a5d07a8c4f650ef236018683d764591f051de1242f2482ce6e64",
+    "crop": [
+      0,
+      80,
+      1672,
+      720
+    ],
+    "purpose": "Concept-art title/loading background only; not real gameplay."
+  }
+]
