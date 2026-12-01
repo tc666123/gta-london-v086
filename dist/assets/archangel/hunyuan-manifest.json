@@ -275,7 +275,7 @@
     }
   ],
   "rigVertices": 544093,
-  "rigRevision": "7ab82761ed69",
+  "rigRevision": "7ab82761ed69-web2",
   "flightRigVersion": "articulated-v1",
   "geometryFile": "archangel-flight.gltf",
   "embeddedRig": true,
