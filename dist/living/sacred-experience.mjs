@@ -1,3 +1,6 @@
+// Retry transient CDN errors for static assets only.
+const baseFetch=globalThis.fetch.bind(globalThis);
+globalThis.fetch=async function(input,options){let asset=false;try{const u=new URL(typeof input==='string'?input:input.url,location.href);asset=u.origin===location.origin&&u.pathname.includes('/assets/')&&(!options?.method||options.method==='GET')}catch{}if(!asset)return baseFetch(input,options);for(let attempt=0;;attempt++){try{const response=await baseFetch(input,options);if(attempt>=3||![429,502,503,504].includes(response.status))return response;response.body?.cancel().catch(()=>{});}catch(error){if(attempt>=3)throw error;}await new Promise(resolve=>setTimeout(resolve,500*2**attempt));}};
 let language='zh';try{language=new URLSearchParams(location.search).get('lang')||localStorage.getItem('kclCityLang')||'zh'}catch{}language=language==='en'?'en':'zh';
 if(matchMedia('(pointer: coarse)').matches){document.documentElement.classList.add('touch-surface');const fit=()=>{document.documentElement.style.setProperty('--touch-vw',(visualViewport?.width||document.documentElement.clientWidth)+'px');document.documentElement.style.setProperty('--touch-vh',(visualViewport?.height||innerHeight)+'px')};fit();visualViewport?.addEventListener('resize',fit);addEventListener('resize',fit);}
 export const uiText=(zh,en)=>language==='en'?en:zh;
