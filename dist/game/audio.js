@@ -158,9 +158,9 @@ const impactSounds={
   person:{dry:.119,tail:.071,level:.59,reflection:.08,sample:(t,n)=>
     (.75*n.low+.32*n.mid)*decay(t,.017)+.70*sweep(t,139,56,.021)*decay(t,.030)
     +.13*n.mid*pulse(t,.019,.015)},
-  explosion:{dry:.42,tail:.37,level:.98,reflection:.31,sample:(t,n)=>
-    (.70*n.mid+.38*n.top)*decay(t,.021)+1.00*sweep(t,108,31,.051)*decay(t,.155)
-    +.76*n.low*decay(t,.159)+.32*n.mid*(pulse(t,.044,.082)+.4*pulse(t,.126,.074))},
+  explosion:{dry:.82,tail:.58,level:1.0,reflection:.40,sample:(t,n)=>
+    (.78*n.mid+.52*n.top)*decay(t,.018)+1.00*sweep(t,100,26,.06)*decay(t,.24)
+    +.92*n.low*decay(t,.27)+.34*n.mid*(pulse(t,.05,.10)+.5*pulse(t,.14,.09)+.3*pulse(t,.26,.12))},
 };
 
 const reflections={street:[[.026,.26],[.059,-.16],[.113,.11]],room:[[.009,.53],[.019,-.31],[.034,.24],[.049,.13]]};
@@ -312,6 +312,8 @@ export const sfx = {
   failed() { [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', i * 0.18, 0.18)); },
   warp() { tone(200, 0.7, 'sawtooth', 0, 0.12, 2400); noise(0.6, 0.2, 3000, 0.1); },
   throw() { noise(0.35, 0.25, 2500); tone(500, 0.3, 'triangle', 0, 0.08, 150); },
+  /** Concussion ring after a close blast. */
+  stun(power=1){if(!ctx||ctx.state!=='running')return;const t=ctx.currentTime,g=ctx.createGain(),a=ctx.createOscillator(),b=ctx.createOscillator();a.frequency.value=4300;b.frequency.value=3180;g.gain.setValueAtTime(0,t+.12);g.gain.linearRampToValueAtTime(.045*Math.min(1,power),t+.2);g.gain.exponentialRampToValueAtTime(.0008,t+2.1);a.connect(g);b.connect(g);g.connect(master);a.start(t);b.start(t);a.stop(t+2.2);b.stop(t+2.2);a.onended=()=>{a.disconnect();b.disconnect();g.disconnect()}},
   thud() { tone(70, 0.5, 'sine', 0, 0.5, 30); noise(0.3, 0.4, 300); },
   nicked() { [880, 660, 880, 660].forEach((f, i) => tone(f, 0.18, 'square', i * 0.2, 0.12)); tone(80, 0.8, 'sawtooth', 0.8, 0.2, 40); },
   scan() { [880, 1175, 1568].forEach((f, i) => tone(f, 0.1, 'square', i * 0.07, 0.1)); },

@@ -50,7 +50,7 @@ export class LivingLondon{
       <label><input id="ll-comfort" type="checkbox" checked> 减少驾驶镜头晃动</label>
       <label><input id="ll-original-ui" type="checkbox"> 显示原版完整面板与地名标签</label>
       <div class="ll-note">交通、任务、步行、分屏与手机控制沿用原游戏。日期使用 UTC；夏令时伦敦当地时间为 UTC+1。<br>地图 © OpenStreetMap contributors · ODbL</div>`;
-    document.body.append(panel);const strip=this.strip=document.createElement('div');strip.id='ll-photo-strip';strip.hidden=true;strip.textContent='摄影模式 · 世界已暂停 / PHOTO MODE · F8 返回';document.body.append(strip);
+    document.body.append(panel);const strip=this.strip=document.createElement('div');strip.id='ll-photo-strip';strip.hidden=true;strip.textContent='摄影模式 · 世界已暂停 / PHOTO MODE · F8 返回';const leave=document.createElement('button');leave.type='button';leave.textContent='退出 / Exit';leave.style.cssText='margin-left:12px;padding:5px 12px;min-height:32px;pointer-events:auto;cursor:pointer;background:#1d3a46;color:#f1ead6;border:1px solid #9fb5bb;border-radius:4px;font:inherit';leave.onclick=()=>this.togglePhoto();strip.append(leave);document.body.append(strip);
     const el=id=>panel.querySelector('#ll-'+id);this.el=el;
     button.onclick=()=>{panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));this.bridge.clearInput();document.exitPointerLock?.();};el('close').onclick=()=>{panel.hidden=true;button.setAttribute('aria-expanded','false');button.focus()};
     const clock=()=>{const c=this.bridge.getClock();this.bridge.setClock(el('date').value,+el('time').value,c.playing,+el('speed').value/60);};

@@ -23,10 +23,11 @@ export class CityAudio{
       }
       this.sirens=[];
       for(let i=0;i<2;i++){
-        const osc=c.createOscillator(),gain=c.createGain(),panner=c.createPanner(),filter=c.createBiquadFilter();
-        osc.type='triangle';gain.gain.value=0;filter.type='lowpass';filter.frequency.value=2100;
+        // Soft British two-tone (A4 / D5): sine body plus a quiet octave-down, rounded by a low-pass. No harsh upper harmonics.
+        const osc=c.createOscillator(),sub=c.createOscillator(),subGain=c.createGain(),gain=c.createGain(),panner=c.createPanner(),filter=c.createBiquadFilter();
+        osc.type='sine';osc.frequency.value=440;sub.type='sine';sub.frequency.value=220;subGain.gain.value=.38;sub.connect(subGain).connect(filter);sub.start();gain.gain.value=0;filter.type='lowpass';filter.frequency.value=1500;
         Object.assign(panner,{panningModel:'HRTF',distanceModel:'inverse',refDistance:7,maxDistance:260,rolloffFactor:1.3});
-        osc.connect(filter).connect(gain).connect(panner).connect(this.cabin);osc.start();this.sirens.push({osc,gain,panner,filter});
+        osc.connect(filter).connect(gain).connect(panner).connect(this.cabin);osc.start();this.sirens.push({osc,sub,gain,panner,filter,hi:false,next:0});
       }c.resume();
     }catch(e){this.error=e.message;}
   }
@@ -43,11 +44,11 @@ export class CityAudio{
       const patrol=patrols[i],pos=patrol?.car.position,distance=pos?.distanceTo(p)??Infinity;
       const audible=!!patrol&&distance<260&&(this.W.living?.pursuit?.level||0)>0;
       const blocked=audible&&this.W.raycast(p.x,p.z,pos.x,pos.z)<Math.hypot(pos.x-p.x,pos.z-p.z)-1;
-      voice.gain.gain.setTargetAtTime(audible?(blocked?.016:.045):0,t,.23);
-      voice.filter.frequency.setTargetAtTime(blocked?650:2400,t,.2);
+      voice.gain.gain.setTargetAtTime(audible?(blocked?.01:.03):0,t,.35);
+      voice.filter.frequency.setTargetAtTime(blocked?520:1500,t,.25);
       if(!audible)return;
-      const cycle=(t+i*.4)%12,yelp=cycle>8,freq=yelp?900+360*Math.sin(t*18):720+420*Math.sin(t*2.4);
-      voice.osc.frequency.setTargetAtTime(freq,t,.035);
+      if(voice.next<t)voice.next=t+i*.27;
+      while(voice.next<t+.35){const f=voice.hi?587.33:440;voice.osc.frequency.setTargetAtTime(f,voice.next,.05);voice.sub.frequency.setTargetAtTime(f/2,voice.next,.05);voice.hi=!voice.hi;voice.next+=.62}
       voice.panner.positionX.value=pos.x;voice.panner.positionY.value=1.4;voice.panner.positionZ.value=pos.z;
     });
     const nearby=this.W.traffic().filter(v=>!v.parked&&v.type!=='bike'&&Math.hypot(v.x-p.x,v.z-p.z)<180).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,8);

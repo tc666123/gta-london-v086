@@ -8,25 +8,57 @@ export function applyTranslations(root=document){for(const el of root.querySelec
 export function setUiLanguage(next){language=next==='en'?'en':'zh';try{localStorage.setItem('kclCityLang',language)}catch{}document.documentElement.lang=language==='en'?'en':'zh-CN';applyTranslations();window.dispatchEvent(new CustomEvent('gta-ui-language',{detail:language}));window.dispatchEvent(new CustomEvent('gta-languagechange',{detail:language}));}
 
 // Original, locally synthesized score. No paid API, downloads or copyrighted tracks.
+// "Sacred cinematic": formant choir + strings + sub drone, harp arpeggios, bell chimes and soft timpani over a hall reverb, in D minor (i - VI - III - VII).
+const D3=146.83,BEAT=60/72,hz=n=>D3*Math.pow(2,n/12);
+const CHORDS=[[0,7,12,15],[-4,3,8,12],[3,7,10,15],[-2,5,10,14]];
+const LAYER_GAIN={loading:[.030,.016,.030],ready:[.085,.045,.045],day:[.048,.026,.030],rain:[.046,.028,.028],night:[.040,.030,.034],interior:[.020,.016,.016],flight:[.090,.050,.048]};
+const PLUCK={loading:.014,ready:.070,day:.040,rain:.034,night:.032,interior:.022,flight:.062},DRUM={ready:.55,flight:.65,day:.30,rain:.24,night:.24};
 class SacredScore{
- constructor(){this.ctx=null;this.enabled=true;this.profile='loading';this.next=0;this.bar=0;this.notes=0;this.radioActive=false;try{this.enabled=localStorage.getItem('gta-score-muted')!=='1'}catch{}this.timer=setInterval(()=>this.update(),450);}
- start(){if(!this.enabled)return;try{if(!this.ctx){const c=this.ctx=new AudioContext();this.master=c.createGain();this.master.gain.value=.20;const limiter=c.createDynamicsCompressor();limiter.threshold.value=-12;limiter.ratio.value=8;limiter.attack.value=.025;limiter.release.value=.5;this.master.connect(limiter);limiter.connect(c.destination);this.layers=[];for(let i=0;i<3;i++){const gain=c.createGain();gain.gain.value=0;const filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=[480,1500,2600][i];gain.connect(filter);filter.connect(this.master);const voices=[];for(let j=0;j<4;j++){const osc=c.createOscillator();osc.type=i===1?'triangle':'sine';osc.frequency.value=110*Math.pow(2,[0,7,12,15][j]/12);osc.detune.value=(j%2?1:-1)*(i+1)*3;osc.connect(gain);osc.start();voices.push(osc)}this.layers.push({gain,voices})}this.next=c.currentTime+.1;}this.ctx.resume();this.update(true)}catch{}}
+ constructor(){this.ctx=null;this.enabled=true;this.profile='loading';this.next=0;this.step=0;this.notes=0;this.radioActive=false;try{this.enabled=localStorage.getItem('gta-score-muted')!=='1'}catch{}this.timer=setInterval(()=>this.update(),250);}
+ start(){if(!this.enabled)return;try{if(!this.ctx){const c=this.ctx=new (globalThis.AudioContext||globalThis.webkitAudioContext)();this.master=c.createGain();this.master.gain.value=.30;
+   const limiter=c.createDynamicsCompressor();limiter.threshold.value=-14;limiter.knee.value=12;limiter.ratio.value=6;limiter.attack.value=.02;limiter.release.value=.6;this.master.connect(limiter);limiter.connect(c.destination);
+   // Cathedral-style reverb from a generated stereo impulse response.
+   const len=Math.floor(c.sampleRate*3.2),ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){lp+=((Math.random()*2-1)-lp)*.45;d[i]=lp*Math.pow(1-i/len,2.7)}}
+   this.bus=c.createGain();const send=c.createBiquadFilter();send.type='lowpass';send.frequency.value=3400;const verb=c.createConvolver();verb.buffer=ir;const wet=c.createGain();wet.gain.value=.9;this.bus.connect(this.master);this.bus.connect(send);send.connect(verb);verb.connect(wet);wet.connect(this.master);
+   const noise=c.createBuffer(1,Math.floor(c.sampleRate*.35),c.sampleRate),nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;this.noiseBuf=noise;
+   const layer=(out)=>{const gain=c.createGain();gain.gain.value=0;gain.connect(out);return gain};
+   // Layer 0: choir ("ah" formants) with a gentle swell node and shared vibrato.
+   const choirGain=layer(this.bus);this.swell=c.createGain();this.swell.connect(choirGain);const choirIn=c.createGain();choirIn.gain.value=.5;
+   for(const [f,q,g] of [[700,7,1],[1220,9,.55],[2600,11,.28]]){const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const bg=c.createGain();bg.gain.value=g;choirIn.connect(bp);bp.connect(bg);bg.connect(this.swell)}
+   const vib=c.createOscillator(),vibDepth=c.createGain();vib.frequency.value=5.1;vibDepth.gain.value=7;vib.connect(vibDepth);vib.start();
+   const choir=[];for(let j=0;j<8;j++){const o=c.createOscillator();o.type='sawtooth';o.detune.value=(j%2?1:-1)*5;vibDepth.connect(o.detune);o.connect(choirIn);o.start();choir.push(o)}
+   // Layer 1: warm strings.  Layer 2: sub / root drone.
+   const padGain=layer(this.bus),padLP=c.createBiquadFilter();padLP.type='lowpass';padLP.frequency.value=1500;padLP.connect(padGain);const pad=[];for(let j=0;j<4;j++){const o=c.createOscillator();o.type='sawtooth';o.detune.value=(j%2?1:-1)*6;o.connect(padLP);o.start();pad.push(o)}
+   const subGain=layer(this.bus),sub=[];[['sine',0],['triangle',0],['sine',0]].forEach(([type])=>{const o=c.createOscillator();o.type=type;o.connect(subGain);o.start();sub.push(o)});
+   this.layers=[{gain:choirGain,voices:choir},{gain:padGain,voices:pad},{gain:subGain,voices:sub}];this.step=0;this.next=c.currentTime+.15;this.retune(CHORDS[0],c.currentTime)}
+   this.ctx.resume();this.update(true)}catch{}}
  toggle(){this.enabled=!this.enabled;try{localStorage.setItem('gta-score-muted',this.enabled?'0':'1')}catch{}if(this.enabled)this.start();else if(this.ctx)this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.5);return this.enabled;}
  setRadioActive(on){this.radioActive=on;this.update(true)}
+ retune(chord,t){const [choir,pad,sub]=this.layers.map(l=>l.voices);choir.forEach((o,j)=>o.frequency.setTargetAtTime(hz(chord[j>>1]),t,.45));pad.forEach((o,j)=>o.frequency.setTargetAtTime(hz(chord[j]+12),t,.6));[chord[0]-12,chord[0],chord[0]-5].forEach((n,j)=>sub[j].frequency.setTargetAtTime(hz(n),t,.5))}
  update(force=false){
   ensurePauseControls();
   const loading=document.getElementById('loading'),L=window.CityWorld?.living;
   const next=loading?(loading.classList.contains('ready')?'ready':'loading'):L?.interiors?.active?'interior':window.game?.player?.flight?'flight':L?.state?.rain>.25?'rain':(L?.state?.solar?.altitude??20)<0?'night':'day';
   if(!this.ctx||this.ctx.state!=='running')return;const c=this.ctx,t=c.currentTime;
-  if(next!==this.profile||force){this.profile=next;const gains={loading:[.045,.002,.001],ready:[.025,.021,.009],day:[.018,.009,.004],rain:[.032,.006,.002],night:[.028,.004,.006],interior:[.012,.011,.007],flight:[.021,.022,.01]}[next];this.layers.forEach((l,i)=>l.gain.gain.setTargetAtTime(gains[i],t,1.8));}
-  this.master.gain.setTargetAtTime(this.enabled&&!this.radioActive&&!document.hidden ? .20 : 0,t,1);
-  if(!this.enabled||this.radioActive||document.hidden)return;
-  if(t>=this.next){const chords=[[0,7,12,15],[8,12,15,19],[3,7,12,19],[10,14,17,22]],chord=chords[Math.floor(this.bar/2)%4];for(let i=0;i<this.layers.length;i++)this.layers[i].voices.forEach((o,j)=>o.frequency.setTargetAtTime(110*Math.pow(2,(chord[j]+(i===2?12:0))/12),t,.9));
-   if(next!=='loading'&&this.notes<6){const note=chord[[2,1,3,2][this.bar%4]]+12;this.bell(110*Math.pow(2,note/12),next==='ready'?.035:.017)}this.bar++;this.next=t+3.8;
-  }
+  if(next!==this.profile||force){this.profile=next;this.layers.forEach((l,i)=>l.gain.gain.setTargetAtTime(LAYER_GAIN[next][i],t,1.8))}
+  const live=this.enabled&&!this.radioActive&&!document.hidden;
+  this.master.gain.setTargetAtTime(live?.30:0,t,1);
+  if(!live)return;
+  if(this.next<t-1)this.next=t+.1; // never replay a backlog after the tab was hidden
+  while(this.next<t+1.2){this.schedule(this.next);this.next+=BEAT}
  }
- bell(hz,volume){const c=this.ctx,t=c.currentTime;this.notes++;const g=c.createGain(),o=c.createOscillator();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.045);g.gain.exponentialRampToValueAtTime(.0001,t+3.3);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+3.4);o.onended=()=>{o.disconnect();g.disconnect();this.notes--};}
- diagnostics(){return {state:this.ctx?.state||'waiting-for-gesture',profile:this.profile,enabled:this.enabled,activeBellVoices:this.notes,padVoices:this.layers?12:0};}
+ schedule(tt){const p=this.profile,pos=this.step%8,ci=Math.floor(this.step/8)%4,chord=CHORDS[ci];
+  if(pos===0){this.retune(chord,tt);this.swell.gain.setTargetAtTime(1.55,tt,.7);this.swell.gain.setTargetAtTime(1,tt+3.2,1.4);
+   if(p!=='loading')this.bell(hz(chord[(ci+1)%4]+24),p==='ready'||p==='flight'?.05:.026,tt);
+   if(DRUM[p]&&(ci%2===0||p==='flight'||p==='ready'))this.drum(tt,DRUM[p])}
+  if(pos===4&&(p==='flight'||p==='ready'))this.drum(tt,DRUM[p]*.55);
+  if(PLUCK[p]&&this.notes<14&&(p!=='loading'||pos%2===0))this.pluck(hz(chord[[0,1,2,3,2,1,3,2][pos]]+12+(pos===3||pos===7?12:0)),tt,PLUCK[p]);
+  this.step++}
+ voice(nodes,end){this.notes++;const last=nodes[0];last.onended=()=>{this.notes--;nodes.forEach(n=>{try{n.disconnect()}catch{}})};}
+ pluck(f,tt,vol){const c=this.ctx,g=c.createGain(),a=c.createOscillator(),b=c.createOscillator(),bg=c.createGain();a.type='triangle';a.frequency.value=f;b.type='sine';b.frequency.value=f*2;bg.gain.value=.35;g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(vol,tt+.006);g.gain.exponentialRampToValueAtTime(.0001,tt+1.9);a.connect(g);b.connect(bg).connect(g);g.connect(this.bus);a.start(tt);b.start(tt);a.stop(tt+2);b.stop(tt+2);this.voice([a,b,g,bg]);}
+ bell(f,vol,tt){const c=this.ctx,g=c.createGain(),a=c.createOscillator(),b=c.createOscillator(),bg=c.createGain();a.type='sine';a.frequency.value=f;b.type='sine';b.frequency.value=f*2.76;bg.gain.value=.18;g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(vol,tt+.01);g.gain.exponentialRampToValueAtTime(.0001,tt+4.2);a.connect(g);b.connect(bg).connect(g);g.connect(this.bus);a.start(tt);b.start(tt);a.stop(tt+4.3);b.stop(tt+4.3);this.voice([a,b,g,bg]);}
+ drum(tt,vol){const c=this.ctx,o=c.createOscillator(),g=c.createGain(),n=c.createBufferSource(),nf=c.createBiquadFilter(),ng=c.createGain();o.type='sine';o.frequency.setValueAtTime(140,tt);o.frequency.exponentialRampToValueAtTime(58,tt+.35);g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(vol*.22,tt+.01);g.gain.exponentialRampToValueAtTime(.0001,tt+1.5);n.buffer=this.noiseBuf;nf.type='lowpass';nf.frequency.value=260;ng.gain.setValueAtTime(vol*.13,tt);ng.gain.exponentialRampToValueAtTime(.0001,tt+.3);o.connect(g);g.connect(this.bus);n.connect(nf);nf.connect(ng);ng.connect(this.bus);o.start(tt);n.start(tt);o.stop(tt+1.6);n.stop(tt+.35);this.voice([o,g,n,nf,ng]);}
+ diagnostics(){return {state:this.ctx?.state||'waiting-for-gesture',profile:this.profile,enabled:this.enabled,activeBellVoices:this.notes,padVoices:this.layers?15:0};}
 }
 const music=new SacredScore();
 window.GtaPresentation={get language(){return language},setLanguage:setUiLanguage,music};
