@@ -43,6 +43,8 @@ export class PoliceCar {
     this.car.velocity.set(0, 0, 0);
     this.car.mesh.visible = true;
     this.active = true;
+    this.hp = undefined;
+    this.dead = false;
     this.blocked = false;
     this.stuckTime = 0;
     this.reverseTime = 0;

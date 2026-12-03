@@ -2,9 +2,9 @@
 const lines={
   1:['Control to all units. Suspect reported. Stand by for a description.','All received. Officer requires assistance, suspect making off.'],
   2:['All units, vehicle pursuit authorised. Suspect is violent. Approach with caution.','Units are responding. Suspect has failed to stop.'],
-  3:['Armed response units are en route. Containment in progress.','Any unit, any unit. Suspect is armed and dangerous.'],
-  4:['Priority one. Authority for firearms has been granted. All units converge.'],
-  5:['Code zero. All available units to the suspect. Close all routes.']
+  3:['Air support is airborne. Searchlight on the suspect.','Any unit, any unit. Suspect is armed and dangerous.'],
+  4:['Helicopter is cleared to engage. Authority for firearms has been granted.','Priority one. All units converge. Gunship is weapons hot.'],
+  5:['Code zero. Weapons free. All units, all routes closed.','Suspect is hostile. Air unit is cleared for rockets.']
 };
 const lost={0:['Suspect lost. All units, stand down.'],more:['Suspect has broken contact. Maintain the search.']};
 let prev=0,lastAt=-99,voice=null,pickN=0;

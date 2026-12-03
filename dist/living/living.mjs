@@ -97,6 +97,7 @@ export class LivingLondon{
     }else{this.photo=false;this.state.realTime=this.returnRealTime;this.restorePose(this.returnPose);c.enabled=this.returnControls;this.bridge.setClock(this.state.date,this.state.hours,this.returnClock.playing,this.returnClock.speed);}
     this.el('photo').textContent=this.photo?'返回游戏 · F8':'进入摄影模式 · F8';this.strip.hidden=!this.photo;
     this.bridge.dof.enabled=this.photo&&this.el('dof').checked;
+    window.dispatchEvent(new CustomEvent('gta-photo',{detail:{on:this.photo}}));
   }
   async capture(){
     const wasHidden=document.body.classList.contains('hidden-ui');

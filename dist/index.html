@@ -268,6 +268,8 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { DrivableCar } from './game/car.js';
 import { DriveCamera, cameraPoseFor } from './game/driveCamera.js';
 import {PatrolUnits} from './living/patrol-units.mjs';
+import {VehicleCombat} from './living/vehicle-combat.mjs?v=0883';
+import {PhotoAlbum} from './living/photo-album.mjs?v=0883';
 import {installWestminster,buildObservationWheel} from './living/westminster.mjs';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
@@ -758,6 +760,7 @@ const TILE=[3,2,2,3,4,3,2,2];
 let FAC_TEX;
 const FACADE_GLSL=`
 float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}
 float box2(float x,float y,float x0,float y0,float x1,float y1,float aa){return smoothstep(x0-aa,x0+aa,x)*(1.0-smoothstep(x1-aa,x1+aa,x))*smoothstep(y0-aa,y0+aa,y)*(1.0-smoothstep(y1-aa,y1+aa,y));}
 vec3 doorPal(float h){return h<0.25?vec3(0.025):h<0.42?vec3(0.04,0.06,0.16):h<0.56?vec3(0.4,0.04,0.04):h<0.7?vec3(0.05,0.18,0.1):h<0.84?vec3(0.8,0.8,0.77):vec3(0.08,0.22,0.36);}
 vec3 shopPal(float h){return h<0.18?vec3(0.03,0.12,0.07):h<0.33?vec3(0.025):h<0.47?vec3(0.06,0.08,0.2):h<0.6?vec3(0.32,0.04,0.06):h<0.72?vec3(0.78,0.76,0.68):h<0.85?vec3(0.5,0.07,0.04):vec3(0.18,0.22,0.25);}
@@ -862,6 +865,21 @@ if(st==4){
   }
 }
 vec3 avg=mix(wallC,uGlass*0.75,(blank||st==7)?0.0:(st==4?0.8:0.22));col=mix(col,avg,far*0.85);gl*=1.0-far*0.6;
+// Weathering: soot, rain streaks, ground splash, patina and glass sky-sheen so walls read as aged masonry rather than clean plastic.
+float fDirt=0.0;
+if(far<0.9){float k=(1.0-far);vec2 q=vec2(u,v);
+  float big=wn(q*vec2(0.07,0.09)+seed*17.0),mid=wn(q*vec2(0.55,0.35)+seed*5.0),fine=wn(q*vec2(3.1,2.7)),strk=wn(vec2(u*5.5,v*0.22)+seed*9.0);
+  float topR=max(topH,6.0);
+  float streak=smoothstep(0.6,0.95,strk)*smoothstep(0.0,6.0,topR-v)*(0.35+0.65*mid);
+  float grime=smoothstep(3.4,0.0,v)*(0.5+0.5*mid);
+  float soot=smoothstep(topR-1.8,topR,v)*0.3*big;
+  float stain=smoothstep(0.35,0.9,big)*0.55+(mid-0.5)*0.3;
+  float dirt=clamp(stain*0.55+streak*0.6+grime*0.65+soot,0.0,1.0)*(1.0-gl);
+  fDirt=dirt*k;
+  col*=1.0-k*dirt*0.42;col=mix(col,col*vec3(0.9,0.88,0.82),k*clamp(stain,0.0,1.0)*(1.0-gl));
+  col*=1.0+k*(1.0-gl)*((fine-0.5)*0.16+(mid-0.5)*0.12);
+  col=mix(col,col*vec3(0.78,0.95,1.18)+vec3(0.015,0.03,0.06)*(1.0-clamp(v/max(topH,8.0),0.0,1.0)),gl*0.55*k);
+}
 em=mix(em,vec3(1.0,0.75,0.45)*0.13*uNight*(blank?0.0:1.0)*(st==4?2.0:1.0),far);
 float fGlass=gl;vec3 fEm=em;diffuseColor.rgb=mix(vec3(luminance(col)),col,${SURFACE_SATURATION});`;
 const FMAT=[];
@@ -876,15 +894,18 @@ function facadeMaterial(style){
       .replace('#include <map_fragment>',FACADE_MAIN)
       .replace('#include <common>','#include <common>\n\nvec3 llPerturb(vec3 n, float height){\n  vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);\n  vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);\n  return normalize(abs(det)*n-sign(det)*(dFdx(height)*r1+dFdy(height)*r2));\n}\n')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat llHeight=texture2D(wallMap,vU/uTile).r*0.012*(1.0-fGlass);normal=llPerturb(normal,llHeight);if((uStyle==1.0||uStyle==6.0)&&fGlass<0.5){vec3 llN=texture2D(llBrickNormal,vU/uTile).xyz*2.0-1.0;llN.xy*=0.5;normal=llNormalMap(normal,llN,vU/uTile);}if(uStyle==0.0&&fGlass<0.5){vec3 llS=texture2D(llStoneNormal,vU/uTile).xyz*2.0-1.0;llS.xy*=.35;normal=llNormalMap(normal,llS,vU/uTile);}')
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(uStyle==0.0)roughnessFactor=texture2D(llStoneRough,vU/uTile).r;if(uStyle==1.0||uStyle==6.0)roughnessFactor=texture2D(llBrickRough,vU/uTile).r;roughnessFactor=mix(roughnessFactor,0.08,fGlass);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(uStyle==0.0)roughnessFactor=texture2D(llStoneRough,vU/uTile).r;if(uStyle==1.0||uStyle==6.0)roughnessFactor=texture2D(llBrickRough,vU/uTile).r;roughnessFactor=clamp(roughnessFactor+fDirt*0.12-0.04,0.0,1.0);roughnessFactor=mix(roughnessFactor,0.08,fGlass);')
       .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,0.0,fGlass);')
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=fEm;');};
   m.customProgramCacheKey=()=>'fac'+style;ENVMATS.push(m);return m;}
 function buildingMaterial(options){
   const material=std(options);
   material.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      diffuseColor.rgb=mix(vec3(luminance(diffuseColor.rgb)),diffuseColor.rgb,${SURFACE_SATURATION});`);
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLlW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLlW=(modelMatrix*vec4(position,1.0)).xyz;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLlW;float llh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float lln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(llh(i),llh(i+vec2(1.0,0.0)),f.x),mix(llh(i+vec2(0.0,1.0)),llh(i+vec2(1.0,1.0)),f.x),f.y);}')
+    .replace('#include <color_fragment>',`#include <color_fragment>
+      diffuseColor.rgb=mix(vec3(luminance(diffuseColor.rgb)),diffuseColor.rgb,${SURFACE_SATURATION});
+      {float pn=lln(vLlW.xz*0.33)*0.55+lln(vLlW.xz*1.9)*0.3+lln(vLlW.xz*7.0)*0.15;diffuseColor.rgb*=0.8+0.38*pn;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(0.84,0.9,0.78),smoothstep(0.62,0.9,lln(vLlW.xz*0.9+7.0))*0.45);}`);
   };
   return material;
 }
@@ -2752,11 +2773,12 @@ function updatePolice(dt){
   if(pursuit.state==='escaped'){if(living?.progress?.event('escape')){missions.money+=15;missions.refreshMoney();living.saveProgress?.();}warp.clearWanted();wanted.clear();crimes.clear();}
   const want=intro||!pursuit.level||pursuit.state==='dispatch'?0:Math.max(1,wanted.policeCars);
   squad.forEach((p,i)=>{
-    if(i<want&&!p.active)p.start(respondingTo,freeSpot,(mode==='walk'?44:96)+i*22,(i%2?1:-1)*i*10);
+    if(i<want&&!p.active&&(p.respawnAt||0)<performance.now()/1000)p.start(respondingTo,freeSpot,(mode==='walk'?44:96)+i*22,(i%2?1:-1)*i*10);
     if(i>=want&&p.active&&!p.blocked)p.stop();
     p.gentle=missions.intro&&QS.has('legacy'); // first mission: the police chase but can't catch you
     p.boost=1+wanted.level*0.05;
   });
+  if(living?.heat){living.heat.observed=observed;living.heat.police(dt,pursuit.level,observed,respondingTo.position)}
   living?.units?.sky(dt,pursuit.level,pursuit.lastKnown,night);
   let nearest=Infinity;
   for(const [idx,p] of squad.entries()){
@@ -2824,7 +2846,10 @@ function combat(kind,charge=0){
     const shot=dir.clone();if(attack.spread){shot.x+=(Math.random()-.5)*attack.spread*2;shot.z+=(Math.random()-.5)*attack.spread*2;shot.normalize();}
     let target=null,best=attack.range;
     for(const p of peds){if(!Number.isFinite(p.x)||p.health<=0)continue;const dx=p.x-player.pos.x,dz=p.z-player.pos.z,d=Math.hypot(dx,dz);if(d>attack.range)continue;const horizontal=Math.hypot(shot.x,shot.z)||1,dot=(dx*shot.x+dz*shot.z)/((d||1)*horizontal),hit=firearm?characterHit(origin,shot,p,attack.range):d;if(hit!=null&&hit<best&&(firearm||dot>.3)&&raycast(player.pos.x,player.pos.z,p.x,p.z)>d-.5){target=p;best=hit;}}
-    const wall=raycast(origin.x,origin.z,origin.x+shot.x*attack.range,origin.z+shot.z*attack.range);const end=origin.clone().addScaledVector(shot,Math.min(best,wall,attack.range));if(firearm)effects?.trace(tracerStart||origin,end);
+    const wall=raycast(origin.x,origin.z,origin.x+shot.x*attack.range,origin.z+shot.z*attack.range);
+    const vh=!rob&&living.heat?living.heat.hitRay(origin,shot,Math.min(best,wall,attack.range+(firearm?0:1.2))):null;if(vh)target=null;
+    const end=origin.clone().addScaledVector(shot,vh?vh.dist:Math.min(best,wall,attack.range));if(firearm)effects?.trace(tracerStart||origin,end);
+    if(vh){any=true;living.heat.damage(vh.target,attack.damage*(firearm?1:.35),'player',vh.point);effects?.impact(end,'metal');if(pellet===0)sfx.impact?.('metal',{position:end,listener:combatCam,power:charge||.6});if(!firearm)commitCrime('assault','veh-'+Math.floor(uTime.value));continue}
     if(target){any=true;if(rob){commitCrime('robbery','ped-'+peds.indexOf(target));const cash=target.cash??3;target.cash=0;missions.money+=cash;missions.refreshMoney();target.downUntil=uTime.value+3;}else{damageByTarget.set(target,(damageByTarget.get(target)||0)+attack.damage);if(!firearm)commitCrime('assault','ped-'+peds.indexOf(target));}}
     if(!rob&&(target||firearm&&wall<attack.range)){
       const material=target?'person':'stone';effects?.impact(end,material);
@@ -2837,7 +2862,7 @@ function combat(kind,charge=0){
 }
 
 function updateInteractions(dt){
-  if(living?.strike)living.strike.age+=dt;inventory.update(dt);effects?.update(dt);crimes.update(dt);if(mode==='walk'&&!living?.interiors?.active&&inventory.current==='smg'&&(key('KeyU')||living.triggerHeld))combat('shoot');actionCooldown=Math.max(0,actionCooldown-dt);
+  if(living?.strike)living.strike.age+=dt;inventory.update(dt);effects?.update(dt);living?.heat?.update(dt);crimes.update(dt);if(mode==='walk'&&!living?.interiors?.active&&inventory.current==='smg'&&(key('KeyU')||living.triggerHeld))combat('shoot');actionCooldown=Math.max(0,actionCooldown-dt);
   const actors=mode==='strand'?[{key:'p1',pos:car.position,speed:Math.abs(car.speed),stop:()=>car.velocity.multiplyScalar(.12)}]:mode==='drive'?[{key:'traffic',pos:DRIVE.group.position,speed:Math.hypot(DRIVE.vx,DRIVE.vz),stop:()=>{DRIVE.vx*=.12;DRIVE.vz*=.12;DRIVE.x=DRIVE.group.position.x;DRIVE.z=DRIVE.group.position.z;}}]:[];
   if(split.on&&split.car2)actors.push({key:'p2',pos:split.car2.position,speed:Math.abs(split.car2.speed),stop:()=>split.car2.velocity.multiplyScalar(.12)});
   if(!actors.length)lastActors.clear();
@@ -2966,9 +2991,17 @@ async function init(){
   living.interiors.canDeliver=()=>missions.state==='dropoff'&&missions.dropoff?.counter;
   living.interiors.deliver=()=>{if(!living.interiors.canDeliver())return false;missions.finish(true);living.saveProgress();return true};
   living.terrainInspector=new TerrainInspector(window.CityWorld);await living.terrainInspector.ready;
-  effects=new GameEffects(window.CityWorld,{ground:driveGround,walker:()=>mode==='walk'&&inventory.alive&&!living.interiors.active?player.pos:null,collect:amount=>{missions.money+=amount;missions.refreshMoney();showToast('拾取钱包 · £'+amount);living.saveProgress();},stun:power=>sfx.stun?.(power),blast:(pos,radius,damage)=>{sfx.impact?.('explosion',{position:pos,listener:player.view.camera||camera,power:1});for(const p of peds){const d=Math.hypot(p.x-pos.x,p.z-pos.z);if(d<radius&&p.health!==0&&raycast(pos.x,pos.z,p.x,p.z)>d-.5)hurtPed(p,damage*(1-d/radius));}const pp=mode==='walk'?player.pos:mode==='drive'?DRIVE.group.position:car.position,d=pp.distanceTo(pos);if(d<radius&&raycast(pos.x,pos.z,pp.x,pp.z)>Math.hypot(pp.x-pos.x,pp.z-pos.z)-.5)inventory.damage(damage*(1-d/radius));}});living.respawn=()=>{living.avatar?.arrival();living.locationBanner?.reset();if(player)player.flight=null;living.interiors.exit();living.progress.event('arrest');living.saveProgress();pursuit.clear();crimes.clear();warp.clearWanted();wanted.clear();squad.forEach(q=>q.stop());living?.units?.reset();setMode('walk');const pos=freeSpot(0,0);player.pos.set(pos.x,0,pos.z);};window.CityWorld.living.combat=combat;living.getWalkPosition=()=>player.pos.clone();
+  effects=new GameEffects(window.CityWorld,{ground:driveGround,walker:()=>mode==='walk'&&inventory.alive&&!living.interiors.active?player.pos:null,collect:amount=>{missions.money+=amount;missions.refreshMoney();showToast('拾取钱包 · £'+amount);living.saveProgress();},stun:power=>sfx.stun?.(power),blast:(pos,radius,damage,skip)=>{sfx.impact?.('explosion',{position:pos,listener:player.view.camera||camera,power:1});living.heat?.blast(pos,radius,damage,skip);for(const p of peds){const d=Math.hypot(p.x-pos.x,p.z-pos.z);if(d<radius&&p.health!==0&&raycast(pos.x,pos.z,p.x,p.z)>d-.5)hurtPed(p,damage*(1-d/radius));}const pp=mode==='walk'?player.pos:mode==='drive'?DRIVE.group.position:car.position,d=pp.distanceTo(pos);if(d<radius&&raycast(pos.x,pos.z,pp.x,pp.z)>Math.hypot(pp.x-pos.x,pp.z-pos.z)-.5)inventory.damage(damage*(1-d/radius));}});living.respawn=()=>{living.avatar?.arrival();living.locationBanner?.reset();if(player)player.flight=null;living.interiors.exit();living.progress.event('arrest');living.saveProgress();pursuit.clear();crimes.clear();warp.clearWanted();wanted.clear();squad.forEach(q=>q.stop());living?.units?.reset();setMode('walk');const pos=freeSpot(0,0);player.pos.set(pos.x,0,pos.z);};window.CityWorld.living.combat=combat;living.getWalkPosition=()=>player.pos.clone();
   if(!savedProgress.inventory)inventory.equip('knife');
   living.units=new PatrolUnits(scene,squad,{blocked:blockedAt,collision:collideCircle,ray:raycast,free:freeSpot,damage:n=>inventory.damage(n),notify:showToast});
+  living.heat=new VehicleCombat(window.CityWorld,{audio:{burst:(k,p)=>living.audio?.burst(k,p)},effects:()=>effects,squad:()=>squad,units:()=>living.units,traffic:()=>vehicles,
+    retire:v=>{v.held=true;vehicleSpace.remove(v);if(v.object)v.object.visible=false},
+    playerPos:()=>mode==='walk'?player.pos:mode==='drive'?DRIVE.group.position:car.position,
+    damagePlayer:n=>{if(inventory.alive)inventory.damage(n)},ray:raycast,notify:showToast,
+    blast:(pos,radius,damage,skip)=>effects.bridge.blast(pos,radius,damage,skip),
+    raise:min=>{if(pursuit.level>=min)return;const pos=mode==='walk'?player.pos:mode==='drive'?DRIVE.group.position:car.position;if(pursuit.report(min,pos,true)){wanted.level=min;wanted.render(true);wanted.farTime=0;warp.raiseWanted('p1');}}});
+  living.units.combat=living.heat;
+  try{living.album=new PhotoAlbum(window.CityWorld)}catch(e){console.warn('album',e)}
   const avatar=await loadArchangel(renderer);living.avatar=avatar;living.boarding=()=>!!entering;scene.add(avatar.viewRig);const roofCells=new Map(),cell=(x,z)=>Math.floor(x/40)+','+Math.floor(z/40);
   const addRoof=(ring,holes,height)=>{const xs=ring.map(v=>v[0]),zs=ring.map(v=>v[1]);for(let i=Math.floor(Math.min(...xs)/40);i<=Math.floor(Math.max(...xs)/40);i++)for(let j=Math.floor(Math.min(...zs)/40);j<=Math.floor(Math.max(...zs)/40);j++){const k=i+','+j;if(!roofCells.has(k))roofCells.set(k,[]);roofCells.get(k).push({ring,holes,height})}};
   // Give the covered stretch of the mapped passage a soffit and stone-lined reveals.

@@ -83,3 +83,9 @@ body.touch-input #wanted.pop{animation:r-star-pop-m .9s cubic-bezier(.2,.8,.2,1)
 body.touch-input #street{bottom:auto;top:222px;left:auto;right:16px;transform:none;padding:5px 0 4px 22px;font-size:13px;text-align:right;background:linear-gradient(270deg,#0b1216d9,transparent)}
 body.touch-input #street small{display:none}
 #ex-exit button:focus-visible{outline:1px solid #f0dca4;outline-offset:3px}
+
+/* Air-support / incoming-fire warning */
+.heat-warning{position:fixed;left:50%;top:21%;transform:translate(-50%,-8px);z-index:28;pointer-events:none;opacity:0;padding:7px 22px 8px;font:700 13px/1 "Cinzel","Times New Roman",serif;letter-spacing:.28em;text-transform:uppercase;color:#ffe2b0;background:linear-gradient(90deg,rgba(120,10,10,0),rgba(150,16,16,.78) 22%,rgba(150,16,16,.78) 78%,rgba(120,10,10,0));border-top:1px solid rgba(255,190,110,.55);border-bottom:1px solid rgba(255,190,110,.55);text-shadow:0 0 10px rgba(255,120,40,.7);transition:opacity .2s,transform .2s}
+.heat-warning.on{opacity:1;transform:translate(-50%,0);animation:heatpulse .45s ease-in-out infinite alternate}
+@keyframes heatpulse{from{filter:brightness(.9)}to{filter:brightness(1.35)}}
+@media (max-width:640px){.heat-warning{top:17%;font-size:11px;letter-spacing:.2em}}

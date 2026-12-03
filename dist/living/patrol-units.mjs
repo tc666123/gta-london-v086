@@ -23,9 +23,9 @@ function airUnit(scene){
 export class PatrolUnits{
  constructor(scene,cars,world){this.world=world;this.units=cars.map(()=>officer(scene));this.air=airUnit(scene);this.age=0}
  sees(unit,pos){if(!unit.root.visible)return false;const p=unit.root.position,dx=pos.x-p.x,dz=pos.z-p.z,d=Math.hypot(dx,dz);return d<48&&(d<7||(Math.sin(unit.root.rotation.y)*dx+Math.cos(unit.root.rotation.y)*dz)/d>.35)&&this.world.ray(p.x,p.z,pos.x,pos.z)>d-.25}
- sky(dt,level,known,night){const a=this.air;a.root.visible=level>=3&&!!known;if(!a.root.visible)return;this.age+=dt;const t=this.age*.25;a.root.position.set(known.x+27*Math.sin(t),42,known.z+27*Math.cos(t));a.root.rotation.y=t+Math.PI*.5;a.rotor.rotation.y+=dt*35;a.beam.visible=night>.25}
+ sky(dt,level,known,night){if(this.combat){this.combat.sky(dt,level,known,night);return}const a=this.air;a.root.visible=level>=3&&!!known;if(!a.root.visible)return;this.age+=dt;const t=this.age*.25;a.root.position.set(known.x+27*Math.sin(t),42,known.z+27*Math.cos(t));a.root.rotation.y=t+Math.PI*.5;a.rotor.rotation.y+=dt*35;a.beam.visible=night>.25}
  tick(i,patrol,dt,{foot,observed,level,target,known,indoor,armed}){
-  const u=this.units[i],r=u.root;if(!patrol.active||!level){r.visible=false;u.state='seated';u.hold=0;return null}
+  const u=this.units[i],r=u.root;if(u.down>0)return 'parked';if(!patrol.active||!level){r.visible=false;u.state='seated';u.hold=0;return null}
   const home=patrol.car.position,d=home.distanceTo(target);
   if(u.state==='seated'){const reported=known&&Math.hypot(home.x-known.x,home.z-known.z)<35;
    if(!foot||indoor||patrol.blocked||!(observed&&d<34||reported))return null;let side=this.world.free(home.x+Math.cos(patrol.car.heading)*1.34,home.z-Math.sin(patrol.car.heading)*1.34);u.door=side.clone();u.seat=home.clone();r.position.copy(home);r.visible=true;u.state='exiting';u.time=0;u.hold=0;patrol.car.velocity.set(0,0,0);this.world.notify('警员下车 · 停下接受盘查');}
