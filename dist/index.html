@@ -179,6 +179,7 @@
 <link rel="stylesheet" href="living/edition.css">
 <link rel="stylesheet" href="living/divine-ui.css?v=0883">
 <link rel="stylesheet" href="living/location-banner.css">
+<link rel="stylesheet" href="living/royal-hud.css?v=1">
 </head>
 <body>
 <section id="loading" aria-label="游戏主界面">
@@ -195,7 +196,7 @@ function fail(message){const root=get();if(!root)return;const menu=document.getE
 const original=fetch.bind(window);window.fetch=async function(input,options){let resource=false;try{resource=new URL(typeof input==='string'?input:input.url,location.href).pathname.includes('/assets/')}catch{}if(!resource)return original(input,options);active++;last=Date.now();update();try{const response=await original(input,options);if(!response.ok||!response.body){active--;update();return response}const reader=response.body.getReader();const stream=new ReadableStream({async pull(controller){try{const item=await reader.read();if(item.done){active--;done++;update();controller.close();return}bytes+=item.value.byteLength;last=Date.now();update();controller.enqueue(item.value)}catch(e){active--;controller.error(e);update()}},cancel(reason){active--;return reader.cancel(reason)}});return new Response(stream,{status:response.status,statusText:response.statusText,headers:response.headers})}catch(e){active--;update();throw e}};
 window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本下载失败，请检查网络后重试');else if(e.message)fail(e.message)},true);window.addEventListener('unhandledrejection',e=>fail(String(e.reason?.message||e.reason)));window.addEventListener('gta-boot-error',e=>fail(e.detail));const timer=setInterval(()=>{if(!get()){clearInterval(timer);return}update();if(active&&Date.now()-last>25000){document.getElementById('boot-transfer').textContent='网络响应较慢 · 已下载 '+(bytes/1048576).toFixed(1)+' MB';if(Date.now()-last>65000)fail('资源下载停滞，可重新连接；不会清除存档')}},1200);update();})();
 </script>
-<script type="module" src="living/cinematic-loading.mjs?v=0882"></script>
+<script type="module" src="living/cinematic-loading.mjs?v=0883"></script>
 <div id="app"></div>
 <div id="ui">
   <div class="panel" id="topbar">
@@ -273,12 +274,12 @@ import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs';
 import {loadArchangel} from './living/archangel.mjs';
 import {arrivalStage} from './living/arrival-stage.mjs';
-import {titleMenu} from './living/title-menu.mjs?v=0882';
+import {titleMenu} from './living/title-menu.mjs?v=0883';
 import {createLocationBanner} from './living/location-banner.mjs';
 import {installNearCivilians} from './living/near-civilians.mjs';
 import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs';
-import {installMobileControls} from './living/mobile-controls.mjs?v=0882';
+import {installMobileControls} from './living/mobile-controls.mjs?v=0883';
 import {partitionMergedCity} from './living/render-budget.mjs';
 import {axisFor,bindTrafficControls,clearPedestrianCrossing,crossingHasTraffic,followingSpeed,lightAt,pedestrianLightAt,signalLampMask,speedAtStop,stepTrafficSpeed,stoppingGap,updatePedestrianCrossing} from './living/traffic-signals.mjs';
 import {FootRoutes} from './living/foot-route.mjs';
@@ -321,7 +322,7 @@ import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs';
 import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=0882';
+import { LivingLondon } from './living/living.mjs?v=0883';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -2802,7 +2803,7 @@ function combat(kind,charge=0){
   if(rob){if(actionCooldown>0)return;actionCooldown=.7;attack={damage:0,range:2.2,pellets:1,id:'rob'};}
   else{if(kind==='melee'){const current=inventory.current;inventory.equip('fists');attack=inventory.fire();inventory.equip(current);}else attack=inventory.fire();if(!attack.ok)return;}
   if(charge>0&&!rob){attack.damage*=1+charge*1.4;attack.range+=charge*.4;inventory.cooldown+=charge*.35;}
-  if(!rob)living.strike={type:attack.id,age:0,power:charge,side:-(living.strike?.side||1)};
+  if(!rob)living.strike={type:attack.id,age:0,power:charge,side:-(living.strike?.side||1)};if(!rob&&['fists','knife','dagger'].includes(attack.id)&&effects)try{const d0=new THREE.Vector3();(player.view.camera||camera).getWorldDirection(d0);if(!player.view.firstPerson&&!living.aiming){const yw=player.bodyYaw??player.yaw;d0.set(-Math.sin(yw),0,-Math.cos(yw))}effects.slash?.(new THREE.Vector3(player.pos.x,player.pos.y+1.3,player.pos.z),d0.normalize(),attack.id)}catch{}
   const dir=new THREE.Vector3(),combatCam=player.view.camera||camera;combatCam.getWorldDirection(dir);
   if(!player.view.firstPerson&&!living.aiming){const yaw=player.bodyYaw??player.yaw;dir.set(-Math.sin(yaw),0,-Math.cos(yaw));}
   const origin=new THREE.Vector3(player.pos.x,player.pos.y+1.4,player.pos.z);
@@ -3046,7 +3047,7 @@ async function init(){
   ld.remove();clk.getDelta();frame();
 }
 // 给赛车 / 游戏模组用的公开接口（见 README 的 Modding 一节）
-function exposeAPI(){window.CityWorld={THREE,scene,camera,renderer,
+function exposeAPI(){window.CityWorld={THREE,scene,camera,renderer,get effects(){return effects},
   mapAudit:{sourceRecords:CITY.b.length,repairPolygons:buildingRepairs.length,repairArea:buildingRepairs.reduce((n,p)=>n+p.area,0)},
   collideCircle:(x,z,r)=>{const o=collideCircle(x,z,r,{});return {x:o.x,z:o.z,hit:o.hit,nx:o.nx,nz:o.nz,depth:o.depth};},raycast,addCircle,addSegment,
   isWater:(x,z)=>isWater(x,z),isBuilding:(x,z)=>isBld(x,z),latLonToWorld:(lat,lon)=>{const [x,z]=proj(lat,lon);return {x,z};},

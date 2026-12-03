@@ -55,12 +55,20 @@ export class WantedLevel {
   render(pop = false) {
     this.el.style.display = this.level ? 'flex' : 'none';
     this.el.innerHTML = '';
+    const en = window.GtaPresentation?.language === 'en';
+    const label = document.createElement('i');
+    label.className = 'w-label';
+    label.textContent = en ? 'WANTED' : '通缉';
+    this.el.appendChild(label);
     for (let i = 0; i < MAX; i++) {
       const s = document.createElement('span');
       s.className = i < this.level ? 'on' : 'off';
-      s.textContent = '★';
+      s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="wg' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".55" stop-color="#e6c477"/><stop offset="1" stop-color="#a97d34"/></linearGradient></defs><path d="M12 1.6l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17l-6.3 3.8 1.6-7.1L1.9 8.9l7.2-.7z" fill="url(#wg' + i + ')"/></svg>';
       this.el.appendChild(s);
     }
+    window.dispatchEvent(new CustomEvent('gta-wanted', { detail: { level: this.level, pop } }));
+    this.el.setAttribute('role', 'status');
+    this.el.setAttribute('aria-label', (en ? 'Wanted level ' : '通缉等级 ') + this.level);
     if (pop) {
       this.el.classList.remove('pop');
       void this.el.offsetWidth; // restart the CSS animation

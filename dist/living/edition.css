@@ -41,3 +41,6 @@ body:has(#loading) #app>:not(canvas){visibility:hidden!important}
 @media(prefers-reduced-motion:reduce){#arrival-study::after{animation:none}#arrival-study{animation:none}}
 .ex-dead button{margin-top:12px}
 #arrival-study header button{white-space:nowrap}
+
+/* gallery motes are now real 3D particles */
+#arrival-study::after{display:none}

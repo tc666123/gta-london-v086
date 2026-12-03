@@ -1,3 +1,4 @@
+import './police-radio.mjs';
 // Retry transient CDN errors for static assets only.
 const baseFetch=globalThis.fetch.bind(globalThis);
 globalThis.fetch=async function(input,options){let asset=false;try{const u=new URL(typeof input==='string'?input:input.url,location.href);asset=u.origin===location.origin&&u.pathname.includes('/assets/')&&(!options?.method||options.method==='GET')}catch{}if(!asset)return baseFetch(input,options);for(let attempt=0;;attempt++){try{const response=await baseFetch(input,options);if(attempt>=3||![429,502,503,504].includes(response.status))return response;response.body?.cancel().catch(()=>{});}catch(error){if(attempt>=3)throw error;}await new Promise(resolve=>setTimeout(resolve,500*2**attempt));}};
@@ -12,6 +13,8 @@ export function setUiLanguage(next){language=next==='en'?'en':'zh';try{localStor
 const D3=146.83,BEAT=60/72,hz=n=>D3*Math.pow(2,n/12);
 const CHORDS=[[0,7,12,15],[-4,3,8,12],[3,7,10,15],[-2,5,10,14]];
 const LAYER_GAIN={loading:[.030,.016,.030],ready:[.085,.045,.045],day:[.048,.026,.030],rain:[.046,.028,.028],night:[.040,.030,.034],interior:[.020,.016,.016],flight:[.090,.050,.048]};
+// Rendered scores (assets/audio): sanctum = epic title/flight, vigil = calm exploration, pursuit = police chase. [track, gain, low-pass Hz]
+const MIX={loading:['sanctum',.34,5000],ready:['sanctum',.62,14000],flight:['sanctum',.55,14000],day:['vigil',.5,14000],rain:['vigil',.42,3600],night:['vigil',.46,7000],interior:['vigil',.24,900],pursuit:['pursuit',.56,14000]};
 const PLUCK={loading:.014,ready:.070,day:.040,rain:.034,night:.032,interior:.022,flight:.062},DRUM={ready:.55,flight:.65,day:.30,rain:.24,night:.24};
 class SacredScore{
  constructor(){this.ctx=null;this.enabled=true;this.profile='loading';this.next=0;this.step=0;this.notes=0;this.radioActive=false;try{this.enabled=localStorage.getItem('gta-score-muted')!=='1'}catch{}this.timer=setInterval(()=>this.update(),250);}
@@ -21,6 +24,7 @@ class SacredScore{
    const len=Math.floor(c.sampleRate*3.2),ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){lp+=((Math.random()*2-1)-lp)*.45;d[i]=lp*Math.pow(1-i/len,2.7)}}
    this.bus=c.createGain();const send=c.createBiquadFilter();send.type='lowpass';send.frequency.value=3400;const verb=c.createConvolver();verb.buffer=ir;const wet=c.createGain();wet.gain.value=.9;this.bus.connect(this.master);this.bus.connect(send);send.connect(verb);verb.connect(wet);wet.connect(this.master);
    const noise=c.createBuffer(1,Math.floor(c.sampleRate*.35),c.sampleRate),nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;this.noiseBuf=noise;
+   this.trackLP=c.createBiquadFilter();this.trackLP.type='lowpass';this.trackLP.frequency.value=14000;this.trackLP.connect(this.master);this.buffers={};this.cur=null;this.curTrack='';this.trackFailed=false;
    const layer=(out)=>{const gain=c.createGain();gain.gain.value=0;gain.connect(out);return gain};
    // Layer 0: choir ("ah" formants) with a gentle swell node and shared vibrato.
    const choirGain=layer(this.bus);this.swell=c.createGain();this.swell.connect(choirGain);const choirIn=c.createGain();choirIn.gain.value=.5;
@@ -35,15 +39,23 @@ class SacredScore{
  toggle(){this.enabled=!this.enabled;try{localStorage.setItem('gta-score-muted',this.enabled?'0':'1')}catch{}if(this.enabled)this.start();else if(this.ctx)this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.5);return this.enabled;}
  setRadioActive(on){this.radioActive=on;this.update(true)}
  retune(chord,t){const [choir,pad,sub]=this.layers.map(l=>l.voices);choir.forEach((o,j)=>o.frequency.setTargetAtTime(hz(chord[j>>1]),t,.45));pad.forEach((o,j)=>o.frequency.setTargetAtTime(hz(chord[j]+12),t,.6));[chord[0]-12,chord[0],chord[0]-5].forEach((n,j)=>sub[j].frequency.setTargetAtTime(hz(n),t,.5))}
+ loadTrack(name){if(name in this.buffers)return;this.buffers[name]=null;try{const x=new XMLHttpRequest();x.open('GET',new URL('../assets/audio/'+name+'.mp3',import.meta.url).href);x.responseType='arraybuffer';
+  x.onload=()=>{if(x.status!==200){this.trackFailed=true;return}this.ctx.decodeAudioData(x.response,b=>{this.buffers[name]=b},()=>{this.trackFailed=true})};x.onerror=()=>{this.trackFailed=true};x.send()}catch{this.trackFailed=true}}
+ applyTrack(profile,t){const [name,vol,lp]=MIX[profile]||MIX.day;this.trackLP.frequency.setTargetAtTime(lp,t,.8);
+  if(name!==this.curTrack){this.loadTrack(name);const buf=this.buffers[name];if(buf){const old=this.cur;if(old){old.gain.gain.setTargetAtTime(0,t,1.2);setTimeout(()=>{try{old.src.stop()}catch{}old.gain.disconnect()},6000)}
+    const g=this.ctx.createGain();g.gain.value=0;g.connect(this.trackLP);const src=this.ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);src.start(0,name==='vigil'?Math.random()*buf.duration*.5:0);g.gain.setTargetAtTime(vol,t,1.6);this.cur={src,gain:g};this.curTrack=name}}
+  else if(this.cur)this.cur.gain.gain.setTargetAtTime(vol,t,1.2)}
  update(force=false){
   ensurePauseControls();
   const loading=document.getElementById('loading'),L=window.CityWorld?.living;
   const next=loading?(loading.classList.contains('ready')?'ready':'loading'):L?.interiors?.active?'interior':window.game?.player?.flight?'flight':L?.state?.rain>.25?'rain':(L?.state?.solar?.altitude??20)<0?'night':'day';
+  const mood=next!=='loading'&&next!=='ready'&&next!=='interior'&&window.game?.wanted?.level>0?'pursuit':next;
   if(!this.ctx||this.ctx.state!=='running')return;const c=this.ctx,t=c.currentTime;
-  if(next!==this.profile||force){this.profile=next;this.layers.forEach((l,i)=>l.gain.gain.setTargetAtTime(LAYER_GAIN[next][i],t,1.8))}
+  if(mood!==this.profile||force){this.profile=mood;this.layers.forEach((l,i)=>l.gain.gain.setTargetAtTime(this.trackFailed?(LAYER_GAIN[mood]||LAYER_GAIN.day)[i]:0,t,1.8))}
   const live=this.enabled&&!this.radioActive&&!document.hidden;
-  this.master.gain.setTargetAtTime(live?.30:0,t,1);
+  this.master.gain.setTargetAtTime(live?(this.trackFailed?.30:1):0,t,1);
   if(!live)return;
+  if(!this.trackFailed){this.applyTrack(mood,t);return}
   if(this.next<t-1)this.next=t+.1; // never replay a backlog after the tab was hidden
   while(this.next<t+1.2){this.schedule(this.next);this.next+=BEAT}
  }

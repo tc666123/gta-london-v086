@@ -1,0 +1,85 @@
+/* Royal HUD: brings the remaining in-game HUD in line with the gold / ivory Archangel title.
+   Loaded after divine-ui.css; only touches elements that were still plain or toy-like. */
+:root{--r-gold:#e3c585;--r-ivory:#f4ead4;--r-cinzel:SacredCinzel,var(--sacred-display,Georgia,serif)}
+
+/* ---- Wanted level ---------------------------------------------------- */
+.ll-immersive #wanted,#wanted{top:20px;gap:9px;align-items:center;padding:10px 34px 11px;border:0;border-radius:0;font-size:0;letter-spacing:0;filter:none;
+  background:linear-gradient(90deg,transparent,#091015dd 22% 78%,transparent)}
+#wanted::before,#wanted::after{content:'';position:absolute;left:14%;right:14%;top:0;height:1px;background:linear-gradient(90deg,transparent,#e3c585b8,transparent)}
+#wanted::after{top:auto;bottom:0;opacity:.35}
+#wanted .w-label{font:600 9px var(--r-cinzel);font-style:normal;letter-spacing:.36em;color:#d7bd84;margin-right:10px;padding-left:.36em}
+#wanted span{display:block;width:22px;height:22px;font-size:0;line-height:0}
+#wanted span svg{display:block;width:100%;height:100%;overflow:visible}
+#wanted .on{opacity:var(--fade,1);filter:drop-shadow(0 0 7px #e3b95a8c) drop-shadow(0 1px 1px #000b)}
+#wanted .off{color:transparent;opacity:1}
+#wanted .off path{fill:none!important;stroke:#d7ba7b59;stroke-width:1}
+#wanted.pop{animation:r-star-pop .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes r-star-pop{0%{transform:translateX(-50%) scale(1.28);filter:brightness(2.4)}60%{filter:brightness(1.3)}}
+#wanted.searching{animation:r-search 1.5s ease-in-out infinite}
+@keyframes r-search{50%{opacity:.5}}
+#police-alert{padding:10px 36px;border-radius:0;color:var(--r-ivory);font:600 14px var(--r-cinzel);letter-spacing:.24em;
+  background:linear-gradient(90deg,transparent,#0a1117ec 18% 82%,transparent);animation:r-police 1.1s ease-in-out infinite}
+#police-alert small{font:400 11px var(--sacred-body,sans-serif);letter-spacing:.1em;color:#cfc4a8;margin-top:4px}
+@keyframes r-police{0%,100%{box-shadow:inset 0 -2px 0 #3d6bff,0 12px 30px -12px #2a52ff}50%{box-shadow:inset 0 -2px 0 #e22a3a,0 12px 30px -12px #e01020}}
+
+/* ---- Place name card, toast, hints ----------------------------------- */
+#street{background:linear-gradient(90deg,transparent,#0b1216d9 16% 84%,transparent);color:var(--r-ivory);border:0;border-top:1px solid #d7ba7b59;border-radius:0;
+  padding:8px 40px 7px;font:400 17px/1.25 var(--sacred-display,Georgia,serif);letter-spacing:.14em;box-shadow:none;text-align:center;bottom:96px}
+#street small{color:#c7ad73;font:500 9px var(--sacred-body,sans-serif);letter-spacing:.24em;margin-top:3px}
+#toast{background:linear-gradient(90deg,transparent,#0a1117ea 14% 86%,transparent);border-radius:0;padding:10px 42px;color:var(--r-ivory);text-align:center;
+  font:400 13px/1.5 var(--sacred-display,Georgia,serif);letter-spacing:.1em;border-top:1px solid #d7ba7b40}
+#mission-banner .b-big{font:500 clamp(24px,4.2vw,50px)/1.15 var(--r-cinzel);font-style:normal;letter-spacing:.22em;color:var(--r-ivory);-webkit-text-stroke:0;
+  text-shadow:0 2px 24px #000c,0 0 30px #e3b95a40}
+#mission-banner.passed .b-big{color:var(--r-gold)}#mission-banner.failed .b-big{color:#d9695a}#mission-banner.info .b-big{font-size:clamp(18px,2.6vw,28px)}
+
+/* ---- Driving readout --------------------------------------------------- */
+#drivehud{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;bottom:96px}
+#dhSpeed{font:400 40px/1 var(--r-cinzel);color:var(--r-ivory);text-shadow:0 2px 14px #000c}
+#drivehud small{color:#c7ad73;font-size:10px;letter-spacing:.26em}
+#dhCar{font:italic 12px var(--sacred-display,Georgia,serif);color:#cfc4a8;letter-spacing:.06em}
+#speedo{font:400 36px/1 var(--r-cinzel);color:var(--r-ivory);text-shadow:0 2px 14px #000c}#speedo small{color:#c7ad73;font-size:10px;letter-spacing:.26em}
+
+/* ---- Aim, held weapon ---------------------------------------------------- */
+#crosshair{width:24px;height:24px;margin:-12px 0 0 -12px}
+#crosshair::before{left:0;top:0;width:100%;height:100%;border:1px solid #f4ead4b3;border-radius:50%;background:none;box-shadow:0 0 0 1px #0007,inset 0 0 0 1px #0004}
+#crosshair::after{left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:var(--r-ivory);box-shadow:0 0 5px #000}
+#held-item span{background:linear-gradient(90deg,transparent,#0a1117d0,transparent);border-radius:0;padding:4px 22px;font:400 13px var(--sacred-display,Georgia,serif);letter-spacing:.16em;color:var(--r-ivory)}
+
+/* ---- Dispatch (non-immersive) / report ---------------------------------- */
+#dispatch{background:linear-gradient(90deg,#10191fee,#10191fd0);border:1px solid #c4a96d40;border-radius:2px;color:#e1d9c9}
+#dispatch .d-head{color:#cab07a}
+
+/* ---- Top tools: Home button + phones ------------------------------------- */
+.ex-tools .ex-home{border-right:1px solid #cbb57e33!important;margin-right:4px}
+.ex-tools .ex-home:hover{background:#b8974f2e!important}
+@media(max-width:520px){.ex-tools button{font-size:0!important;gap:0!important;padding:10px 11px!important}.ex-tools button svg{width:19px;height:19px}.ex-tools .ex-home{margin-right:2px}
+}
+
+/* ---- Return-to-main-menu dialog ---------------------------------------- */
+#ex-exit{width:min(440px,88vw);padding:36px 34px 30px;border:0;border-top:1px solid #d7ba7b99;border-radius:0;color:var(--r-ivory);text-align:center;
+  background:linear-gradient(180deg,#0e171bf8,#080d10f8);box-shadow:0 30px 120px #000c,inset 0 0 0 1px #ffffff08}
+#ex-exit::backdrop{background:radial-gradient(ellipse at center,#0a1013b0,#04080be0);backdrop-filter:blur(7px)}
+.ex-exit-eyebrow{margin:0 0 14px;font:600 10px var(--r-cinzel);letter-spacing:.42em;color:#c7ad73}
+#ex-exit h2{margin:0 0 12px;font:400 26px/1.3 var(--sacred-display,Georgia,serif);letter-spacing:.08em}
+#ex-exit p:not(.ex-exit-eyebrow){margin:0 0 26px;font-size:13px;line-height:1.85;color:#bdb8aa}
+#ex-exit div{display:grid;gap:10px}
+#ex-exit button{min-height:48px;padding:13px;border:1px solid #d7ba7b66;border-radius:0;background:#10181c;color:#e9dfc8;font:inherit;letter-spacing:.14em;cursor:pointer;transition:background .18s,border-color .18s}
+#ex-exit button:hover{background:#302b20;border-color:#d8bc7b}
+#ex-exit [data-exit=no]{background:linear-gradient(180deg,#e3c585,#a98440);border-color:#f0dca4;color:#1a1408;font-weight:700}
+#ex-exit [data-exit=no]:hover{filter:brightness(1.08)}
+
+/* ---- Death screen ----------------------------------------------------------- */
+.ex-dead{background:radial-gradient(ellipse at center,#240d0f99 0,#050709f2 78%)}
+.ex-dead h2{font:300 40px var(--sacred-display,Georgia,serif);letter-spacing:.34em;padding-left:.34em;color:#ecdcb6}
+.ex-dead button{min-width:240px;margin-top:12px;padding:13px 22px;border:1px solid #d7ba7b66;border-radius:0;background:#10181ccc;color:#e9dfc8;letter-spacing:.14em}
+.ex-dead button:first-of-type{background:linear-gradient(180deg,#e3c585,#a98440);border-color:#f0dca4;color:#1a1408;font-weight:700}
+@media(prefers-reduced-motion:reduce){#wanted.pop,#wanted.searching,#police-alert{animation:none}}
+/* touch / phone layouts: the bottom corners belong to the controls and the top-right to the tool bar,
+   so wanted stars sit under the brand (top-left) and the place name hangs under the minimap */
+body.touch-input #wanted,.ll-immersive body.touch-input #wanted{top:52px;left:16px;transform:none;justify-content:flex-start;gap:6px;padding:6px 26px 7px 0;background:linear-gradient(90deg,#091015dd,transparent)}
+body.touch-input #wanted span{width:18px;height:18px}body.touch-input #wanted .w-label{display:none}body.touch-input #wanted::before{left:0}body.touch-input #wanted::after{left:0}
+body.touch-input #wanted.pop{animation:r-star-pop-m .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes r-star-pop-m{0%{transform:scale(1.25);transform-origin:left center;filter:brightness(2.4)}60%{filter:brightness(1.3)}}
+body.touch-input #street{bottom:auto;top:222px;left:auto;right:16px;transform:none;padding:5px 0 4px 22px;font-size:13px;text-align:right;background:linear-gradient(270deg,#0b1216d9,transparent)}
+body.touch-input #street small{display:none}
+#ex-exit button:focus-visible{outline:1px solid #f0dca4;outline-offset:3px}
