@@ -1,0 +1,11 @@
+{
+  "version": "0.8.9-p1",
+  "date": "2026-12-04",
+  "base": "0f55f8bef445841ff79a1de4345c9ddb7a8d927a",
+  "changes": [
+    "photo-input-and-capture",
+    "clip-resource-cleanup",
+    "staged-shader-warmup",
+    "bgm-playback-and-fallback"
+  ]
+}

@@ -62,9 +62,11 @@ export function setJoinOverlay(visible, text) {
   el.style.display = visible ? 'block' : 'none';
 }
 
+const mapBackgrounds=new WeakMap();
 export function drawMultiMinimap(mmCtx, mapBg, RH, players, mode, controls, camera) {
   const S = 440;
-  mmCtx.drawImage(mapBg, 0, 0);
+  if(mapBackgrounds.get(mmCtx)!==mapBg){mmCtx.canvas.style.backgroundImage='url('+mapBg.toDataURL()+')';mmCtx.canvas.style.backgroundSize='100% 100%';mapBackgrounds.set(mmCtx,mapBg);}
+  mmCtx.clearRect(0,0,S,S);
   const W = (v) => ((v / RH + 1) / 2) * S;
 
   if (mode !== 'walk' || !players.length) {

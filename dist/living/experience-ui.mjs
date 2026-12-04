@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {WEAPONS} from './inventory.mjs';
-import {uiText} from './sacred-experience.mjs?v=0883';
+import {uiText} from './sacred-experience.mjs?v=089p1';
 const KEYS=new Set(['Digit1','Digit2','Digit3','Digit4','Digit5','KeyE','KeyB','KeyU','KeyJ','KeyO','KeyG','KeyP','KeyK','KeyR','F8']);
 export class ExperienceUI{
  constructor(W,inventory){this.W=W;this.inventory=inventory;this.age=0;this.menuOpen=false;this.wheelOpen=false;
@@ -48,6 +48,8 @@ export class ExperienceUI{
    if(e.code==='Tab'&&!this.menuOpen){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!this.menuOpen&&!W.living?.photo)this.wheel(true);return}
    if(this.wheelOpen&&/^Digit[1-7]$/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();inventory.equip(Object.keys(WEAPONS)[+e.code.slice(-1)-1]);this.refreshWheel();return}
    if(e.code==='Escape'&&document.querySelector('#room-dialog')?.open){e.preventDefault();e.stopImmediatePropagation();W.living.interiors.choose('close');return;}
+   // Photo dialogs own Escape before the world menu/photo toggle handles it.
+   if(e.code==='Escape'&&(W.living?.album?.open||W.living?.album?.stage?.hidden===false))return;
    if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(this.wheelOpen)this.wheel(false);else if(W.living?.photo)W.living.togglePhoto();else this.menu(!this.menuOpen);return}
    if(e.code==='KeyN'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();this.action('map');return}
    if(this.menuOpen&&['Enter','Space','Tab','ArrowUp','ArrowDown'].includes(e.code)){e.stopImmediatePropagation();return}

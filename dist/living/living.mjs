@@ -4,7 +4,7 @@ import {CityAudio} from './audio.mjs';
 
 import {addStreetDetails} from './details.mjs';
 import {WeatherSchedule} from './world-state.mjs';
-import {ExperienceUI} from './experience-ui.mjs?v=0883';
+import {ExperienceUI} from './experience-ui.mjs?v=089p1';
 import {buildFacadeRelief} from './architecture.mjs';
 export const PHOTO_PLACES=[
   {name:'Strand · 国王学院',lat:51.5115,lon:-0.1160,offset:[70,55,90]},
@@ -72,16 +72,18 @@ export class LivingLondon{
     el('original-ui').onchange=()=>document.body.classList.toggle('ll-immersive',!el('original-ui').checked);
   }
   installInput(){
+    const photoControl=target=>!!target?.closest?.('.pm-ui,.pm-live,.pm-stage,.pm-album,.pm-download,#ll-photo-strip');
     // Capture before original bubble listeners. Text inputs cannot drive cars.
     for(const type of ['keydown','keyup'])addEventListener(type,e=>{
       if(e.code==='F8'&&type==='keydown'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();this.togglePhoto();return}
+      if(this.photo&&(photoControl(e.target)||['F9','F10'].includes(e.code)||e.code==='Escape'&&(this.album?.open||this.album?.stage?.hidden===false))){this.bridge.clearInput();return;}
       const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||this.panel.contains(e.target);
       if(typing||this.photo){this.bridge.clearInput();e.stopImmediatePropagation();}
     },true);
     this.panel.addEventListener('pointerdown',()=>this.bridge.clearInput());
     this.panel.addEventListener('focusin',()=>this.bridge.clearInput());
     for(const type of ['click','pointerdown','input','change'])addEventListener(type,e=>{
-      if(this.photo&&!this.terrainInspector?.panel.contains(e.target)&&!this.panel.contains(e.target)&&e.target.id!=='ll-open'&&!this.W.renderer.domElement.contains(e.target)){
+      if(this.photo&&!photoControl(e.target)&&!this.terrainInspector?.panel.contains(e.target)&&!this.panel.contains(e.target)&&e.target.id!=='ll-open'&&!this.W.renderer.domElement.contains(e.target)){
         e.preventDefault();e.stopImmediatePropagation();
       }
     },true);
@@ -103,10 +105,10 @@ export class LivingLondon{
     const wasHidden=document.body.classList.contains('hidden-ui');
     document.body.classList.add('ll-hide-tools','hidden-ui');
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    const download=(url,name)=>{const a=document.createElement('a');a.href=url;a.download=name;a.click()};
+    const download=(url,name)=>{const a=document.createElement('a');a.className='pm-download';a.href=url;a.download=name;a.click()};
     try{
       const name='living-london-'+this.state.date+'-'+this.state.hours.toFixed(2);
-      const blob=await new Promise(r=>this.W.renderer.domElement.toBlob(r,'image/png'));
+      const blob=await this.W.captureFrame(canvas=>new Promise(r=>canvas.toBlob(r,'image/png')));
       if(!blob)throw new Error('Screenshot unavailable');const url=URL.createObjectURL(blob);download(url,name+'.png');setTimeout(()=>URL.revokeObjectURL(url),10000);
       this.onPhotograph?.();
       this.lastCapture={pose:this.pose(),environment:this.state.snapshot(),quality:{pixelRatio:this.W.renderer.getPixelRatio()},timestamp:new Date().toISOString()};

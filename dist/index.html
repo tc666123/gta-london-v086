@@ -269,7 +269,7 @@ import { DrivableCar } from './game/car.js';
 import { DriveCamera, cameraPoseFor } from './game/driveCamera.js';
 import {PatrolUnits} from './living/patrol-units.mjs';
 import {VehicleCombat} from './living/vehicle-combat.mjs?v=0883';
-import {PhotoAlbum} from './living/photo-album.mjs?v=0883';
+import {PhotoAlbum} from './living/photo-album.mjs?v=089p1';
 import {installWestminster,buildObservationWheel} from './living/westminster.mjs';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
@@ -283,6 +283,9 @@ import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs';
 import {installMobileControls} from './living/mobile-controls.mjs?v=0883';
 import {partitionMergedCity} from './living/render-budget.mjs';
+import {pointInRing} from './living/polygon-query.mjs?v=089p1';
+import {warmScene} from './living/scene-warmup.mjs?v=089p1';
+import {createFrameCapture} from './living/frame-capture.mjs?v=089p1';
 import {axisFor,bindTrafficControls,clearPedestrianCrossing,crossingHasTraffic,followingSpeed,lightAt,pedestrianLightAt,signalLampMask,speedAtStop,stepTrafficSpeed,stoppingGap,updatePedestrianCrossing} from './living/traffic-signals.mjs';
 import {FootRoutes} from './living/foot-route.mjs';
 import {StreetNavigation} from './living/navigation.mjs';
@@ -310,10 +313,10 @@ import { InputState, KeyboardMouseSource, BotSource, pollGamepadJoins, GamepadSo
 import * as Players from './js/players.js';
 import * as ChaseCam from './js/chaseCam.js';
 import * as Views from './js/views.js';
-import * as Hud from './js/hud.js';
+import * as Hud from './js/hud.js?v=089p1';
 import { loadSettings, applyToSource } from './js/settings.js';
 import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs';
-import {StaticVisibility} from './living/static-visibility.mjs';
+import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
 import {Progress} from './living/progress.mjs';
 import {Interiors} from './living/interiors.mjs';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
@@ -324,7 +327,7 @@ import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs';
 import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=0883';
+import { LivingLondon } from './living/living.mjs?v=089p1';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -412,7 +415,6 @@ const proj=(lat,lon)=>[(lon-LON0)*KX,-(lat-LAT0)*KZ];
 const NAMES=CITY.names,BT=CITY.btype,RF=CITY.roofs,HWT=CITY.hw;
 const dec=a=>{const r=[];for(let i=0;i<a.length;i+=2)r.push([a[i]/10,a[i+1]/10]);return r;};
 const signedArea=r=>{let s=0;for(let i=0,n=r.length;i<n;i++){const a=r[i],b=r[(i+1)%n];s+=a[0]*b[1]-b[0]*a[1];}return s/2;};
-function pointInRing(x,z,r){let ins=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,zi]=r[i],[xj,zj]=r[j];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))ins=!ins;}return ins;}
 
 const BLD=CITY.b.map(b=>Object.assign(b,{ring:dec(b.p),holes:(b.hl||[]).map(dec)}));
 const buildingRepairs=await fetch('./assets/map-audit/building-repairs.json').then(r=>{if(!r.ok)throw Error('Building repair data unavailable');return r.json()});
@@ -525,9 +527,10 @@ function texPhone(){return canvasTex(128,(g,S)=>{g.fillStyle='#c8102e';g.fillRec
 /* =========================================================
    渲染器 / 场景
    ========================================================= */
-const renderer=new THREE.WebGLRenderer({preserveDrawingBuffer:true,antialias:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({preserveDrawingBuffer:QS.has('preserveFrame'),antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);
 renderer.info.autoReset=false;
+const frameCapture=createFrameCapture(renderer.domElement);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.62;
 document.getElementById('app').appendChild(renderer.domElement);
@@ -952,13 +955,15 @@ function roofTris(buf,ring,holes,y,col){const contour=ring.map(p=>new THREE.Vect
   const all=ring.concat(...holes);const base=buf.n;for(const p of all)buf.v(p[0],y,p[1],0,1,0,col);
   for(const t of tris){const a=all[t[0]],b=all[t[1]],c=all[t[2]];const cr=(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1]);if(cr>=0)buf.i.p3(base+t[0],base+t[1],base+t[2]);else buf.i.p3(base+t[0],base+t[2],base+t[1]);}}
 let NB=0,landmarks;
-function buildBuildings(){
+async function buildBuildings(){
+  let sliceAt=performance.now();
   const footprint=landmarks.towerFootprint;
   if(footprint)for(let i=0;i<footprint.length;i++){
     const [x,z]=footprint[i],[nx,nz]=footprint[(i+1)%footprint.length];
     addSegment(x,z,nx,nz);
   }
   for(const b of BLD){
+    if(performance.now()-sliceAt>12){await nextFrame();sliceAt=performance.now();}
     if(b.hp||landmarks.omitted.has(b))continue;const ring=b.ring;if(ring.length<3)continue;const area=Math.abs(signedArea(ring));if(area<5)continue;
     let cx=0,cz=0;for(const p of ring){cx+=p[0];cz+=p[1];}cx/=ring.length;cz/=ring.length;
     const h=hash2(Math.round(ring[0][0]*10),Math.round(ring[0][1]*10)),h2=hash2(Math.round(ring[0][1]*10)+7,Math.round(ring[0][0]*10)-3),h3=hash2(Math.round(cx*3),Math.round(cz*3));
@@ -2433,7 +2438,7 @@ function placeShadow(){
 function fitNear(){const n=mode==='walk'?0.12:(mode==='drive'||mode==='strand')?0.25:clamp((mode==='orbit'?camera.position.distanceTo(controls.target):camera.position.y)*0.004,0.2,10);
   if(Math.abs(camera.near-n)/n>0.25){camera.near=n;camera.updateProjectionMatrix();}}
 let updateCourt,shadowAt=-Infinity,shadowKey='';
-function frame(){requestAnimationFrame(frame);renderer.info.reset();const elapsed=clk.getDelta();const realDt=Math.min(elapsed,0.1);const dt=(living?.photo||living?.paused)?0:Math.min(elapsed,0.05);
+function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);renderer.info.reset();const elapsed=clk.getDelta();const realDt=Math.min(elapsed,0.1);const dt=(living?.photo||living?.paused)?0:Math.min(elapsed,0.05);
   world.playing=timePlaying&&!living?.photo&&!living?.paused;world.timeScale=timeSpeed*60;world.update((living?.photo||living?.paused)?0:realDt);hours=world.hours;uWet.value=world.wetness;uPuddles.value=world.puddles;
   living?.update(realDt,elapsed);uTime.value+=dt;frameNo++;
   lightTick+=realDt;if(lightTick>0.5){lightTick=0;document.getElementById('time').value=hours;updateLighting();}
@@ -2500,6 +2505,7 @@ function frame(){requestAnimationFrame(frame);renderer.info.reset();const elapse
     for(const L of labels){const d=anchor.distanceTo(L.o.position);L.o.visible=!hideWalkFp&&d<(L.kcl?3000:1600)&&d>40;}
   }
   drawMinimap();
+  frameCapture.flush();
   missions.drawOnMinimap(mmCtx,v=>(v/RH+1)*mmCtx.canvas.width/2,PLAY_RADIUS);
   if(living?.gps){living.gps.update(dt);living.updateNavMarker();living.gps.draw(mmCtx);if(!living.interiors?.active)missions.updateHud(living.gps.position(),living.gps.heading(),living.gps.goal);}
   if(mode==='walk'&&Views.layout.length>1)Hud.drawEdgeArrows(Views.layout);
@@ -2903,7 +2909,7 @@ function p2Action(){
 
 // The 3-second swoop from high above London down to the car at KCL.
 // Add ?skipIntro=1 to the URL to jump straight in (handy while developing).
-function startIntro(){
+function startIntro(skip=false){
   const done=()=>{
     if(boot){boot.cancel();boot=null;}
     intro=null;
@@ -2918,7 +2924,7 @@ function startIntro(){
     if(phone.phones)phone.onPhonesChange(phone.phones);
     else if(DEMO)phone.toggleQr();
   };
-  if(new URLSearchParams(location.search).get('skipIntro')==='1'){done();return;}
+  if(skip||new URLSearchParams(location.search).get('skipIntro')==='1'){done();return;}
   controls.enabled=false;
   // Open "in 1997" (boot screen), flash to 2026, then swoop down onto KCL.
   if(QS.has('legacy'))boot=playBoot(warp,()=>{boot=null;});
@@ -2940,9 +2946,9 @@ async function init(){
   scene.add(landmarks.group);await Promise.all([installPavilion(scene,proj,PBR),installWestminster(scene,BLD,NAMES,PBR)]);
   updateCourt=installCourtFloor(scene,PBR);
   setLoad(i18n('load2'),0.2);await nextFrame();
-  buildGround();buildWater();buildRoads();buildBridges();buildRail();
+  buildGround();await nextFrame();buildWater();await nextFrame();buildRoads();await nextFrame();buildBridges();await nextFrame();buildRail();
   setLoad(i18n('load3',BLD.length),0.38);await nextFrame();
-  buildBuildings();
+  await buildBuildings();
   setLoad(i18n('load4'),0.7);await nextFrame();
   try{scannedTreeLODs=await loadScannedTrees();}catch(e){console.error('Scanned tree import: '+e.message);}
   buildTrees();buildLamps();buildProps();EYE=await buildObservationWheel(scene,proj);
@@ -3062,8 +3068,6 @@ async function init(){
   // Keep the measured experiment opt-in until it improves frame time on this device.
   if(QS.has('partitionCity'))living.cityPartitions=partitionMergedCity(scene);
   setLoad('正在准备驾驶与街景材质…',.97);await nextFrame();
-  // The normal render loop compiles visible materials. compileAsync traverses the
-  // whole scene, including distant material variants, before the first playable frame.
   living.visibility=new StaticVisibility(scene,camera,sun);living.visibilityAllowed=!QS.has('noCull');
   setLoad(i18n('done'),1);await nextFrame();
   const ld=document.getElementById('loading');
@@ -3075,12 +3079,18 @@ async function init(){
     living.freeRoam=choice==='explore'||choice==='continue'&&savedProgress.freeRoam;
     if(living.freeRoam){missions.state='free';missions.pickupBeam.visible=missions.dropoffBeam.visible=false;showToast('自由探索 · N 选择目的地 · F1 查看操作');}
     closeArrival();
-    startIntro();
+    ld.classList.remove('ready');document.querySelector('#edition-actions').hidden=true;
+    startIntro(living.freeRoam);
   }
+  living.bootWarmup=await warmScene(renderer,scene,camera,{renderTarget:composer.readBuffer,onProgress:(stage,n,total)=>setLoad(stage==='textures'?'正在上传材质 · '+n+' / '+total:'正在异步准备场景 Shader…',.97+.025*(stage==='textures'?n/Math.max(1,total):1))});
+  // Populate the real render targets/buffers before exposing the first frame.
+  const wasPaused=living.paused;living.paused=true;
+  try{setLoad('正在准备第一帧画面…',.999);clk.getDelta();await nextFrame();frame(true);await nextFrame();frame(true);await nextFrame();}
+  finally{living.paused=wasPaused;}
   ld.remove();clk.getDelta();frame();
 }
 // 给赛车 / 游戏模组用的公开接口（见 README 的 Modding 一节）
-function exposeAPI(){window.CityWorld={THREE,scene,camera,renderer,get effects(){return effects},
+function exposeAPI(){window.CityWorld={THREE,scene,camera,renderer,captureFrame:read=>frameCapture.capture(read),get effects(){return effects},
   mapAudit:{sourceRecords:CITY.b.length,repairPolygons:buildingRepairs.length,repairArea:buildingRepairs.reduce((n,p)=>n+p.area,0)},
   collideCircle:(x,z,r)=>{const o=collideCircle(x,z,r,{});return {x:o.x,z:o.z,hit:o.hit,nx:o.nx,nz:o.nz,depth:o.depth};},raycast,addCircle,addSegment,
   isWater:(x,z)=>isWater(x,z),isBuilding:(x,z)=>isBld(x,z),latLonToWorld:(lat,lon)=>{const [x,z]=proj(lat,lon);return {x,z};},

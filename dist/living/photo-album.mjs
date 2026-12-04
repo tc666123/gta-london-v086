@@ -34,7 +34,8 @@ export class PhotoAlbum{
   addEventListener('keydown',e=>{if(e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName))return;
    if(e.code==='F9'){e.preventDefault();this.recording?this.stopClip():this.startClip()}
    else if(e.code==='F10'){e.preventDefault();this.shoot()}
-   else if(e.code==='Escape'&&!this.album.hidden){e.stopImmediatePropagation();this.closeAlbum()}},true);
+   else if(e.code==='Escape'&&!this.album.hidden){e.preventDefault();e.stopImmediatePropagation();this.closeAlbum()}
+   else if(e.code==='Escape'&&!this.stage.hidden){e.preventDefault();e.stopImmediatePropagation();this.stage.click()}},true);
   this.injectNav();
  }
  async reload(){this.items=(await this.store.all()).sort((a,b)=>b.ts-a.ts);this.refreshBadge()}
@@ -106,7 +107,7 @@ export class PhotoAlbum{
   if(this.busy||!this.W.renderer)return;this.busy=true;
   try{
    this.shutterSound();this.flash();
-   const ctxInfo=this.context(),canvas=this.snapshotCanvas(),blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.9)),th=document.createElement('canvas'),ts=Math.min(1,520/canvas.width);th.width=Math.round(canvas.width*ts);th.height=Math.round(canvas.height*ts);th.getContext('2d').drawImage(canvas,0,0,th.width,th.height);
+   const ctxInfo=this.context(),canvas=await this.W.captureFrame(()=>this.snapshotCanvas()),blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.9)),th=document.createElement('canvas'),ts=Math.min(1,520/canvas.width);th.width=Math.round(canvas.width*ts);th.height=Math.round(canvas.height*ts);th.getContext('2d').drawImage(canvas,0,0,th.width,th.height);
    const item=await this.save({type:'photo',blob,thumb:th.toDataURL('image/jpeg',.82),filter:this.on?this.filter:'natural',...ctxInfo});
    this.reveal(item);
   }catch(e){console.warn('photo failed',e)}finally{setTimeout(()=>this.busy=false,450)}
@@ -118,15 +119,24 @@ export class PhotoAlbum{
  }
  // ---------- clips ----------
  async startClip(){
-  if(this.recording||typeof MediaRecorder==='undefined'){if(typeof MediaRecorder==='undefined')this.toast('此浏览器不支持录像');return}
-  const src=this.W.renderer.domElement;let stream;try{stream=src.captureStream(30)}catch{this.toast('此浏览器不支持录像');return}
-  const type=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported?.(t))||'';
-  const chunks=[],rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:5e6}:undefined),ctxInfo=this.context(),start=performance.now();
-  const thumbC=this.snapshotCanvas(520);
+  if(this.recording||this.clipStarting||typeof MediaRecorder==='undefined'){if(typeof MediaRecorder==='undefined')this.toast('此浏览器不支持录像');return}
+  this.clipStarting=true;const src=this.W.renderer.domElement,video=document.createElement('canvas');video.width=src.width;video.height=src.height;const videoCtx=video.getContext('2d');let stream;try{stream=video.captureStream(0)}catch{this.clipStarting=false;this.toast('此浏览器不支持录像');return}
+  if(!stream.getVideoTracks()[0]?.requestFrame){stream.getTracks().forEach(t=>t.stop());stream=video.captureStream(30)}
+  const type=['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported?.(t))||'';
+  let rec;try{rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:8e6}:undefined)}catch{stream.getTracks().forEach(t=>t.stop());this.clipStarting=false;this.toast('此浏览器不支持该录像格式');return}
+  const chunks=[],ctxInfo=this.context();let start=0;
+  let thumbC;try{thumbC=await this.W.captureFrame(()=>{videoCtx.drawImage(src,0,0);return this.snapshotCanvas(520)});}catch{stream.getTracks().forEach(t=>t.stop());this.clipStarting=false;this.toast('画面暂不可用，请重试');return}
   rec.ondataavailable=e=>e.data?.size&&chunks.push(e.data);
-  rec.onstop=async()=>{clearInterval(this.recTimer);this.setRecUi(false);const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});this.recording=null;const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this._autoRot!==undefined){ctrl.autoRotate=this._autoRot;this._autoRot=undefined}
-   if(blob.size<2000)return;const item=await this.save({type:'clip',blob,thumb:thumbC.toDataURL('image/jpeg',.82),filter:'natural',duration:Math.round((performance.now()-start)/1000),...ctxInfo,tags:['短片',...ctxInfo.tags].slice(0,4)});this.reveal(item)};
-  this.recording=rec;rec.start(250);this.setRecUi(true);
+  rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(this.recTimer);this.setRecUi(false);const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});this.recording=null;const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this._autoRot!==undefined){ctrl.autoRotate=this._autoRot;this._autoRot=undefined}
+   if(blob.size<2000){this.toast('未捕获到视频画面，请重试');return}const item=await this.save({type:'clip',blob,thumb:thumbC.toDataURL('image/jpeg',.82),filter:'natural',duration:Math.round((performance.now()-start)/1000),...ctxInfo,tags:['短片',...ctxInfo.tags].slice(0,4)});this.reveal(item)};
+  this.recording=rec;this.clipStarting=false;
+  // Retain each rendered frame in a 2D surface. Direct capture of an unpreserved
+  // WebGL back buffer can yield an empty clip on desktop GPU drivers.
+  const track=stream.getVideoTracks()[0];let copiedAt=0;
+  const copy=()=>{if(this.recording!==rec||rec.state!=='recording')return;
+   this.W.captureFrame(canvas=>{if(this.recording!==rec||rec.state!=='recording')return;const now=performance.now();if(now-copiedAt<1000/30)return;copiedAt=now;videoCtx.drawImage(canvas,0,0,video.width,video.height);track?.requestFrame?.()}).then(copy,()=>this.stopClip())};
+  rec.onerror=()=>{this.toast('录像发生错误，请重试');this.stopClip()};
+  try{rec.start(250);start=performance.now()}catch{stream.getTracks().forEach(t=>t.stop());this.recording=null;this.toast('此浏览器无法启动录像');return}this.setRecUi(true);copy();
   const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this.on){this._autoRot=ctrl.autoRotate;ctrl.autoRotate=true;ctrl.autoRotateSpeed=1.6}
   this.recTimer=setInterval(()=>{const s=(performance.now()-start)/1000;const t=`${pad(Math.floor(s/60),2)}:${pad(Math.floor(s%60),2)}`;this.q('.pm-rec output').textContent=t;this.live.querySelector('output').textContent=t;this.q('.pm-clip').style.setProperty('--prog',Math.min(100,s/15*100).toFixed(1)+'%');if(s>=15)this.stopClip()},200);
  }
@@ -190,7 +200,7 @@ export class PhotoAlbum{
    let sx=0;v.ontouchstart=e=>sx=e.touches[0].clientX;v.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70){idx=(idx+(dx<0?1:-1)+list.length)%list.length;draw()}};
   };draw();
  }
- download(blob,name){const u=URL.createObjectURL(blob),a=$('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
+ download(blob,name){const u=URL.createObjectURL(blob),a=$('a','pm-download');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
  async renderCard(item){
   const W=840,H=1180,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),r=RARITY[item.rarity||0],col={common:'#c4ccd8',rare:'#6db3ff',epic:'#c283ff',legendary:'#ffd36b'}[r.id];
   const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0b1422');bg.addColorStop(.55,'#101c30');bg.addColorStop(1,'#070b13');x.fillStyle=bg;x.fillRect(0,0,W,H);
