@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import {updateSaloon,saloons} from './vehicle.mjs';
-import {CityAudio} from './audio.mjs';
+import {CityAudio} from './audio.mjs?v=0892';
 
 import {addStreetDetails} from './details.mjs';
 import {WeatherSchedule} from './world-state.mjs';
-import {ExperienceUI} from './experience-ui.mjs?v=089p1';
+import {ExperienceUI} from './experience-ui.mjs?v=0892';
 import {buildFacadeRelief} from './architecture.mjs';
 export const PHOTO_PLACES=[
   {name:'Strand · 国王学院',lat:51.5115,lon:-0.1160,offset:[70,55,90]},
@@ -95,8 +95,8 @@ export class LivingLondon{
     const c=this.bridge.controls;this.bridge.clearInput();document.exitPointerLock?.();
     if(!this.photo){
       this.returnPose=this.pose();this.returnControls=c.enabled;this.returnClock=this.bridge.getClock();this.returnRealTime=this.state.realTime;this.state.realTime=false;this.photo=true;c.enabled=true;
-      const direction=new THREE.Vector3();this.W.camera.getWorldDirection(direction);c.target.copy(this.W.camera.position).addScaledVector(direction,25);c.update();
-    }else{this.photo=false;this.state.realTime=this.returnRealTime;this.restorePose(this.returnPose);c.enabled=this.returnControls;this.bridge.setClock(this.state.date,this.state.hours,this.returnClock.playing,this.returnClock.speed);}
+      if(this.photoCamera)this.photoCamera.enter();else{const direction=new THREE.Vector3();this.W.camera.getWorldDirection(direction);c.target.copy(this.W.camera.position).addScaledVector(direction,25);c.update();}
+    }else{this.photoCamera?.exit();this.photo=false;this.state.realTime=this.returnRealTime;this.restorePose(this.returnPose);c.enabled=this.returnControls;this.bridge.setClock(this.state.date,this.state.hours,this.returnClock.playing,this.returnClock.speed);}
     this.el('photo').textContent=this.photo?'返回游戏 · F8':'进入摄影模式 · F8';this.strip.hidden=!this.photo;
     this.bridge.dof.enabled=this.photo&&this.el('dof').checked;
     window.dispatchEvent(new CustomEvent('gta-photo',{detail:{on:this.photo}}));

@@ -50,6 +50,7 @@ export class ExperienceUI{
    if(e.code==='Escape'&&document.querySelector('#room-dialog')?.open){e.preventDefault();e.stopImmediatePropagation();W.living.interiors.choose('close');return;}
    // Photo dialogs own Escape before the world menu/photo toggle handles it.
    if(e.code==='Escape'&&(W.living?.album?.open||W.living?.album?.stage?.hidden===false))return;
+   if(e.code==='Escape'&&W.living?.photoCamera?.panel?.open){e.preventDefault();e.stopImmediatePropagation();W.living.photoCamera.panel.open=false;return;}
    if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(this.wheelOpen)this.wheel(false);else if(W.living?.photo)W.living.togglePhoto();else this.menu(!this.menuOpen);return}
    if(e.code==='KeyN'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();this.action('map');return}
    if(this.menuOpen&&['Enter','Space','Tab','ArrowUp','ArrowDown'].includes(e.code)){e.stopImmediatePropagation();return}

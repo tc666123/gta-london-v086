@@ -116,16 +116,19 @@ function gapToControl(vehicle, edge, forward, distance, at, setback) {
 export function stoppingGap(vehicle, time, { grip = 1, junctionClear = () => true } = {}) {
   const edge = vehicle.e;
   let gap = Infinity;
-  for (const signal of edge.sig) {
-    const distance = gapToControl(vehicle, edge, vehicle.fwd, 0, signal.at, stopLineSetback);
-    if (distance < -.15) continue;
-    const phase = lightAt(time, signal.axis);
-    const allowed = signalAllowsEntry(phase, {
-      gap: distance, speed: vehicle.v, grip,
-      junctionClear: (phase !== 'green' && phase !== 'amber') || distance > 28 || junctionClear(signal, vehicle),
-    });
-    if (!allowed) gap = Math.min(gap, Math.max(0, distance));
+  function scanSignals(controlEdge,forward,routeDistance){
+    for (const signal of controlEdge.sig ?? []) {
+      const distance=gapToControl(vehicle,controlEdge,forward,routeDistance,signal.at,stopLineSetback);
+      if(distance<-.15)continue;
+      const phase=lightAt(time,signal.axis),allowed=signalAllowsEntry(phase,{
+        gap:distance,speed:vehicle.v,grip,
+        junctionClear:(phase!=='green'&&phase!=='amber')||distance>28||junctionClear(signal,vehicle,{edge:controlEdge,forward}),
+      });
+      if(!allowed)gap=Math.min(gap,Math.max(0,distance));
+    }
   }
+  scanSignals(edge,vehicle.fwd,0);
+  if(vehicle.next)scanSignals(vehicle.next.e,vehicle.next.fwd,edge.len);
 
   function crossingGap(crossingEdge, forward, distance) {
     for (const { at, crossing } of crossingEdge.crossings ?? []) {
@@ -208,9 +211,12 @@ export function updatePedestrianCrossing(pedestrian, {
       const from = side * (crossing.halfWidth + pedestrian.off);
       const length = Math.abs(from) * 2;
       current = { crossing, edge: pedestrian.e, anchor, from, length, distance: 0, since: time, entered: false };
-      const finish = pedestrianPose({ ...current, distance: length }, false);
-      const start = pedestrianPose(current, false);
-      if (!walkable(finish.x, finish.z) || !walkable(start.x, start.z)) return null;
+      let traversable=true;
+      // Both kerbs can be clear while a bollard/wall blocks the middle. Do not
+      // reserve a crossing that the pedestrian cannot finish (and lock traffic).
+      const samples=Math.max(2,Math.ceil(length/.3));
+      for(let n=0;n<=samples;n++){const point=pedestrianPose({...current,distance:length*n/samples},false);if(!walkable(point.x,point.z)){traversable=false;break;}}
+      if(!traversable){pedestrian.crossingCooldown=time+5;return null;}
       pedestrian.crossing = current;
       pedestrian.s = anchor;
       crossing.waiters.add(pedestrian);

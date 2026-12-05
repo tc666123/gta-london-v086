@@ -102,3 +102,11 @@ body.pm-on #ll-open{top:auto!important;bottom:auto;right:14px;margin-top:64px}
 .pm-card footer{flex-wrap:wrap;row-gap:.6cqw}
 .pm-card header,.pm-card h3,.pm-card .sub,.pm-card .tags,.pm-card footer{flex:0 0 auto}
 .pm-card h3{padding-bottom:.4cqw}
+
+/* Precision photo rig: settings stay optional, and never rotate the scene by surprise. */
+.pm-camera{position:absolute;right:126px;top:16px;width:136px;pointer-events:auto;color:#e8e3d3;font:12px/1.5 system-ui,sans-serif}
+.pm-camera[open]{width:300px;z-index:3}.pm-camera summary{list-style:none;cursor:pointer;padding:10px 14px;background:#0c1725ec;border:1px solid #9e8c63;border-radius:7px;color:#ead5a5;letter-spacing:.1em;text-align:center}.pm-camera summary::-webkit-details-marker{display:none}.pm-camera summary small{font-size:9px;opacity:.7;margin-left:6px}
+.pm-camera-body{margin-top:6px;max-height:min(61vh,540px);overflow:auto;padding:14px;background:#0a1423f2;border:1px solid #c5ac704d;border-radius:8px;box-shadow:0 12px 40px #0007;overscroll-behavior:contain;scrollbar-width:thin}
+.pm-camera label{display:block;margin:9px 0;color:#cbd2dc}.pm-camera output{float:right;color:#f3d9a0;font-variant-numeric:tabular-nums}.pm-camera input[type=range]{display:block;width:100%;accent-color:#dfbd74;touch-action:pan-y}.pm-camera .pm-camera-check{display:flex;align-items:center;gap:8px;font-size:11px}.pm-camera input[type=checkbox]{accent-color:#dfbd74}
+.pm-presets{display:flex;flex-wrap:wrap;gap:6px}.pm-camera button{flex:1;min-height:34px;border:1px solid #a58c5c66;border-radius:5px;background:#182638;color:#ead5a5;cursor:pointer;font-size:11px}.pm-camera button:hover{background:#314359}.pm-camera p{font-size:10px;color:#9caabb;margin:12px 0 0}.pm-camera :focus-visible{outline:2px solid #ecd39a;outline-offset:3px}
+@media(max-width:640px){.pm-camera{right:106px;width:120px;top:16px}.pm-camera summary{padding:10px 7px;font-size:11px}.pm-camera[open]{right:12px;top:62px;width:min(320px,calc(100vw - 24px))}.pm-camera-body{max-height:47vh}.pm-camera input[type=range]{min-height:28px}}

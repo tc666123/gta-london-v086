@@ -1,7 +1,9 @@
-# GTA London 0.8.9
+# GTA London 0.8.9.2
 
-Continues Claude's `0f55f8b` release. Fixes photo-mode mouse input, render-timed screenshots, reliable clip capture/track cleanup, BGM startup/fallback, and redundant loading/render work. Original geometry, textures and default resolution are preserved.
+[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0892)
 
-[Play the game](https://tc666123.github.io/gta-london-v086/?v=089p1). Press F8 for photo mode, F10 for a snapshot, F9 to start/stop a clip. Use the album to download saved originals. Captures stay on the player's device.
+Continues Claude's version and the 0.8.9 photo/performance fixes. This update adds soft combat particles and sword trails, adjustable photo framing, recorded London police sirens, wind-responsive cape motion, and connected traffic routes with junction clearance. Approved hero assets and existing game features are preserved.
 
-[Validation and remaining performance/visual limits](PERFORMANCE-PHOTO-089.md). Integrated-GPU performance is still below stable 30 FPS in the measured scene; this is not a claim of AAA visual parity or zero bugs. `dist/` is the static deployment; phone relay/local APIs require the full local source.
+F8: photo mode; open Camera settings for framing and saved viewpoints. F10: photo; F9: start/stop clip. Phone users use the camera toolbar and one-finger orbit / two-finger pan and zoom. Captures remain on the player's device.
+
+[Changes, validation and remaining limits](RUNTIME-IMMERSION-0892.md). 81 source checks pass; desktop and simulated mobile photography are exercised. City queues and integrated-GPU performance remain limitations; this is not AAA visual parity. `dist/` is the static deployment; phone relay/local APIs require the full local source.

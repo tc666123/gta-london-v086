@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {softParticleTexture} from './vfx-surfaces.mjs?v=0892';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -25,7 +26,7 @@ export function firearm(type,length){
  const materials=[new T.MeshStandardMaterial({color:0x30363b,metalness:.85,roughness:.32}),new T.MeshStandardMaterial({color:0x242424,metalness:.03,roughness:.87}),new T.MeshStandardMaterial({color:0x727475,metalness:.88,roughness:.35})];
  parts.forEach((geometries,i)=>{const merged=mergeGeometries(geometries);for(const g of geometries)g.dispose();const mesh=new T.Mesh(merged,materials[i]);mesh.castShadow=true;group.add(mesh)});
  const flare=new T.Group();flare.name='Muzzle flash '+type;flare.position.set(0,-length*.95,.05);flare.visible=false;group.add(flare);
- const flashMaterial=new T.MeshBasicMaterial({color:0xffdda1,transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending});
- for(let i=0;i<3;i++){const shard=new T.Mesh(new T.OctahedronGeometry(1,0),flashMaterial);shard.rotation.y=i*Math.PI/3;shard.rotation.z=(i-1)*.3;shard.position.y=-.15;shard.scale.set(.55,1.45,.25);flare.add(shard)}
+ const flashMaterial=new T.MeshBasicMaterial({map:softParticleTexture(),color:0xffe5bb,side:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending});
+ for(let i=0;i<3;i++){const shard=new T.Mesh(new T.PlaneGeometry(1,2),flashMaterial);shard.rotation.y=i*Math.PI/3;shard.rotation.z=(i-1)*.3;shard.position.y=-.15;shard.scale.set(.55,1.45,.25);flare.add(shard)}
  return {group,flare};
 }

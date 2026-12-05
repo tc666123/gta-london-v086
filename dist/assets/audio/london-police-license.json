@@ -1,0 +1,15 @@
+{
+  "source": "https://freesound.org/people/deleted_user_2104797/sounds/325280/",
+  "recording": "Sirens.wav",
+  "creator": "deleted_user_2104797",
+  "description": "A close up London police siren, all 3 different wails (source description).",
+  "license": "CC0 1.0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "downloaded": "https://cdn.freesound.org/previews/325/325280_2104797-hq.mp3",
+  "derived": [
+    "london-police-wail.mp3",
+    "london-police-yelp.mp3",
+    "london-police-hilo.mp3"
+  ],
+  "processing": "Selected 1\u201313.6s / 20\u201328s / 41\u201349s; high-pass 130Hz, low-pass 7.5kHz; -18 LUFS / -2dBTP normalization; 50ms loop seam; mono 48kHz /192kbps. No speech or music added."
+}

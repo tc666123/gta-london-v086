@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-// Original synthesized voices, no downloaded recordings. Eight spatial voices
-// are reused; no allocation of AudioNodes in the frame loop.
+import {loadSirenBuffers,updateRecordedSiren} from './recorded-sirens.mjs?v=0892';
+// CC0 London police field recordings with a synthesized fallback. Eight engine voices
+// are pooled; recording sources crossfade only when a siren mode changes.
 export class CityAudio{
   constructor(W){this.W=W;this.volume=0.35;this.voices=[];this.tick=0;this.started=false;this.forward=new THREE.Vector3();this.up=new THREE.Vector3();this.rotation=new THREE.Quaternion();this.listenerPos=new THREE.Vector3();this.axis=new THREE.Vector3(0,1,0);
     const unlock=()=>this.start();addEventListener('pointerdown',unlock,{once:true});addEventListener('keydown',unlock,{once:true});
@@ -9,7 +10,7 @@ export class CityAudio{
   start(){
     if(this.started){this.ctx?.resume();return}this.started=true;
     try{
-      const c=this.ctx=new AudioContext();this.master=c.createGain();this.master.gain.value=this.volume;this.master.connect(c.destination);
+      const c=this.ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});this.master=c.createGain();this.master.gain.value=this.volume;this.master.connect(c.destination);
       this.cabin=c.createBiquadFilter();this.cabin.type='lowpass';this.cabin.frequency.value=12000;this.cabin.connect(this.master);
       const buffer=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=buffer.getChannelData(0);let brown=0;
       for(let i=0;i<d.length;i++){brown=(brown+Math.random()*0.04-0.02)/1.02;d[i]=brown*5;}
@@ -24,10 +25,10 @@ export class CityAudio{
       this.sirens=[];
       for(let i=0;i<4;i++){
         // Soft British two-tone (A4 / D5): sine body plus a quiet octave-down, rounded by a low-pass. No harsh upper harmonics.
-        const osc=c.createOscillator(),sub=c.createOscillator(),subGain=c.createGain(),gain=c.createGain(),panner=c.createPanner(),filter=c.createBiquadFilter();
-        osc.type='sine';osc.frequency.value=440;sub.type='sine';sub.frequency.value=220;subGain.gain.value=.38;sub.connect(subGain).connect(filter);sub.start();gain.gain.value=0;filter.type='lowpass';filter.frequency.value=1500;
+        const osc=c.createOscillator(),sub=c.createOscillator(),subGain=c.createGain(),fallbackGain=c.createGain(),gain=c.createGain(),panner=c.createPanner(),filter=c.createBiquadFilter();fallbackGain.connect(filter);
+        osc.type='sine';osc.frequency.value=440;sub.type='sine';sub.frequency.value=220;subGain.gain.value=.38;sub.connect(subGain).connect(fallbackGain);sub.start();gain.gain.value=0;filter.type='lowpass';filter.frequency.value=1500;
         Object.assign(panner,{panningModel:'HRTF',distanceModel:'inverse',refDistance:7,maxDistance:260,rolloffFactor:1.3});
-        osc.connect(filter).connect(gain).connect(panner).connect(this.cabin);osc.start();this.sirens.push({osc,sub,gain,panner,filter,hi:false,next:0,pitch:[1,1.045,.965,1.09][i],dop:1,pos:new THREE.Vector3()});
+        osc.connect(fallbackGain);filter.connect(gain).connect(panner).connect(this.cabin);osc.start();this.sirens.push({osc,sub,fallbackGain,gain,panner,filter,hi:false,next:0,pitch:[1,1.045,.965,1.09][i],dop:1,pos:new THREE.Vector3()});
       }
       // Pursuit soundscape: shared noise, per-car engines, and the helicopter (blade-slap, rotor thump, tail whine).
       const NB=this.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate),nd=NB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -52,6 +53,7 @@ export class CityAudio{
   // Every pursuit vehicle is a positional voice: distance roll-off, HRTF panning, Doppler shift and building occlusion.
   pursuit(dt,t,p,muffled){
     this.pt=(this.pt||0)-dt;const lvl=this.W.living?.pursuit?.level||0;
+    if(lvl>0&&!this.sirenLoading){this.sirenLoading=loadSirenBuffers(this.ctx).then(buffers=>{this.sirenBuffers=buffers;this.sirenSource='London CC0 field recording';}).catch(error=>{this.sirenError=error.message;});}
     if(this.pt<=0||!this.patrols){this.pt=.2;this.patrols=(window.game?.squad||[]).filter(v=>v.active&&v.car).sort((a,b)=>a.car.position.distanceToSquared(p)-b.car.position.distanceToSquared(p)).slice(0,4)}
     const rel=this._rel??=new THREE.Vector3(),C=343;
     for(let i=0;i<4;i++){
@@ -64,8 +66,9 @@ export class CityAudio{
         const speed=car.velocity?Math.hypot(car.velocity.x,car.velocity.z):0;
         eng.o1.frequency.setTargetAtTime((36+speed*3.1)*dop,t,.1);eng.o2.frequency.setTargetAtTime((18+speed*1.55)*dop,t,.1);eng.f.frequency.setTargetAtTime(190+speed*26,t,.15)}
       voice.dop=dop;voice.on=audible;
+      if(this.sirenBuffers){voice.fallbackGain.gain.setTargetAtTime(0,t,.15);updateRecordedSiren(this.ctx,voice,this.sirenBuffers,{audible,distance:dist,speed:car?.velocity?.length?.()||0,doppler:dop,index:i});}
       const m=muffled?.35:1;
-      voice.gain.gain.setTargetAtTime(audible?(blocked?.05:.2)*m:0,t,.35);voice.filter.frequency.setTargetAtTime(blocked||muffled?520:1500,t,.25);
+      voice.gain.gain.setTargetAtTime(audible?(blocked?.08:this.sirenBuffers?.6:.2)*m:0,t,.35);voice.filter.frequency.setTargetAtTime(blocked||muffled?700:this.sirenBuffers?6500:1500,t,.25);
       eng.g.gain.setTargetAtTime(audible?(blocked?.07:.2)*m:0,t,.3)}
     // helicopter
     const hs=this.W.living?.heat?.heliState?.(),h=this.heli;
@@ -99,7 +102,7 @@ export class CityAudio{
     this.tick+=dt;if(this.tick<0.15)return;this.tick=0;
     const patrols=this.patrols;
     this.sirens?.forEach((voice,i)=>{
-      if(voice.gain.gain.value<.0005&&!voice.on)return;
+      if(this.sirenBuffers||voice.gain.gain.value<.0005&&!voice.on)return;
       if(voice.next<t)voice.next=t+i*.23;
       while(voice.next<t+.35){const f=(voice.hi?587.33:440)*voice.pitch*voice.dop;voice.osc.frequency.setTargetAtTime(f,voice.next,.05);voice.sub.frequency.setTargetAtTime(f/2,voice.next,.05);voice.hi=!voice.hi;voice.next+=.62}
     });

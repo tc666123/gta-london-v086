@@ -269,24 +269,27 @@ import { DrivableCar } from './game/car.js';
 import { DriveCamera, cameraPoseFor } from './game/driveCamera.js';
 import {PatrolUnits} from './living/patrol-units.mjs';
 import {VehicleCombat} from './living/vehicle-combat.mjs?v=0883';
-import {PhotoAlbum} from './living/photo-album.mjs?v=089p1';
+import {PhotoAlbum} from './living/photo-album.mjs?v=0892';
 import {installWestminster,buildObservationWheel} from './living/westminster.mjs';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs';
-import {loadArchangel} from './living/archangel.mjs';
+import {loadArchangel} from './living/archangel.mjs?v=0892';
 import {arrivalStage} from './living/arrival-stage.mjs';
 import {titleMenu} from './living/title-menu.mjs?v=0883';
 import {createLocationBanner} from './living/location-banner.mjs';
 import {installNearCivilians} from './living/near-civilians.mjs';
 import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs';
-import {installMobileControls} from './living/mobile-controls.mjs?v=0883';
+import {installMobileControls} from './living/mobile-controls.mjs?v=0892';
 import {partitionMergedCity} from './living/render-budget.mjs';
 import {pointInRing} from './living/polygon-query.mjs?v=089p1';
 import {warmScene} from './living/scene-warmup.mjs?v=089p1';
+import {createCycleRouter,laneHasCapacity} from './living/route-network.mjs?v=0892';
+import {junctionTurn,sampleJunctionTurn} from './living/junction-turn.mjs?v=0892';
+import {createRouteValidator} from './living/route-feasibility.mjs?v=0892';
 import {createFrameCapture} from './living/frame-capture.mjs?v=089p1';
-import {axisFor,bindTrafficControls,clearPedestrianCrossing,crossingHasTraffic,followingSpeed,lightAt,pedestrianLightAt,signalLampMask,speedAtStop,stepTrafficSpeed,stoppingGap,updatePedestrianCrossing} from './living/traffic-signals.mjs';
+import {axisFor,bindTrafficControls,clearPedestrianCrossing,crossingHasTraffic,followingSpeed,lightAt,pedestrianLightAt,signalLampMask,speedAtStop,stepTrafficSpeed,stoppingGap,updatePedestrianCrossing} from './living/traffic-signals.mjs?v=0892';
 import {FootRoutes} from './living/foot-route.mjs';
 import {StreetNavigation} from './living/navigation.mjs';
 import { IntroSwoop } from './game/intro.js';
@@ -309,7 +312,7 @@ import { sfx,prepareAudio } from './game/audio.js';
 import { Dispatch } from './game/dispatch.js';
 import { WantedLevel } from './game/wanted.js';
 
-import { InputState, KeyboardMouseSource, BotSource, pollGamepadJoins, GamepadSource } from './js/input.js';
+import { InputState, KeyboardMouseSource, BotSource, pollGamepadJoins, GamepadSource } from './js/input.js?v=0892';
 import * as Players from './js/players.js';
 import * as ChaseCam from './js/chaseCam.js';
 import * as Views from './js/views.js';
@@ -320,14 +323,14 @@ import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
 import {Progress} from './living/progress.mjs';
 import {Interiors} from './living/interiors.mjs';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
-import {GameEffects} from './living/effects.mjs';
+import {GameEffects} from './living/effects.mjs?v=0892';
 import {characterHit} from './living/ballistics.mjs';
 import {Inventory,WEAPONS} from './living/inventory.mjs';
 import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs';
 import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=089p1';
+import { LivingLondon } from './living/living.mjs?v=0892';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -1328,7 +1331,8 @@ function addPedInstance(p,x,y,z){
   mesh.geometry.attributes.skin.setXYZ(i,p.skin.r,p.skin.g,p.skin.b);
   mesh.geometry.attributes.trousers.setXYZ(i,p.trousers.r,p.trousers.g,p.trousers.b);
 }
-function buildLife(){
+async function buildLife(){
+  let lifeYieldAt=performance.now();
   CARG=buildGraph(r=>r.kind==='car'&&r.type!=='service'&&r.type!=='living_street');PEDG=buildGraph(r=>r.kind!=='car'||r.type!=='service');
   ({crossings:mappedCrossings}=bindTrafficControls({
     signalPoints:PTS.signal||[],crossingPoints:PTS.cross||[],vehicleEdges:CARG.edges,
@@ -1345,6 +1349,7 @@ function buildLife(){
   for(const [k,n] of kinds){
     const model=k==='bike'?bikeModel:k==='moto'?motoModel:cityModels.vehicle(k),list=[];
     for(let i=0;i<n;i++){
+      if(performance.now()-lifeYieldAt>12){await nextFrame();lifeYieldAt=performance.now();}
       const v={k,v:0,vmax:k==='bike'?rr(3.5,5.6):isBus(k)?8:rr(9,12.5),len:CARS[k].len,col:mutedPaint(new THREE.Color(...paint[k]()))};
       const focus=k==='bike'&&i<bikeStations.length?bikeStations[i]:null;
       const choose=()=>focus?nearEdge(CARG,focus.x,focus.z,240,20,r=>permitsVehicle(k,r)):pickEdge(CARG,22);
@@ -1360,7 +1365,10 @@ function buildLife(){
       // Parked cars are real traffic actors: the same collision and E-entry
       // paths handle them. Keep them out of the traffic streaming pool.
       let parkedCount=0;
-      for(const road of ROADS){if(road.kind!=='car'||road.bridge||road.w<8||road.w>16||parkedCount>=24)continue;
+      for(const road of ROADS){if(road.kind!=='car'||road.bridge||road.w<8||road.w>22||parkedCount>=24)continue;
+        // A parked car must not occupy either live lane (including bus mirrors).
+        const liveWidth=road.cls>=170?CARS.bus.width:CARS.van.width;
+        if(road.w/2-1.35-Math.min(road.w/4,2.18)<(CARS.car.width+liveWidth)/2+.3)continue;
         const {P:pp,T,D}=densify(road.pts,8);let next=12;
         for(let j=1;j<pp.length-1&&parkedCount<24;j++){if(D[j]<next)continue;next=D[j]+35;const [cx,cz]=pp[j];if(Math.hypot(cx,cz)>450)continue;const [tx,tz]=T[j],offset=road.w/2-1.35;
           for(const side of [-1,1]){const pose={x:cx+tz*offset*side,z:cz-tx*offset*side,yaw:Math.atan2(tx,tz)+(side<0?Math.PI:0)};if(vehicleBlocked('car',pose))continue;
@@ -1494,15 +1502,18 @@ function routePose(e,fwd,lane,s,kind){
   const offset=laneOffset(e.r,lane,kind);
   return {x:routePoint.x+tz*offset,z:routePoint.z-tx*offset,yaw:Math.atan2(tx,tz)};
 }
+const staticRouteClear=createRouteValidator((r,s,kind)=>routePose(r.e,r.fwd,r.lane,s,kind),(kind,pose)=>staticVehicleBlocked(actorBox(kind,pose)));
 function placeOnRoute(v,choose,attempts){
   for(let i=0;i<attempts;i++){
     const e=choose();
     if(!e||!permitsVehicle(v.k,e.r)||e.len<v.len+3)continue;
     const fwd=e.one?e.one===1:rand()<0.5,lane=travelLane(e.r);
-    const margin=v.len*0.5+1,s=rr(margin,e.len-margin);
+    if(!staticRouteClear({e,fwd,lane},v.k)||!cycleRoute({e,fwd,lane,k:v.k,len:v.len})||!laneHasCapacity({e,fwd,lane},vehicles,v.len,v))continue;
+    const margin=v.len*0.5+4;if(e.len<margin*2+1)continue;const s=rr(margin,e.len-margin);
     const pose=routePose(e,fwd,lane,s,v.k);
-    if(vehicleBlocked(v.k,pose,v)||crossingPedSpace.hit(actorBox(v.k,pose)))continue;
-    Object.assign(v,{e,fwd,lane,s,v:0,next:null,hold:0,stuck:0});
+    if(vehicleBlocked(v.k,pose,v)||crossingPedSpace.hit(actorBox(v.k,pose))||turnReservations.hit(actorBox(v.k,pose)))continue;
+    releaseTurn(v);
+    Object.assign(v,{e,fwd,lane,s,v:0,next:null,turn:null,hold:0,stuck:0});
     setActorPose(v,pose);
     return true;
   }
@@ -1539,29 +1550,65 @@ function streamLife(anchors,r){
     }
   }
 }
-function nextTrafficEdge(v){
-  const end=v.fwd?v.e.b:v.e.a;
-  const legal=e=>(!e.one||(e.one===1?e.a===end:e.b===end))&&permitsVehicle(v.k,e.r);
-  const choices=end.e.filter(e=>e!==v.e&&legal(e));
-  const e=choices.length?pick(choices):legal(v.e)?v.e:null;
-  if(!e)return null;
-  return {e,fwd:e.a===end,lane:travelLane(e.r)};
+const turnReservations=CityTraffic.createSpace();
+function reservationBlocked(box,v){const token=turnReservations.hit(box);return token&&token.owner!==v;}
+function releaseTurn(v){for(const token of v.turnTokens||[])turnReservations.remove(token);v.turnTokens=null;if(v.turn?.plan.node.turnOwner===v)v.turn.plan.node.turnOwner=null;}
+function turnPathClear(v,plan){
+ for(let i=0;i<plan.points.length;i+=2){const box=actorBox(v.k,plan.points[i]);if(vehicleSpace.hit(box,v)||turnReservations.hit(box)||crossingPedSpace.hit(box))return false;}return true;
 }
+function reserveTurn(v,plan){v.turnTokens=[];for(let i=0;i<plan.points.length;i+=2){const token={owner:v};v.turnTokens.push(token);turnReservations.place(token,actorBox(v.k,plan.points[i]));}}
+const junctionPlans=new Map();
+function planJunction(v,route){
+ const key=[v.e.id,v.fwd,v.lane,route.e.id,route.fwd,route.lane,v.k].join('|');
+ if(junctionPlans.has(key))return junctionPlans.get(key);
+ const reach=Math.max(4.5,v.len/2+2.8),startS=Math.max(0,v.e.len-reach),endS=Math.min(route.e.len*.45,reach+1.5);
+ const from=routePose(v.e,v.fwd,v.lane,startS,v.k),to=routePose(route.e,route.fwd,route.lane,endS,v.k);
+ const path=junctionTurn(from,to,Math.max(2,Math.min(reach,Math.hypot(to.x-from.x,to.z-from.z)*.65)),pose=>staticVehicleBlocked(actorBox(v.k,pose)));
+ const plan=path?{...path,startS,endS,node:v.fwd?v.e.b:v.e.a}:null;junctionPlans.set(key,plan);return plan;
+}
+function feasibleTrafficRoutes(v){
+ const end=v.fwd?v.e.b:v.e.a,routes=[];
+ for(const e of end.e){if(e===v.e||e.one&&(e.one===1?e.a!==end:e.b!==end)||!permitsVehicle(v.k,e.r))continue;
+  const lanes=e.r.oneway&&e.r.w>=7.4&&e.r.lanes!==1?[1,-1]:[1];
+  for(const lane of lanes){const r={e,fwd:e.a===end,lane};if(!staticRouteClear(r,v.k))continue;r.turnPlan=planJunction(v,r);if(r.turnPlan)routes.push(r);}
+ }return routes;
+}
+const cycleRoute=createCycleRouter(v=>[v.k,v.e.id,v.fwd,v.lane].join('|'),v=>feasibleTrafficRoutes(v).map(r=>({...r,k:v.k,len:v.len})));
+function nextTrafficEdge(v){const routes=feasibleTrafficRoutes(v).filter(r=>cycleRoute({...r,k:v.k,len:v.len}));return routes.length?pick(routes):null;}
 const angleDelta=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
-function trafficJunctionClear(signal,vehicle){
-  const at=(vehicle.fwd?signal.at:vehicle.e.len-signal.at)+Math.max(6,vehicle.len*.55+3);
-  const route=at>vehicle.e.len?vehicle.next:vehicle;
+function trafficJunctionClear(signal,vehicle,control){
+  const edge=control?.edge||vehicle.e,fwd=control?.forward??vehicle.fwd;
+  const at=(fwd?signal.at:edge.len-signal.at)+Math.max(6,vehicle.len*.55+3);
+  const base=edge===vehicle.e?vehicle:{e:edge,fwd,lane:vehicle.next?.lane??vehicle.lane},route=at>edge.len?vehicle.next:base;
   if(!route)return true;
-  const distance=Math.min(route.e.len,route===vehicle?at:at-vehicle.e.len);
-  const pose=routePose(route.e,route.fwd,route.lane,distance,vehicle.k);
-  const exit=CityTraffic.footprint(pose.x,pose.z,pose.yaw,CARS[vehicle.k].width,vehicle.len+1.5);
+  const distance=Math.min(route.e.len,route===base?at:at-edge.len),pose=routePose(route.e,route.fwd,route.lane,distance,vehicle.k);
+  const turn=edge===vehicle.e?vehicle.next?.turnPlan:null,exitPose=turn&&(fwd?signal.at:edge.len-signal.at)>edge.len-16?sampleJunctionTurn(turn,turn.length):pose;
+  const exit=CityTraffic.footprint(exitPose.x,exitPose.z,exitPose.yaw,CARS[vehicle.k].width,vehicle.len+1.5);
   return !vehicleSpace.hit(exit,vehicle)&&!crossingPedSpace.hit(exit);
 }
 function stepTraffic(v,targetSpeed,dt){
   if(v.hold>0){v.hold-=dt;v.v=0;return;}
   v.v=stepTrafficSpeed(v.v,targetSpeed,dt,world.grip);
   if(Number.isFinite(v.signalGap)&&dt>0)v.v=Math.min(v.v,v.signalGap/dt);
-  if(v.v<0.006)return;
+  if(v.v<0.0001)return;
+  const plan=v.next?.turnPlan;
+  if(!v.turn&&plan&&v.s>=plan.startS){
+    const owner=plan.node.turnOwner;if(owner&&(owner.held||owner.suppressed||!owner.turn))plan.node.turnOwner=null;
+    if(plan.node.turnOwner&&plan.node.turnOwner!==v){v.v=0;return;}
+    if((v.turnCheckAt||0)>uTime.value){v.v=0;return;}
+    v.turnCheckAt=uTime.value+.12+(v.id%7)*.012;
+    if(!turnPathClear(v,plan)){v.v=0;return;}
+    reserveTurn(v,plan);plan.node.turnOwner=v;v.turn={plan,progress:Math.max(0,(v.s-plan.startS)/(v.e.len-plan.startS+plan.endS)*plan.length)};
+  }
+  if(v.turn){
+    const {plan}=v.turn,nextProgress=Math.min(plan.length,v.turn.progress+v.v*dt),next=sampleJunctionTurn(plan,nextProgress),start={x:v.px,z:v.pz,yaw:v.yaw};
+    const result=CityTraffic.sweep(start,next.x-v.px,next.z-v.pz,angleDelta(v.yaw,next.yaw),(v.len+CARS[v.k].width)/2,pose=>vehicleBlocked(v.k,pose,v)||crossingPedSpace.hit(actorBox(v.k,pose))||reservationBlocked(actorBox(v.k,pose),v));
+    setActorPose(v,result.pose);v.travel=(v.travel||0)+Math.hypot(result.pose.x-start.x,result.pose.z-start.z);v.steer=lerp(v.steer||0,clamp(angleDelta(start.yaw,next.yaw)*4,-.4,.4),.3);
+    if(result.hit){v.v=0;return;}
+    v.turn.progress=nextProgress;v.s=plan.startS+(v.e.len-plan.startS+plan.endS)*nextProgress/plan.length;
+    if(nextProgress>=plan.length){const nextRoute=v.next;releaseTurn(v);Object.assign(v,{e:nextRoute.e,fwd:nextRoute.fwd,lane:nextRoute.lane,s:plan.endS,next:null,turn:null});}
+    return;
+  }
   let route=v,s=v.s+v.v*dt;
   if(s>v.e.len){
     v.next??=nextTrafficEdge(v);
@@ -1575,7 +1622,7 @@ function stepTraffic(v,targetSpeed,dt){
   const turn=clamp(angleDelta(v.yaw,next.yaw),-maxTurn,maxTurn);
   const start={x:v.px,z:v.pz,yaw:v.yaw};
   const result=CityTraffic.sweep(start,dx*step,dz*step,turn,(v.len+CARS[v.k].width)/2,
-    pose=>vehicleBlocked(v.k,pose,v)||crossingPedSpace.hit(actorBox(v.k,pose)));
+    pose=>vehicleBlocked(v.k,pose,v)||crossingPedSpace.hit(actorBox(v.k,pose))||reservationBlocked(actorBox(v.k,pose),v));
   setActorPose(v,result.pose);
   v.travel=(v.travel||0)+Math.hypot(result.pose.x-start.x,result.pose.z-start.z);
   v.steer=lerp(v.steer||0,clamp(turn*4,-0.4,0.4),0.30);
@@ -1598,7 +1645,7 @@ function updateTraffic(dt){
   streamLife(anchors.length?anchors:[f],range);
   const lanes=new Map();
   for(const v of vehicles){
-    if(v.held||v.parked||v.suppressed||!v.e)continue;
+    if(v.held||v.parked||v.suppressed||!v.e){if(v.turnTokens)releaseTurn(v);continue;}
     const key=v.e.id*4+(v.fwd?2:0)+(v.lane<0?1:0);
     if(!lanes.has(key))lanes.set(key,[]);
     lanes.get(key).push(v);
@@ -1609,11 +1656,14 @@ function updateTraffic(dt){
       const v=lane[i],ahead=lane[i-1];
       if(v.e.len-v.s<30)v.next??=nextTrafficEdge(v);
       let target=v.vmax*world.trafficFactor;
+      if(v.next?.turnPlan){const bend=v.next.turnPlan,bendSpeed=Math.sqrt((isBus(v.k)?1.5:2.4)/Math.max(.015,bend.curvature)),approach=Math.max(0,bend.startS-v.s);target=Math.min(target,Math.sqrt(bendSpeed*bendSpeed+4*approach));}
       if(ahead){
         const gap=ahead.s-v.s-(ahead.len+v.len)/2;
         target=Math.min(target,followingSpeed(gap,world.grip));
       }
-      const gap=stoppingGap(v,uTime.value,{grip:world.grip,junctionClear:trafficJunctionClear});
+      let gap=stoppingGap(v,uTime.value,{grip:world.grip,junctionClear:trafficJunctionClear});
+      const node=v.fwd?v.e.b:v.e.a,owner=node.turnOwner;
+      if(!v.turn&&owner&&owner!==v&&owner.turn&&!owner.held&&!owner.suppressed)gap=Math.min(gap,Math.max(0,v.e.len-v.s-v.len/2-3));
       v.signalGap=gap;
       if(Number.isFinite(gap))target=Math.min(target,speedAtStop(gap,world.grip));
       if(mode==='drive'&&DRIVE.group.visible){
@@ -2449,7 +2499,7 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
   }
   // A slow first render can consume the entire swoop before the loading overlay fades.
   living?.interiors?.update(dt);
-  if(living?.paused){}else if(living?.photo){controls.update();}else if(living?.interiors?.active){}else if(intro){if(!boot)intro.update(Math.min(elapsed,0.1));}else if(mode==='strand')updateStrandCar(dt);else if(mode==='orbit')updateOrbit(dt);else if(mode==='walk')updateWalk(dt);else if(mode==='drive')updateDrive(dt);else updateFly(dt);
+  if(living?.paused){}else if(living?.photo){if(living.photoCamera)living.photoCamera.update(realDt);else controls.update();}else if(living?.interiors?.active){}else if(intro){if(!boot)intro.update(Math.min(elapsed,0.1));}else if(mode==='strand')updateStrandCar(dt);else if(mode==='orbit')updateOrbit(dt);else if(mode==='walk')updateWalk(dt);else if(mode==='drive')updateDrive(dt);else updateFly(dt);
   if(living?.avatar){const fp=mode==='walk'&&player?.view?.firstPerson&&!living.photo&&!living.interiors.active&&Players.players.length===1;
    living.avatar.viewRig.visible=!!fp;}
   if(split.on||Players.players.length>1)scannedTrees?.update(realDt,camera);
@@ -2831,7 +2881,7 @@ function combat(kind,charge=0){
   if(rob){if(actionCooldown>0)return;actionCooldown=.7;attack={damage:0,range:2.2,pellets:1,id:'rob'};}
   else{if(kind==='melee'){const current=inventory.current;inventory.equip('fists');attack=inventory.fire();inventory.equip(current);}else attack=inventory.fire();if(!attack.ok)return;}
   if(charge>0&&!rob){attack.damage*=1+charge*1.4;attack.range+=charge*.4;inventory.cooldown+=charge*.35;}
-  if(!rob)living.strike={type:attack.id,age:0,power:charge,side:-(living.strike?.side||1)};if(!rob&&['fists','knife','dagger'].includes(attack.id)&&effects)try{const d0=new THREE.Vector3();(player.view.camera||camera).getWorldDirection(d0);if(!player.view.firstPerson&&!living.aiming){const yw=player.bodyYaw??player.yaw;d0.set(-Math.sin(yw),0,-Math.cos(yw))}effects.slash?.(new THREE.Vector3(player.pos.x,player.pos.y+1.3,player.pos.z),d0.normalize(),attack.id)}catch{}
+  if(!rob)living.strike={type:attack.id,age:0,power:charge,side:-(living.strike?.side||1)};if(!rob&&['fists','knife','dagger'].includes(attack.id)&&effects)try{const d0=new THREE.Vector3();(player.view.camera||camera).getWorldDirection(d0);if(!player.view.firstPerson&&!living.aiming){const yw=player.bodyYaw??player.yaw;d0.set(-Math.sin(yw),0,-Math.cos(yw))}effects.slash?.(new THREE.Vector3(player.pos.x,player.pos.y+1.3,player.pos.z),d0.normalize(),attack.id,living.strike.side)}catch{}
   const dir=new THREE.Vector3(),combatCam=player.view.camera||camera;combatCam.getWorldDirection(dir);
   if(!player.view.firstPerson&&!living.aiming){const yaw=player.bodyYaw??player.yaw;dir.set(-Math.sin(yaw),0,-Math.cos(yaw));}
   const origin=new THREE.Vector3(player.pos.x,player.pos.y+1.4,player.pos.z);
@@ -2955,7 +3005,7 @@ async function init(){
   setLoad(i18n('load5'),0.85);await nextFrame();
   try{if(localStorage.getItem('kclCityLook')==='natural')LOOK='natural';}catch(_){}if(QS.get('look'))LOOK=QS.get('look');
   const qt=parseFloat(QS.get('time'));if(qt>=0&&qt<24){hours=qt;document.getElementById('time').value=qt;}
-  buildLife();
+  await buildLife();
   Players.init({clamp,lerp,moveWalk,pedGeo:()=>cityModels.pedestrianGeometry(true,'man'),crowdMaterial:pedMeshes.man[1].mesh.material,crowdDepth:pedMeshes.man[1].mesh.customDepthMaterial,scene});
   buildDriveCars();parkStrandCar();startMissions();buildRain();buildLabels();buildMinimap();setupUI();onResize();setLook(LOOK);
   const at=(QS.get('at')||'').split(',').map(Number);if(at.length===2&&at.every(Number.isFinite)){const [x,z]=proj(at[0],at[1]);controls.target.set(x,2,z);camera.position.set(x+70,55,z+90);}controls.update();

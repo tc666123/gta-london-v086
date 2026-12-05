@@ -3,7 +3,7 @@ import {wingClearanceTuck} from '../living/flight-motion.mjs';
 
 import * as THREE from 'three';
 import {flyPlayer} from '../living/flight.mjs';
-import { InputState, fillBotInput } from './input.js';
+import { InputState, fillBotInput } from './input.js?v=0892';
 import { createViewState, snapChase } from './chaseCam.js';
 
 const WALK = 1.7;

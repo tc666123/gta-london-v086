@@ -1,6 +1,7 @@
 // Photo mode 2.0: camera HUD, colour-graded stills, short clips, and collectible "GTA LONDON" cards kept in an album.
 // Everything is stored on the player's device (IndexedDB); nothing is uploaded.
-const CSS=new URL('./photo-album.css?v=2',import.meta.url).href;
+import {PhotoCamera} from './photo-camera.mjs?v=0892';
+const CSS=new URL('./photo-album.css?v=0892',import.meta.url).href;
 const WEATHER={cloudy:'多云',lightRain:'小雨',clearing:'雨后放晴',clear:'晴天',overcast:'阴天',drizzle:'毛毛雨',rain:'降雨',storm:'暴雨',fog:'大雾'};
 const RARITY=[{id:'common',zh:'普通',en:'COMMON',stars:1},{id:'rare',zh:'稀有',en:'RARE',stars:2},{id:'epic',zh:'史诗',en:'EPIC',stars:3},{id:'legendary',zh:'传说',en:'LEGENDARY',stars:5}];
 // Per-pixel grades (so the saved file matches the live preview on every browser). [saturation, contrast, brightness, sepia, tint rgb]
@@ -51,9 +52,9 @@ export class PhotoAlbum{
     <button class="pm-side pm-clip" type="button" aria-label="录制短片"><span class="pm-ico"><u></u></span><b>录像</b><small>15 秒</small></button>
     <button class="pm-side pm-albumbtn" type="button" aria-label="打开相册"><span class="pm-ico">▤</span><b>相册</b><small class="pm-count">0</small></button>
    </div>
-   <p class="pm-hint">拖动旋转 · 滚轮缩放 · 录像时自动电影运镜 &nbsp;|&nbsp; 游戏中 F10 快拍 · F9 录像</p>`;
+   <p class="pm-hint">左键环绕 · 右键平移 · 滚轮推拉 · 右上角可调镜头 &nbsp;|&nbsp; 游戏中 F10 快拍 · F9 录像</p>`;
   document.body.append(ui);
-  const q=s=>ui.querySelector(s);this.q=q;
+  const q=s=>ui.querySelector(s);this.q=q;this.camera=this.W.living.photoCamera=new PhotoCamera(this.W,ui);
   q('.pm-exit').onclick=()=>this.W.living?.togglePhoto();
   q('.pm-shutter').onclick=()=>this.shoot();
   q('.pm-filter').onclick=()=>this.cycleFilter();
@@ -127,7 +128,7 @@ export class PhotoAlbum{
   const chunks=[],ctxInfo=this.context();let start=0;
   let thumbC;try{thumbC=await this.W.captureFrame(()=>{videoCtx.drawImage(src,0,0);return this.snapshotCanvas(520)});}catch{stream.getTracks().forEach(t=>t.stop());this.clipStarting=false;this.toast('画面暂不可用，请重试');return}
   rec.ondataavailable=e=>e.data?.size&&chunks.push(e.data);
-  rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(this.recTimer);this.setRecUi(false);const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});this.recording=null;const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this._autoRot!==undefined){ctrl.autoRotate=this._autoRot;this._autoRot=undefined}
+  rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(this.recTimer);this.setRecUi(false);const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});this.recording=null;const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this._autoRot!==undefined){ctrl.autoRotate=this._autoRot;ctrl.autoRotateSpeed=this._autoSpeed;this._autoRot=undefined}
    if(blob.size<2000){this.toast('未捕获到视频画面，请重试');return}const item=await this.save({type:'clip',blob,thumb:thumbC.toDataURL('image/jpeg',.82),filter:'natural',duration:Math.round((performance.now()-start)/1000),...ctxInfo,tags:['短片',...ctxInfo.tags].slice(0,4)});this.reveal(item)};
   this.recording=rec;this.clipStarting=false;
   // Retain each rendered frame in a 2D surface. Direct capture of an unpreserved
@@ -137,7 +138,7 @@ export class PhotoAlbum{
    this.W.captureFrame(canvas=>{if(this.recording!==rec||rec.state!=='recording')return;const now=performance.now();if(now-copiedAt<1000/30)return;copiedAt=now;videoCtx.drawImage(canvas,0,0,video.width,video.height);track?.requestFrame?.()}).then(copy,()=>this.stopClip())};
   rec.onerror=()=>{this.toast('录像发生错误，请重试');this.stopClip()};
   try{rec.start(250);start=performance.now()}catch{stream.getTracks().forEach(t=>t.stop());this.recording=null;this.toast('此浏览器无法启动录像');return}this.setRecUi(true);copy();
-  const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this.on){this._autoRot=ctrl.autoRotate;ctrl.autoRotate=true;ctrl.autoRotateSpeed=1.6}
+  const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this.on&&this.camera.settings.recordOrbit){this._autoRot=ctrl.autoRotate;this._autoSpeed=ctrl.autoRotateSpeed;ctrl.autoRotate=true;ctrl.autoRotateSpeed=.65}
   this.recTimer=setInterval(()=>{const s=(performance.now()-start)/1000;const t=`${pad(Math.floor(s/60),2)}:${pad(Math.floor(s%60),2)}`;this.q('.pm-rec output').textContent=t;this.live.querySelector('output').textContent=t;this.q('.pm-clip').style.setProperty('--prog',Math.min(100,s/15*100).toFixed(1)+'%');if(s>=15)this.stopClip()},200);
  }
  stopClip(){try{this.recording?.state!=='inactive'&&this.recording?.stop()}catch{}}

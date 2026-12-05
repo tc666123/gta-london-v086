@@ -18,14 +18,17 @@ export function fitHunyuanRig(asset,manifest,skin){
  const skinIndex=new Uint16Array(skin.indices),skinWeight=new Float32Array(skin.weights),flex=new Float32Array(positions.array);
  if(positions.count!==manifest.rigVertices||skinIndex.length!==positions.count*4||skinWeight.length!==positions.count*4)throw Error('Hunyuan surface and skin pack do not match');
  const scale=manifest.sourceScale,foot=manifest.footOffset;
- const wingIndices=new Set(manifest.rigBones.map((b,i)=>/^(Wing|PrimaryFeathers|SecondaryFeathers|Coverts)/.test(b.name)?i:-1));
+ const capeWeights=new Float32Array(positions.count),capeIndices=new Set(manifest.rigBones.map((bone,i)=>/^Train/.test(bone.name)?i:-1));
+  const wingIndices=new Set(manifest.rigBones.map((b,i)=>/^(Wing|PrimaryFeathers|SecondaryFeathers|Coverts)/.test(b.name)?i:-1));
  for(let i=0;i<positions.count;i++){
-  const X=positions.getX(i);let wing=0;
-  for(let j=0;j<4;j++){const bone=skinIndex[i*4+j];if(wingIndices.has(bone))wing+=skinWeight[i*4+j]}
-  const span=Math.max(0,(Math.abs(X)-.27)/2.2),bend=Math.min(1,span)**1.85*wing;
+  const X=positions.getX(i);let wing=0,cloth=0;
+  for(let j=0;j<4;j++){const bone=skinIndex[i*4+j];if(wingIndices.has(bone))wing+=skinWeight[i*4+j];if(capeIndices.has(bone))cloth+=skinWeight[i*4+j]}
+  capeWeights[i]=T.MathUtils.smoothstep(cloth,.15,.7);
+   const span=Math.max(0,(Math.abs(X)-.27)/2.2),bend=Math.min(1,span)**1.85*wing;
   flex[i*3+1]+=.19*bend;flex[i*3+2]-=.28*bend;
  }
- geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(skinIndex,4));geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(skinWeight,4));
+ geometry.setAttribute('capeWeight',new T.Float32BufferAttribute(capeWeights,1));
+  geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(skinIndex,4));geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(skinWeight,4));
  geometry.morphAttributes.position=[new T.Float32BufferAttribute(flex,3)];geometry.morphTargetsRelative=false;
  const body=new T.SkinnedMesh(geometry,bodySource.material);body.name='Hunyuan animated surface';body.castShadow=body.receiveShadow=true;body.frustumCulled=false;
  body.updateMorphTargets();body.morphTargetDictionary={'Feather flex':0};presentation.add(body);

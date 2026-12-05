@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fitHunyuanRig} from './hunyuan-rig.mjs';
+import {fitHunyuanRig} from './hunyuan-rig.mjs?v=0892';
+import {installCapeWind} from './cape-wind.mjs?v=0892';
 import {angelVfx} from './angel-vfx.mjs';
 import {archangelLook} from './archangel-look.mjs';
-import {firearm} from './hero-equipment.mjs';
+import {firearm} from './hero-equipment.mjs?v=0892';
 import {celestialSigil} from './celestial-sigil.mjs';
 import {sampleFlightMotion,FLIGHT_PROFILES} from './flight-motion.mjs';
 
@@ -43,6 +44,7 @@ export async function loadArchangel(renderer){
  const flexible=[];root.traverse(o=>{const i=o.morphTargetDictionary?.['Feather flex'];if(i!=null)flexible.push([o,i])});
  const updateVfx=angelVfx(root,joints,body);
  const updateLook=archangelLook(body,bladeMaterials,renderer,root);
+ const updateCape=installCapeWind(body);
  let aimBlend=0,chargeBlend=0,reloadBlend=0;
  const flightMotion={};let previousFlight=null,landingPulse=9;
  function pose(dt,{speed=0,moveX=0,moveZ=speed,vertical=0,bank=0,flightPhase,flightAge=10,flightAltitude=10,wingTuck=0,look=0,lookPitch=0,aim=false,charge=0,boarding=0,weapon='knife',recoil=0,reloading=0,grounded=true,compact=false,dead=false,showcase=false,flight=null,strike=null}={}){
@@ -148,6 +150,7 @@ export async function loadArchangel(renderer){
   lastStrikeAge=strike?.age??Infinity;lastStrikeType=strike?.type;
   updateVfx(dt,{flight,speed,charge,strike,weapon});
   updateLook(dt,{flight,charge,strike});
+  updateCape(dt,{flight,speed,vertical,bank,reducedMotion,altitude:flightAltitude,wind:globalThis.CityWorld?.living?.state?.wind||0});
  }
  pose(.016);
  const viewRig=new THREE.Group(),mounted={},mountedFlashes={};viewRig.name='First person equipment';viewRig.visible=false;
