@@ -1,4 +1,4 @@
-import {uiText} from './sacred-experience.mjs?v=089p1';
+import {uiText} from './sacred-experience.mjs?v=089p2';
 export function installMobileControls(L,kb,getPlayer,canvas,attack){
  if(!matchMedia('(pointer: coarse)').matches&&!new URLSearchParams(location.search).has('touch'))return;
  document.body.classList.add('touch-input');canvas.style.touchAction='none';

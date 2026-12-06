@@ -68,7 +68,7 @@ export class CityAudio{
       voice.dop=dop;voice.on=audible;
       if(this.sirenBuffers){voice.fallbackGain.gain.setTargetAtTime(0,t,.15);updateRecordedSiren(this.ctx,voice,this.sirenBuffers,{audible,distance:dist,speed:car?.velocity?.length?.()||0,doppler:dop,index:i});}
       const m=muffled?.35:1;
-      voice.gain.gain.setTargetAtTime(audible?(blocked?.08:this.sirenBuffers?.6:.2)*m:0,t,.35);voice.filter.frequency.setTargetAtTime(blocked||muffled?700:this.sirenBuffers?6500:1500,t,.25);
+      voice.gain.gain.setTargetAtTime(audible?(blocked?.08:this.sirenBuffers?2.2:.2)*m:0,t,.35);voice.filter.frequency.setTargetAtTime(blocked||muffled?700:this.sirenBuffers?6500:1500,t,.25);
       eng.g.gain.setTargetAtTime(audible?(blocked?.07:.2)*m:0,t,.3)}
     // helicopter
     const hs=this.W.living?.heat?.heliState?.(),h=this.heli;

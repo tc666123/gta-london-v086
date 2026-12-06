@@ -196,7 +196,7 @@ function fail(message){const root=get();if(!root)return;const menu=document.getE
 const original=fetch.bind(window);window.fetch=async function(input,options){let resource=false;try{resource=new URL(typeof input==='string'?input:input.url,location.href).pathname.includes('/assets/')}catch{}if(!resource)return original(input,options);active++;last=Date.now();update();try{const response=await original(input,options);if(!response.ok||!response.body){active--;update();return response}const reader=response.body.getReader();const stream=new ReadableStream({async pull(controller){try{const item=await reader.read();if(item.done){active--;done++;update();controller.close();return}bytes+=item.value.byteLength;last=Date.now();update();controller.enqueue(item.value)}catch(e){active--;controller.error(e);update()}},cancel(reason){active--;return reader.cancel(reason)}});return new Response(stream,{status:response.status,statusText:response.statusText,headers:response.headers})}catch(e){active--;update();throw e}};
 window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本下载失败，请检查网络后重试');else if(e.message)fail(e.message)},true);window.addEventListener('unhandledrejection',e=>fail(String(e.reason?.message||e.reason)));window.addEventListener('gta-boot-error',e=>fail(e.detail));const timer=setInterval(()=>{if(!get()){clearInterval(timer);return}update();if(active&&Date.now()-last>25000){document.getElementById('boot-transfer').textContent='网络响应较慢 · 已下载 '+(bytes/1048576).toFixed(1)+' MB';if(Date.now()-last>65000)fail('资源下载停滞，可重新连接；不会清除存档')}},1200);update();})();
 </script>
-<script type="module" src="living/cinematic-loading.mjs?v=0883"></script>
+<script type="module" src="living/cinematic-loading.mjs?v=089p2"></script>
 <div id="app"></div>
 <div id="ui">
   <div class="panel" id="topbar">
@@ -269,19 +269,19 @@ import { DrivableCar } from './game/car.js';
 import { DriveCamera, cameraPoseFor } from './game/driveCamera.js';
 import {PatrolUnits} from './living/patrol-units.mjs';
 import {VehicleCombat} from './living/vehicle-combat.mjs?v=0883';
-import {PhotoAlbum} from './living/photo-album.mjs?v=0892';
+import {PhotoAlbum} from './living/photo-album.mjs?v=089p2';
 import {installWestminster,buildObservationWheel} from './living/westminster.mjs';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs';
-import {loadArchangel} from './living/archangel.mjs?v=0892';
+import {loadArchangel} from './living/archangel.mjs?v=089p2';
 import {arrivalStage} from './living/arrival-stage.mjs';
-import {titleMenu} from './living/title-menu.mjs?v=0883';
+import {titleMenu} from './living/title-menu.mjs?v=089p2';
 import {createLocationBanner} from './living/location-banner.mjs';
 import {installNearCivilians} from './living/near-civilians.mjs';
 import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs';
-import {installMobileControls} from './living/mobile-controls.mjs?v=0892';
+import {installMobileControls} from './living/mobile-controls.mjs?v=089p2';
 import {partitionMergedCity} from './living/render-budget.mjs';
 import {pointInRing} from './living/polygon-query.mjs?v=089p1';
 import {warmScene} from './living/scene-warmup.mjs?v=089p1';
@@ -323,14 +323,14 @@ import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
 import {Progress} from './living/progress.mjs';
 import {Interiors} from './living/interiors.mjs';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
-import {GameEffects} from './living/effects.mjs?v=0892';
+import {GameEffects} from './living/effects.mjs?v=089p2';
 import {characterHit} from './living/ballistics.mjs';
 import {Inventory,WEAPONS} from './living/inventory.mjs';
 import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs';
 import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=0892';
+import { LivingLondon } from './living/living.mjs?v=089p2';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -373,14 +373,14 @@ const I18N={
     timeOn:'时间流动',timeOff:'时间暂停',flySpeed:v=>`飞行速度 ${v} m/s`,fromKCL:v=>`距 KCL ${v}m`,
     joinHint:'按手柄 A 键加入',leaveHint:'长按 Start 退出',paused:'暂停',addBot:'添加机器人',mappingWarn:'请按 A — 非标准手柄映射',
     load1:'正在解析街道与建筑数据…',load2:'正在铺设路面、泰晤士河与桥梁…',load3:n=>`正在建造 ${n} 栋建筑…`,load4:'正在种树、安装路灯与街道设施…',load5:'正在放出行人和车辆…',done:'完成',loadFail:'加载失败：'}};
-let LANG='en';try{if(localStorage.getItem('kclCityLang')==='zh')LANG='zh';}catch(e){}
+let LANG=/^zh/i.test(navigator.language||'')?'zh':'en';try{const sv=localStorage.getItem('kclCityLang');if(sv==='zh'||sv==='en')LANG=sv;}catch(e){}
 const QS=new URLSearchParams(location.search);if(QS.get('lang')==='zh'||QS.get('lang')==='en')LANG=QS.get('lang');
 const i18n=(k,...a)=>{const v=I18N[LANG][k]??I18N.en[k];return typeof v==='function'?v(...a):v;};
 function applyLang(){document.documentElement.lang=LANG==='zh'?'zh-CN':'en';document.title='GTA London';
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=i18n(el.dataset.i18n);});document.getElementById('lang').textContent=i18n('langBtn');
   document.querySelectorAll('#pois button').forEach((b,i)=>{b.textContent=POIS[i].name[LANG];});if(typeof updateHelp==='function'&&document.getElementById('help').innerHTML)updateHelp();}
 addEventListener('gta-languagechange',e=>{LANG=e.detail==='en'?'en':'zh';applyLang()});
-document.getElementById('lang').addEventListener('click',e=>{LANG=LANG==='en'?'zh':'en';try{localStorage.setItem('kclCityLang',LANG);}catch(_){}applyLang();e.currentTarget.blur();});
+document.getElementById('lang').addEventListener('click',e=>{LANG=LANG==='en'?'zh':'en';try{localStorage.setItem('kclCityLang',LANG);}catch(_){}if(window.GtaPresentation?.setLanguage)window.GtaPresentation.setLanguage(LANG);else applyLang();e.currentTarget.blur();});
 let POIS=[];applyLang();
 
 const CITY=window.CITY;
@@ -518,12 +518,15 @@ function texArches(){return canvasTex(512,(g,S)=>{g.fillStyle='#6b4535';g.fillRe
   g.fillStyle='#14100e';g.beginPath();g.moveTo(S*0.18,S);g.lineTo(S*0.18,S*0.45);g.arc(S*0.5,S*0.45,S*0.32,Math.PI,0);g.lineTo(S*0.82,S);g.closePath();g.fill();
   g.strokeStyle='#8a7a6a';g.lineWidth=10;g.beginPath();g.arc(S*0.5,S*0.45,S*0.33,Math.PI,0);g.stroke();addNoise(g,S,16);});}
 function texWaterNormal(){const S=256;const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');const img=g.createImageData(S,S);
-  const waves=[];for(let i=0;i<14;i++){let kx=0,ky=0;while(kx===0&&ky===0){kx=Math.round(rr(-7,7));ky=Math.round(rr(-7,7));}waves.push({kx,ky,a:rr(0.4,1)/Math.hypot(kx,ky),p:rr(0,6.28)});}
+  // The seeded world generator must keep drawing exactly what it always did, so the old draw is burned and the new swell uses its own generator.
+  for(let i=0;i<14;i++){let kx=0,ky=0;while(kx===0&&ky===0){kx=Math.round(rr(-7,7));ky=Math.round(rr(-7,7));}rr(0.4,1);rr(0,6.28);}
+  // Broad-band swell + chop (42 waves, k 2..22, amplitude ~ k^-1.15) with a mild directional bias: reads as moving river water instead of ruled stripes.
+  const wr=mulberry32(90211),wq=(a,b)=>a+(b-a)*wr();
+  const waves=[];for(let i=0;i<42;i++){const k=2+Math.pow(wq(0,1),1.6)*20,an=(wq(0,1)<.6?wq(-.9,.9):wq(0,6.283)),kx=Math.round(k*Math.cos(an)),ky=Math.round(k*Math.sin(an));if(!kx&&!ky){i--;continue;}waves.push({kx,ky,a:wq(0.4,1)/Math.pow(Math.hypot(kx,ky),1.15),p:wq(0,6.28)});}
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){let dx=0,dy=0;for(const w of waves){const cs=Math.cos(Math.PI*2*(w.kx*x/S+w.ky*y/S)+w.p)*w.a*6.28;dx+=cs*w.kx;dy+=cs*w.ky;}
-    const nx=-dx*0.06,ny=-dy*0.06,l=Math.hypot(nx,ny,1),i=(y*S+x)*4;img.data[i]=(nx/l*0.5+0.5)*255;img.data[i+1]=(ny/l*0.5+0.5)*255;img.data[i+2]=(1/l*0.5+0.5)*255;img.data[i+3]=255;}
+    const nx=-dx*0.026,ny=-dy*0.026,l=Math.hypot(nx,ny,1),i=(y*S+x)*4;img.data[i]=(nx/l*0.5+0.5)*255;img.data[i+1]=(ny/l*0.5+0.5)*255;img.data[i+2]=(1/l*0.5+0.5)*255;img.data[i+3]=255;}
   g.putImageData(img,0,0);
-  g.fillStyle='#46ddd6';g.strokeStyle='#162e38';g.lineWidth=1.7;
-  for(const {x,z} of bikeStations){g.beginPath();g.arc((x/RH+1)*S/2,(z/RH+1)*S/2,4.1,0,Math.PI*2);g.fill();g.stroke();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+  const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
 function texRoundel(){return canvasTex(128,(g,S)=>{g.clearRect(0,0,S,S);g.fillStyle='#fff';g.fillRect(0,0,S,S);g.strokeStyle='#dc241f';g.lineWidth=18;g.beginPath();g.arc(64,64,42,0,7);g.stroke();g.fillStyle='#0019a8';g.fillRect(6,52,116,24);});}
 function texPhone(){return canvasTex(128,(g,S)=>{g.fillStyle='#c8102e';g.fillRect(0,0,S,S);g.fillStyle='#1a1d22';for(let r=0;r<6;r++)for(let c=0;c<3;c++)g.fillRect(14+c*35,26+r*15,30,12);g.fillStyle='#f4f2ea';g.fillRect(10,6,108,12);g.fillStyle='#111';g.font='bold 10px Arial';g.fillText('TELEPHONE',30,16);});}
 
@@ -630,7 +633,15 @@ function buildGround(){
 let waterNormal,waterMat;
 function buildWater(){
   waterNormal=texWaterNormal();waterNormal.repeat.set(0.071,0.071);
-  waterMat=new THREE.MeshStandardMaterial({color:0x3d4a42,roughness:0.16,metalness:0.0,normalMap:waterNormal,normalScale:new THREE.Vector2(0.12,0.12)});ENVMATS.push(waterMat);
+  waterMat=new THREE.MeshStandardMaterial({color:0x3a4a44,roughness:0.11,metalness:0.0,normalMap:waterNormal,normalScale:new THREE.Vector2(0.24,0.24)});ENVMATS.push(waterMat);
+  // Moving ripples: three crossing normal layers at 14 m / 4.5 m / 1.9 m scale (fine layer fades with distance) so sun and sky glint travel over the Thames.
+  waterMat.customProgramCacheKey=()=>'thames-ripple';
+  waterMat.onBeforeCompile=sh=>{sh.uniforms.uWT=uTime;sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uWT;\nvoid main() {').replace('#include <normal_fragment_maps>',`vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.0-1.0;mapN.xy*=normalScale;
+    vec3 n2=texture2D(normalMap,vNormalMapUv*3.1+vec2(uWT*.0060,-uWT*.0040)).xyz*2.0-1.0;
+    vec3 n3=texture2D(normalMap,vNormalMapUv*7.3+vec2(-uWT*.0110,uWT*.0090)).xyz*2.0-1.0;
+    float fineFade=clamp(1.0-length(vViewPosition)/240.0,0.0,1.0);
+    mapN.xy+=(n2.xy*.62+n3.xy*.34*fineFade)*normalScale;
+    normal=normalize(tbn*mapN);`)};
   const geos=[];for(const w of WATER){const sh=new THREE.Shape(w.map(p=>new THREE.Vector2(p[0],-p[1])));for(const h of WHOLES){if(pointInRing(h[0][0],h[0][1],w))sh.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],-p[1]))));}
     const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const uv=g.attributes.uv,pp=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pp.getX(i),pp.getZ(i));geos.push(g);}
   if(geos.length){const m=new THREE.Mesh(mergeGeometries(geos),waterMat);m.position.y=-3.6;m.receiveShadow=true;scene.add(m);}

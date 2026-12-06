@@ -1,4 +1,4 @@
-import {uiText,applyTranslations} from './sacred-experience.mjs?v=089p1';
+import {uiText,applyTranslations} from './sacred-experience.mjs?v=089p2';
 // Concept art belongs to the title/loading screen, never to in-game screenshots.
 const overlay=document.getElementById('loading');
 if(overlay){

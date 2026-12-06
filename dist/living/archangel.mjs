@@ -30,7 +30,7 @@ export async function loadArchangel(renderer){
  halo.position.y=.113;root.add(halo);let time=0,fold=0,haloAge=0,air=0,pitch=0,hoverLift=.12,hoverPitch=0,hoverRoll=0;
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
  root.userData.locomotion='levitation';
- const segments=9,trailGeo=new THREE.BufferGeometry(),trailPoints=new Float32Array(segments*2*3);
+ const segments=22,trailGeo=new THREE.BufferGeometry(),trailPoints=new Float32Array(segments*2*3);
  trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPoints,3).setUsage(THREE.DynamicDrawUsage));
  const indices=[];for(let i=0;i<segments-1;i++){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}trailGeo.setIndex(indices);
  const ribbonCanvas=document.createElement('canvas');ribbonCanvas.width=128;ribbonCanvas.height=32;
@@ -84,18 +84,23 @@ export async function loadArchangel(renderer){
   joints.Chest.position.y+=air*(.025*(flightMotion.power-.4)-.018*Math.min(1,Math.abs(vertical)/15)-flightMotion.preparation*.035);
   const strikeAge=strike?.age??9, melee=['fists','knife','dagger'].includes(strike?.type);
   const duration=strike?.type==='knife'?.53:.47,t=Math.min(1,strikeAge/duration);
-  const swing=melee&&t<1?(t<.24?THREE.MathUtils.smoothstep(t,0,.24):1-THREE.MathUtils.smoothstep(t,.57,1)):0;
-  const sweep=t<.24?-THREE.MathUtils.smoothstep(t,0,.24):t<.66?-1+2*THREE.MathUtils.smoothstep(t,.24,.66):1-THREE.MathUtils.smoothstep(t,.66,1);
+  // Three-beat strike: anticipation (wind back + lean) -> fast accelerating cut -> damped follow-through.
+  const W=.27,S=.50,ss=THREE.MathUtils.smoothstep,cl=THREE.MathUtils.clamp,cut=cl((t-W)/(S-W),0,1),rec=cl((t-S)/(1-S),0,1);
+  const swing=melee&&t<1?(t<W?1-Math.pow(1-t/W,2.2):1-ss(rec,.42,1)):0;
+  const sweep=!melee||t>=1?0:t<W?-1.12*(1-Math.pow(1-t/W,2.4)):t<S?-1.12+2.24*(cut*cut*(3-2*cut)*.35+Math.pow(cut,2.6)*.65):1.12*(1+.12*Math.sin(Math.min(1,rec*2.2)*Math.PI))*(1-ss(rec,.15,1));
+  const burst=melee&&t<1?Math.sin(Math.PI*cl((t-W*.7)/(S+.2-W*.7),0,1)):0;   // body commits during the cut
+  presentation.position.y+=burst*.045;presentation.rotation.x+=burst*.09;
   const torsoAim=aimBlend*Math.atan2(Math.sin(look),Math.cos(look));
-  joints.Chest.rotation.x=pitch*.18+(dead?-1.1:0)+.60*boarding;
-  joints.Chest.rotation.y=torsoAim+(strike?.side||1)*(melee?sweep*.50:0);
+  joints.Chest.rotation.x=pitch*.18+(dead?-1.1:0)+.60*boarding+burst*.24-(t<W?.10*swing:0);
+  joints.Chest.rotation.y=torsoAim+(strike?.side||1)*(melee?sweep*.62:0);
   joints.Chest.rotation.z=0;
-  joints.Hood.rotation.x=-pitch*.52;
+  joints.Hood.rotation.x=-pitch*.52-burst*.12;if(joints.Hood)joints.Hood.rotation.y=-(strike?.side||1)*(melee?sweep*.24:0);
   const gun=['pistol','smg','shotgun'].includes(weapon);
   joints.Sword.visible=weapon==='knife';for(const [type,model] of Object.entries(tools))model.visible=weapon===type;
   for(const [side,s] of [['L',1],['R',-1]]){
    joints['Wing'+side].rotation.set(.04*Math.sin(time*1.5),s*(fold*1.10+.035*Math.sin(time*1.35)),s*(-fold*.73+.025*Math.sin(time*1.7)));
    joints['Wing'+side].rotation.z+=s*air*(.08+beat*stroke*(1+s*bankAngle*.17))+air*bankAngle*.34;
+   if(burst>.001){joints['Wing'+side].rotation.y+=s*burst*.08}
    joints['Wing'+side].rotation.y+=s*air*((flight==='dive'?.65:.07)+flightMotion.recovery*.18+wingTuck*.55);
    joints['Wing'+side].rotation.x+=air*(-pitch*.40-.13*flightMotion.power);
    const upper=joints['WingUpper'+side],elbowWing=joints['WingElbow'+side],wrist=joints['WingWrist'+side],primaries=joints['PrimaryFeathers'+side],secondaries=joints['SecondaryFeathers'+side],coverts=joints['Coverts'+side];
@@ -121,7 +126,7 @@ export async function loadArchangel(renderer){
    const arm=joints['Arm'+side],elbow=joints['Elbow'+side];
    if(swing&&(['knife','dagger'].includes(strike.type)?side==='R':s===strike.side)){
     arm.rotation.order='YXZ';arm.rotation.x-=swing*(strike.type==='knife'?1.48:1.5);
-    arm.rotation.y+=(strike.type==='knife'?1.65:.38)*sweep*strike.side;
+    arm.rotation.y+=(strike.type==='knife'?1.48:.38)*sweep*strike.side;
     arm.rotation.z+=s*swing*.57;elbow.rotation.x-=swing*(1.1-.85*Math.sin(t*Math.PI));
    }
    if(grip){arm.rotation.x-=aimBlend*lookPitch+(firing&&!aim?.68:0)+.33*Math.exp(-strikeAge*18);elbow.rotation.x-=.53*reloadBlend;}
@@ -137,7 +142,7 @@ export async function loadArchangel(renderer){
    flash.visible=id===weapon&&id===strike?.type&&strikeAge<.105;
    if(flash.visible){const k=1-strikeAge/.105,w=id==='shotgun'?.115:.067;flash.scale.set(w*k,(w*2.9)*k,w*k);flash.children[0].material.opacity=k;}
   }
-  trail.visible=weapon==='knife'&&strike?.type==='knife'&&t>.15&&t<.86;
+  trail.visible=weapon==='knife'&&strike?.type==='knife'&&t>.2&&t<.82;trail.material.opacity=.95*(t<.62?1:1-(t-.62)/.2);
   if(trail.visible){
    if(strike.age<lastStrikeAge||strike.type!==lastStrikeType)trailSamples=0;
    trailPoints.copyWithin(6,0,trailPoints.length-6);

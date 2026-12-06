@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {softParticleTexture,arcTexture,slashGeometry} from './vfx-surfaces.mjs?v=0892';
+import {SparkStreaks,fireTexture,smokeTexture,flareTexture} from './vfx-pro.mjs?v=089p2';
 const UP=new THREE.Vector3(0,1,0);
 export class GameEffects{
  constructor(W,bridge){this.W=W;this.bridge=bridge;this.lines=[];this.grenades=[];this.drops=[];
@@ -7,6 +8,8 @@ export class GameEffects{
   const sparks=new THREE.BufferGeometry();sparks.setAttribute('position',new THREE.BufferAttribute(this.sparkPositions,3));
   this.sparks=new THREE.Points(sparks,new THREE.PointsMaterial({map:softParticleTexture(),alphaTest:.005,color:0xffdb9c,size:.075,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
   this.sparks.name='Impact sparks';this.sparks.frustumCulled=false;this.sparks.visible=false;W.scene.add(this.sparks);
+  this.streaks=new SparkStreaks(W.scene,(x,z)=>bridge.ground(x,z));
+  this.light=new THREE.PointLight(0xff9a48,0,42,2);this.light.name='Blast light';W.scene.add(this.light);this.lightT=0;this.lightPeak=0;this.lightRate=3;
   const lineMat=new THREE.LineBasicMaterial({color:0xffd29a,transparent:true,opacity:.8});
   for(let i=0;i<8;i++){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const mesh=new THREE.Line(g,lineMat);mesh.visible=false;mesh.frustumCulled=false;W.scene.add(mesh);this.lines.push({mesh,left:0})}
   const geo=new THREE.SphereGeometry(.085,12,8),mat=new THREE.MeshStandardMaterial({color:0x596148,roughness:.72,metalness:.35}),ringGeo=new THREE.RingGeometry(.94,1,40).rotateX(-Math.PI/2);
@@ -17,17 +20,17 @@ export class GameEffects{
  fxInit(){if(this.fx)return;const THREE_=THREE,W=this.W,scene=W.scene;
   const tex=stops=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);for(const [o,col] of stops)r.addColorStop(o,col);g.fillStyle=r;g.fillRect(0,0,128,128);const t=new THREE_.CanvasTexture(c);t.colorSpace=THREE_.SRGBColorSpace;return t};
   const fireTex=tex([[0,'rgba(255,250,222,1)'],[.22,'rgba(255,196,86,.92)'],[.58,'rgba(255,92,22,.46)'],[1,'rgba(120,24,0,0)']]),smokeTex=tex([[0,'rgba(66,60,55,.9)'],[.5,'rgba(44,40,37,.52)'],[1,'rgba(22,20,19,0)']]),flashTex=tex([[0,'rgba(255,255,240,1)'],[.3,'rgba(255,214,130,.7)'],[1,'rgba(255,160,60,0)']]);
-  const add=map=>new THREE_.SpriteMaterial({map,transparent:true,depthWrite:false,blending:THREE_.AdditiveBlending,toneMapped:false}),smokeMat=()=>new THREE_.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0});
+  const add=map=>new THREE_.SpriteMaterial({map,transparent:true,depthWrite:false,blending:THREE_.AdditiveBlending,toneMapped:false}),smokeMat=(m=smokeTex)=>new THREE_.SpriteMaterial({map:m,transparent:true,depthWrite:false,opacity:0});
   const ringGeo=new THREE_.RingGeometry(.9,1,64).rotateX(-Math.PI/2),shellGeo=new THREE_.SphereGeometry(1,18,12);
   const starTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.translate(64,64);const spike=(len,w,a)=>{g.save();g.rotate(a);const gr=g.createLinearGradient(0,0,len,0);gr.addColorStop(0,'rgba(255,250,225,.95)');gr.addColorStop(.5,'rgba(255,200,100,.55)');gr.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gr;g.beginPath();g.moveTo(0,-w);g.lineTo(len,0);g.lineTo(0,w);g.closePath();g.fill();g.restore()};for(let k=0;k<4;k++)spike(62,5,k*Math.PI/2);for(let k=0;k<4;k++)spike(34,3.5,k*Math.PI/2+Math.PI/4);const r=g.createRadialGradient(0,0,0,0,0,26);r.addColorStop(0,'rgba(255,255,240,1)');r.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=r;g.fillRect(-64,-64,128,128);const t=new THREE_.CanvasTexture(c);t.colorSpace=THREE_.SRGBColorSpace;return t})();
-  this.fx={fireTex,flashTex,smokeTex,starTex,slots:[],cursor:0,shake:0,flash:0,muzzles:[],muzzleMat:add(starTex),puffs:[],slashes:[],bars:[],stun:0};
-  for(let i=0;i<10;i++){const sp=new THREE_.Sprite(smokeMat());sp.visible=false;scene.add(sp);this.fx.puffs.push({sp,left:0,life:1,v:new THREE_.Vector3(),s0:.3,s1:1})}
+  this.fx={fireTex,flashTex,smokeTex,starTex,slots:[],cursor:0,shake:0,flash:0,muzzles:[],muzzleMat:add(flareTexture()),puffs:[],slashes:[],bars:[],stun:0};
+  for(let i=0;i<10;i++){const sp=new THREE_.Sprite(smokeMat(smokeTexture(i%3)));sp.visible=false;scene.add(sp);this.fx.puffs.push({sp,left:0,life:1,v:new THREE_.Vector3(),s0:.3,s1:1})}
   for(let i=0;i<3;i++){const m=new THREE_.Mesh(slashGeometry(1.48,.22,2.3),new THREE_.MeshBasicMaterial({map:arcTexture(),color:0xffdda0,transparent:true,opacity:0,depthWrite:false,blending:THREE_.AdditiveBlending,side:THREE_.DoubleSide,toneMapped:false}));m.visible=false;m.frustumCulled=false;scene.add(m);this.fx.slashes.push({m,left:0,roll:0})}
   for(let n=0;n<4;n++){const group=new THREE_.Group();group.visible=false;scene.add(group);
    const core=new THREE_.Sprite(add(flashTex)),ring=new THREE_.Mesh(ringGeo,new THREE_.MeshBasicMaterial({color:0xffc27a,transparent:true,depthWrite:false,blending:THREE_.AdditiveBlending,side:THREE_.DoubleSide,toneMapped:false,opacity:0})),shell=new THREE_.Mesh(shellGeo,new THREE_.MeshBasicMaterial({color:0xffb060,transparent:true,depthWrite:false,blending:THREE_.AdditiveBlending,toneMapped:false,opacity:0}));
    const scorch=new THREE_.Mesh(new THREE_.CircleGeometry(3.4,40).rotateX(-Math.PI/2),new THREE_.MeshBasicMaterial({color:0x0a0806,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));group.add(core,ring,shell,scorch);const fire=[],smoke=[];
-   for(let i=0;i<13;i++){const sp=new THREE_.Sprite(add(fireTex));group.add(sp);fire.push({sp,v:new THREE_.Vector3(),delay:0,life:1,s0:1,s1:4})}
-   for(let i=0;i<12;i++){const sp=new THREE_.Sprite(smokeMat());group.add(sp);smoke.push({sp,v:new THREE_.Vector3(),delay:0,life:2,s0:2,s1:7})}
+   for(let i=0;i<13;i++){const sp=new THREE_.Sprite(add(fireTexture(i%3)));group.add(sp);fire.push({sp,v:new THREE_.Vector3(),delay:0,life:1,s0:1,s1:4})}
+   for(let i=0;i<12;i++){const sp=new THREE_.Sprite(smokeMat(smokeTexture(i%3)));group.add(sp);smoke.push({sp,v:new THREE_.Vector3(),delay:0,life:2,s0:2,s1:7})}
    this.fx.slots.push({group,core,ring,shell,scorch,fire,smoke,t:0,active:false});}
   const N=64;this.debrisPos=new Float32Array(N*3).fill(-1000);this.debrisVel=new Float32Array(N*3);this.debrisLife=new Float32Array(N);this.debrisCursor=0;
   const dg=new THREE_.BufferGeometry();dg.setAttribute('position',new THREE_.BufferAttribute(this.debrisPos,3));
@@ -40,12 +43,13 @@ export class GameEffects{
  slash(origin,dir,id='knife',side=1){this.fxInit();if(id==='fists')return;const c=this.fx.slashes.find(c=>c.left<=0)||this.fx.slashes[0];c.m.position.copy(origin).addScaledVector(dir,1.7);c.m.position.y-=.2;c.m.lookAt(c.m.position.clone().add(dir));c.m.rotateZ(side*(id==='dagger'?.9:.65));c.m.scale.setScalar(.75);c.m.material.opacity=.95;c.m.visible=true;c.left=.24;this.wave(origin,dir,id,side)}
  wave(origin,dir,id,side=1){this.fxInit();const fx=this.fx;fx.waves??=Array.from({length:3},()=>{const m=new THREE.Mesh(slashGeometry(1.18,.30,2.5,40),new THREE.MeshBasicMaterial({map:arcTexture(),color:0xffe3a0,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));m.visible=false;m.frustumCulled=false;this.W.scene.add(m);return {m,left:0,v:new THREE.Vector3()}});
   const w=fx.waves.find(w=>w.left<=0)||fx.waves[0];w.m.position.copy(origin).addScaledVector(dir,1.4);w.m.lookAt(w.m.position.clone().add(dir));w.m.rotateZ(side*.65+(id==='dagger'?.9:0)-1.25);w.v.copy(dir).multiplyScalar(id==='dagger'?10:15);w.left=w.life=id==='dagger'?.28:.42;w.m.scale.setScalar(.7);w.m.visible=true;this.W.living?.heat?.boom?.(w.m.position,.1);for(let n=0;n<10;n++)this.impact(w.m.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.4,(Math.random()-.4)*1.0,(Math.random()-.5)*1.4)),'metal')}
- muzzle(at,size=.42){this.fxInit();const m=this.fx.muzzles.find(m=>m.left<=0)||this.fx.muzzles[0];m.m.position.copy(at);m.size=size*(.85+Math.random()*.4);m.m.scale.setScalar(m.size);m.m.material.rotation=Math.random()*6.28;m.left=.06;m.m.visible=true;this.puff(at,.34,1.1)}
+ muzzle(at,size=.42){this.fxInit();const m=this.fx.muzzles.find(m=>m.left<=0)||this.fx.muzzles[0];m.m.position.copy(at);m.size=size*(.85+Math.random()*.4);m.m.scale.setScalar(m.size);m.m.material.rotation=Math.random()*6.28;m.left=.06;m.m.visible=true;this.puff(at,.34,1.1);this.streaks.burst(at,6,8,.55,.15,.14,.022);if(this.lightPeak<260||this.lightT<.2){this.light.position.copy(at);this.lightPeak=260;this.lightT=1;this.lightRate=14}}
  explode(pos,scale=1){this.fxInit();this.W.living?.heat?.boom?.(pos,scale);const fx=this.fx,slot=fx.slots[fx.cursor++%fx.slots.length],R=Math.random;slot.t=0;slot.active=true;slot.group.visible=true;slot.group.position.copy(pos);slot.group.scale.setScalar(1.35*scale);
   const ground=this.bridge.ground(pos.x,pos.z);slot.ring.position.y=ground-pos.y+.16;slot.scorch.position.y=ground-pos.y+.05;slot.baseY=pos.y;
   for(const f of slot.fire){const a=R()*6.283,sp=2.4+R()*4.6;f.v.set(Math.cos(a)*sp,1.2+R()*3.6,Math.sin(a)*sp);f.delay=R()*.08;f.life=.75+R()*.55;f.s0=2.4+R()*1.0;f.s1=6.4+R()*3.2;f.sp.position.set((R()-.5)*.6,.2+R()*.5,(R()-.5)*.6);f.sp.material.rotation=R()*6.28}
   for(const m of slot.smoke){const a=R()*6.283,sp=.8+R()*2.2;m.v.set(Math.cos(a)*sp*.6,2+R()*4.2,Math.sin(a)*sp*.6);m.delay=.06+R()*.4;m.life=2.4+R()*1.3;m.s0=2+R()*1.2;m.s1=6+R()*3.4;m.sp.position.set((R()-.5)*1.2,.4+R()*.8,(R()-.5)*1.2);m.sp.material.rotation=R()*6.28}
-  for(let n=0;n<52;n++){const i=this.debrisCursor++%64,j=i*3,a=R()*6.283,sp=5+R()*11;pos.toArray(this.debrisPos,j);this.debrisPos[j+1]+=.3;this.debrisVel[j]=Math.cos(a)*sp*.7;this.debrisVel[j+1]=4+R()*9;this.debrisVel[j+2]=Math.sin(a)*sp*.7;this.debrisLife[i]=.7+R()*1.0}
+  {const o=pos.clone();o.y+=.4;this.streaks.burst(o,70,15*Math.sqrt(scale),1.3,1.15,1.5,.05);this.streaks.burst(o,26,7,.8,1.6,2.2,.034)}
+  this.light.position.set(pos.x,pos.y+2.2,pos.z);this.lightPeak=900*scale;this.lightT=1;this.lightRate=2.1;
   const cam=this.W.camera,d=cam?cam.position.distanceTo(pos):0,power=Math.max(0,1-d/48);
   if(!fx.calm){fx.shake=Math.max(fx.shake,Math.min(1,.35+power));fx.flash=Math.max(fx.flash,d<38?.28+.7*power:0)}
   if(d<24)this.bridge.stun?.(Math.min(1,1-d/24));}
@@ -68,11 +72,16 @@ export class GameEffects{
  drop(position,amount){if(amount<=0)return;const d=this.drops.find(d=>d.left<=0)||this.drops[0];d.mesh.position.set(position.x,this.bridge.ground(position.x,position.z)+.06,position.z);d.mesh.visible=true;d.amount=amount;d.left=90}
  trace(from,to){const l=this.lines.find(l=>l.left<=0)||this.lines[0],a=l.mesh.geometry.attributes.position;a.setXYZ(0,from.x,from.y,from.z);a.setXYZ(1,to.x,to.y,to.z);a.needsUpdate=true;this.fxInit();const fx=this.fx;if(!l.bar){l.bar=new THREE.Mesh(fx.barGeo,fx.barMat);l.bar.frustumCulled=false;this.W.scene.add(l.bar)}
   const len=Math.max(.01,from.distanceTo(to));l.from??=new THREE.Vector3();l.from.copy(from);l.total=len;l.age=0;l.left=(len+3.6)/420+.02;l.dir??=new THREE.Vector3();l.dir.copy(to).sub(from).normalize();l.bar.quaternion.setFromUnitVectors(UP,l.dir);l.bar.position.copy(from);l.bar.scale.set(1,.02,1);l.bar.visible=true;this.muzzle(from);this.W.living?.heat?.boom?.(from,.05)}
- impact(at,material='stone'){if(material!=='person'){this.fxInit();this.puff(at,.55,.7)}const force=material==='person'?.2:material==='metal'?1.4:.65;for(let n=0;n<9;n++){const i=this.sparkCursor++%72,j=i*3,a=n*2.39996;at.toArray(this.sparkPositions,j);this.sparkVelocities[j]=Math.cos(a)*(1+n*.12)*force;this.sparkVelocities[j+1]=(.8+(n%3)*.6)*force;this.sparkVelocities[j+2]=Math.sin(a)*(1+n*.12)*force;this.sparkLife[i]=.16+n*.012;}}
+ impact(at,material='stone'){if(material!=='person'){this.fxInit();this.puff(at,.55,.7)}
+  const metal=material==='metal',n=material==='person'?3:metal?16:9,speed=metal?7:material==='person'?1.8:4;
+  this.streaks.burst(at,n,speed,metal?1.2:.9,.55,metal?.55:.38,metal?.03:.024);
+  if(metal){this.light.position.copy(at);if(this.lightPeak<70||this.lightT<.3){this.lightPeak=70;this.lightT=1;this.lightRate=9}}}
  eject(at,dir){if(!this.casings){const geo=new THREE.CylinderGeometry(.006,.006,.022,6).rotateZ(Math.PI/2),mat=new THREE.MeshStandardMaterial({color:0xa8873e,metalness:.85,roughness:.3});this.casings=Array.from({length:20},()=>{const mesh=new THREE.Mesh(geo,mat);mesh.visible=false;this.W.scene.add(mesh);return {mesh,left:0,v:new THREE.Vector3()}})}const c=this.casings.find(c=>c.left<=0)||this.casings[0];c.mesh.position.copy(at);c.v.set(-dir.z*1.4,.8,dir.x*1.4);c.left=1.25;c.mesh.visible=true;}
  throw(from,dir){this.fxInit();const g=this.grenades.find(g=>g.fuse<=0&&g.flash<=0);if(!g)return false;g.mesh.position.copy(from);g.velocity.copy(dir).multiplyScalar(12);g.velocity.y+=5;g.fuse=3;g.mesh.visible=true;return true}
  update(dt){for(const l of this.lines){l.left-=dt;l.mesh.visible=false;if(l.bar){l.bar.visible=l.left>0;if(l.left>0){l.age+=dt;const head=Math.min(l.total,l.age*420),tail=Math.max(0,head-3.6);l.bar.position.copy(l.from).addScaledVector(l.dir,tail);l.bar.scale.set(1,Math.max(.02,head-tail),1)}}}
   if(this.fx)this.fxUpdate(dt);
+  this.streaks.update(dt,this.W.camera);
+  if(this.lightT>0){this.lightT=Math.max(0,this.lightT-dt*this.lightRate);this.light.intensity=this.lightPeak*this.lightT*this.lightT}else if(this.light.intensity)this.light.intensity=0;
   for(const c of this.casings||[]){if(c.left<=0)continue;c.left-=dt;c.v.y-=9.8*dt;c.mesh.position.addScaledVector(c.v,dt);const floor=this.bridge.ground(c.mesh.position.x,c.mesh.position.z)+.012;if(c.mesh.position.y<floor){c.mesh.position.y=floor;c.v.multiplyScalar(.2);c.v.y=Math.abs(c.v.y)*.25;}c.mesh.rotation.x+=dt*13;c.mesh.rotation.z+=dt*8;c.mesh.visible=c.left>0;}
   let active=false;
   for(let i=0;i<72;i++){const j=i*3;if(this.sparkLife[i]>0){this.sparkLife[i]-=dt;active=true;this.sparkVelocities[j+1]-=9.8*dt;for(let a=0;a<3;a++)this.sparkPositions[j+a]+=this.sparkVelocities[j+a]*dt;}else this.sparkPositions[j+1]=-1000;}

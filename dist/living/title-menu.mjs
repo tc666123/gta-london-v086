@@ -1,4 +1,4 @@
-import {uiText,applyTranslations} from './sacred-experience.mjs?v=089p1';
+import {uiText,applyTranslations} from './sacred-experience.mjs?v=089p2';
 // Native buttons/dialogs keep mouse, keyboard and focus behaviour predictable.
 export function titleMenu({study,quality,setQuality}){
  const loading=document.getElementById('loading'),actions=document.getElementById('edition-actions');

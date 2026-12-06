@@ -1,6 +1,7 @@
 // Photo mode 2.0: camera HUD, colour-graded stills, short clips, and collectible "GTA LONDON" cards kept in an album.
 // Everything is stored on the player's device (IndexedDB); nothing is uploaded.
 import {PhotoCamera} from './photo-camera.mjs?v=0892';
+const L10=s=>window.GtaI18n?.lang==='en'?window.GtaI18n.translate(String(s)):s;
 const CSS=new URL('./photo-album.css?v=0892',import.meta.url).href;
 const WEATHER={cloudy:'多云',lightRain:'小雨',clearing:'雨后放晴',clear:'晴天',overcast:'阴天',drizzle:'毛毛雨',rain:'降雨',storm:'暴雨',fog:'大雾'};
 const RARITY=[{id:'common',zh:'普通',en:'COMMON',stars:1},{id:'rare',zh:'稀有',en:'RARE',stars:2},{id:'epic',zh:'史诗',en:'EPIC',stars:3},{id:'legendary',zh:'传说',en:'LEGENDARY',stars:5}];
@@ -210,9 +211,9 @@ export class PhotoAlbum{
   const img=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=item.type==='clip'?item.thumb:URL.createObjectURL(item.blob)});
   const px=64,py=112,pw=W-128,ph=700;x.save();x.beginPath();x.rect(px,py,pw,ph);x.clip();if(img){const s=Math.max(pw/img.width,ph/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,px+(pw-w)/2,py+(ph-h)/2,w,h)}x.restore();x.strokeStyle=col+'aa';x.lineWidth=2;x.strokeRect(px,py,pw,ph);
   const g=x.createLinearGradient(0,py+ph-220,0,py+ph);g.addColorStop(0,'rgba(7,11,19,0)');g.addColorStop(1,'rgba(7,11,19,.85)');x.fillStyle=g;x.fillRect(px,py+ph-220,pw,220);
-  x.fillStyle='#f4e7c2';x.font='700 52px "Cinzel","Noto Serif SC","Songti SC",serif';x.fillText(item.title||'London',64,py+ph+82);
-  x.fillStyle='#aab4c4';x.font='400 28px "Noto Sans SC",system-ui,sans-serif';x.fillText(item.sub||'',64,py+ph+126);
-  let tx=64;x.font='500 24px "Noto Sans SC",system-ui,sans-serif';for(const t of item.tags||[]){const w=x.measureText(t).width+34;x.strokeStyle=col+'99';x.lineWidth=1.5;x.beginPath();x.roundRect?.(tx,py+ph+152,w,40,20);x.stroke();x.fillStyle=col;x.fillText(t,tx+17,py+ph+180);tx+=w+12}
+  x.fillStyle='#f4e7c2';x.font='700 52px "Cinzel","Noto Serif SC","Songti SC",serif';x.fillText(L10(item.title||'London'),64,py+ph+82);
+  x.fillStyle='#aab4c4';x.font='400 28px "Noto Sans SC",system-ui,sans-serif';x.fillText(L10(item.sub||''),64,py+ph+126);
+  let tx=64;x.font='500 24px "Noto Sans SC",system-ui,sans-serif';for(const t0 of item.tags||[]){const t=L10(t0),w=x.measureText(t).width+34;x.strokeStyle=col+'99';x.lineWidth=1.5;x.beginPath();x.roundRect?.(tx,py+ph+152,w,40,20);x.stroke();x.fillStyle=col;x.fillText(t,tx+17,py+ph+180);tx+=w+12}
   x.fillStyle=col;x.font='700 30px "Cinzel","Times New Roman",serif';x.fillText('★'.repeat(r.stars)+' '+r.en,64,H-74);x.fillStyle='#8f9bb0';x.font='400 24px system-ui,sans-serif';x.textAlign='right';x.fillText(`${item.date||''} ${item.time||''} · ${item.weather||''}`,W-64,H-74);
   return new Promise(res=>c.toBlob(res,'image/png'));
  }
