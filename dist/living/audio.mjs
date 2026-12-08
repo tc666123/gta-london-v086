@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {connectCityOutput} from './audio-output.mjs?v=0894';
 import {loadSirenBuffers,updateRecordedSiren} from './recorded-sirens.mjs?v=0892';
 // CC0 London police field recordings with a synthesized fallback. Eight engine voices
 // are pooled; recording sources crossfade only when a siren mode changes.
@@ -10,7 +11,7 @@ export class CityAudio{
   start(){
     if(this.started){this.ctx?.resume();return}this.started=true;
     try{
-      const c=this.ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});this.master=c.createGain();this.master.gain.value=this.volume;this.master.connect(c.destination);
+      const c=this.ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});this.master=c.createGain();this.master.gain.value=this.volume;this.limiter=connectCityOutput(c,this.master);
       this.cabin=c.createBiquadFilter();this.cabin.type='lowpass';this.cabin.frequency.value=12000;this.cabin.connect(this.master);
       const buffer=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=buffer.getChannelData(0);let brown=0;
       for(let i=0;i<d.length;i++){brown=(brown+Math.random()*0.04-0.02)/1.02;d[i]=brown*5;}

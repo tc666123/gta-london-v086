@@ -1,12 +1,12 @@
 {
-  "version": "0.8.9.2",
-  "date": "2026-12-05",
-  "base": "3e92e63df12d243bc2ddf1c281b99a93adcb5a98",
+  "version": "0.8.9.4",
+  "date": "2026-12-08",
+  "base": "114ea5d7e6235b4057efe09a0155ba710c55959b",
   "changes": [
-    "masked-combat-particles",
-    "precision-photo-camera",
-    "recorded-london-sirens",
-    "cape-secondary-wind",
-    "connected-traffic-routes-and-junction-clearance"
+    "preserve-Claude-i18n-FX-river-and-strike",
+    "dynamic-translation-boundaries",
+    "offline-baked-identical-FX-textures",
+    "soft-spark-edges",
+    "consistent-version-and-cache"
   ]
 }

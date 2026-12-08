@@ -1,5 +1,5 @@
 import './police-radio.mjs';
-import './i18n-dom.mjs?v=089p2';
+import './i18n-dom.mjs?v=0894';
 // Retry transient CDN errors for static assets only.
 const baseFetch=globalThis.fetch.bind(globalThis);
 globalThis.fetch=async function(input,options){let asset=false;try{const u=new URL(typeof input==='string'?input:input.url,location.href);asset=u.origin===location.origin&&u.pathname.includes('/assets/')&&(!options?.method||options.method==='GET')}catch{}if(!asset)return baseFetch(input,options);for(let attempt=0;;attempt++){try{const response=await baseFetch(input,options);if(attempt>=3||![429,502,503,504].includes(response.status))return response;response.body?.cancel().catch(()=>{});}catch(error){if(attempt>=3)throw error;}await new Promise(resolve=>setTimeout(resolve,500*2**attempt));}};

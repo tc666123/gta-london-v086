@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {WEAPONS} from './inventory.mjs';
-import {uiText} from './sacred-experience.mjs?v=089p2';
+import {uiText} from './sacred-experience.mjs?v=0894';
 const KEYS=new Set(['Digit1','Digit2','Digit3','Digit4','Digit5','KeyE','KeyB','KeyU','KeyJ','KeyO','KeyG','KeyP','KeyK','KeyR','F8']);
 export class ExperienceUI{
  constructor(W,inventory){this.W=W;this.inventory=inventory;this.age=0;this.menuOpen=false;this.wheelOpen=false;

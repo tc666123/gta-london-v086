@@ -2,6 +2,23 @@
 // spark streaks (instanced, camera-facing). Replaces point sprites that read as square pixels.
 import * as THREE from 'three';
 const cache = new Map();
+const BAKED_KEYS=['fire0','smoke0','fire1','smoke1','fire2','smoke2','flare'];
+let warming;
+export function prewarmVfxTextures({fetcher=fetch}={}) {
+  return warming??= (async()=>{
+    try {
+      const response=await fetcher(new URL('../assets/vfx/film-surfaces.rgba',import.meta.url));
+      if(!response.ok)throw Error('VFX texture bundle unavailable');
+      const bytes=new Uint8Array(await response.arrayBuffer()),header=new DataView(bytes.buffer,bytes.byteOffset,12),size=128,stride=size*size*4;
+      if(bytes.length!==12+BAKED_KEYS.length*stride||header.getUint32(0)!==0x56465831||header.getUint32(4)!==size||header.getUint32(8)!==BAKED_KEYS.length)throw Error('Invalid VFX texture bundle');
+      for(let i=0;i<BAKED_KEYS.length;i++)if(!cache.has(BAKED_KEYS[i]))cache.set(BAKED_KEYS[i],dataTexture(bytes.slice(12+i*stride,12+(i+1)*stride),size,size));
+      return true;
+    }catch{return false;}
+  })();
+}
+function dataTexture(data,w,h){
+  const t=new THREE.DataTexture(data,w,h,THREE.RGBAFormat);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;
+}
 
 function hash(x, y, s) { const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); }
 function vnoise(x, y, s) {
@@ -66,7 +83,8 @@ function streakTexture() {
     const u = (x + .5) / w, v = (y + .5) / h * 2 - 1;
     const along = Math.pow(u, 1.6);                                   // bright head at u=1, fading tail
     const across = Math.exp(-v * v * 5.5), head = Math.exp(-Math.pow((u - .94) * 9, 2));
-    const a = Math.min(1, along * across + head * across);
+    const edge=Math.sin(Math.PI*x/(w-1))*Math.sin(Math.PI*y/(h-1));
+    const a = Math.min(1, along * across + head * across)*Math.pow(Math.max(0,edge),.65);
     data.set([255, Math.round(215 + 40 * head), Math.round(150 + 105 * head), Math.round(255 * a)], (y * w + x) * 4);
   }
   const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);

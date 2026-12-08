@@ -4,6 +4,7 @@
 // full-screen interface that had none (gallery, photo mode, album, pause menu, in-game HUD).
 // Original Chinese is remembered per text node, so switching back restores it exactly.
 const D = {
+  '正在准备武器特效…':'Preparing weapon effects…',
   // ---- loading / title / gallery
   '翼临伦敦': 'The Archangel', '视觉概念参考': 'Visual concept art', '雨夜 · 威斯敏斯特': 'Rainy Night · Westminster',
   '日光下的萨默塞特': 'Somerset by Daylight', '烛光与密约': 'Candlelight & Secrets', '切换背景：': 'Background: ',
@@ -178,6 +179,7 @@ function doText(n) {
   }
 }
 function doAttrs(el) {
+  if (el.closest?.('[data-no-i18n]')) return;
   for (const a of ATTRS) {
     const v = el.getAttribute?.(a);
     if (v == null) continue;
@@ -194,16 +196,17 @@ function doAttrs(el) {
   }
 }
 function syncUiPairs(root) {            // elements that carry their own zh/en pair
-  const list = root.querySelectorAll ? root.querySelectorAll('[data-ui-zh]') : [];
-  for (const el of list) { const v = lang === 'en' ? (el.dataset.uiEn || el.dataset.uiZh) : el.dataset.uiZh; if (el.textContent !== v) el.textContent = v; }
+  const list = root.querySelectorAll ? [...root.querySelectorAll('[data-ui-zh]')] : [];
+  if (root.matches?.('[data-ui-zh]')) list.unshift(root);
+  for (const el of list) { if(el.closest('[data-no-i18n]'))continue; const v = lang === 'en' ? (el.dataset.uiEn || el.dataset.uiZh) : el.dataset.uiZh; if (el.textContent !== v) el.textContent = v; }
 }
 function walk(root) {
   if (!root) return;
   syncUiPairs(root);
   if (root.nodeType === 3) { doText(root); return; }
   if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
-  if (root.nodeType === 1) { if (SKIP.has(root.tagName.toUpperCase())) return; doAttrs(root); }
-  const tw = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  if (root.nodeType === 1) { if (SKIP.has(root.tagName.toUpperCase())||root.closest('[data-no-i18n]')) return; doAttrs(root); }
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {acceptNode:n=>n.nodeType===1&&(SKIP.has(n.tagName.toUpperCase())||n.hasAttribute('data-no-i18n'))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   let n = tw.nextNode();
   while (n) { if (n.nodeType === 3) doText(n); else if (!SKIP.has(n.tagName.toUpperCase())) doAttrs(n); n = tw.nextNode(); }
 }
@@ -251,7 +254,12 @@ function ensureButtons() {
     }
   }
 }
-const mo2 = new MutationObserver(() => { clearTimeout(mo2.t); mo2.t = setTimeout(ensureButtons, 120); });
+// HUD numbers replace text nodes constantly. They cannot create screen hosts;
+// don't keep resetting the button-install timer on those per-frame writes.
+const mo2 = new MutationObserver(list => {
+  if(mo2.t||!list.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))return;
+  mo2.t=setTimeout(()=>{mo2.t=null;ensureButtons()},120);
+});
 
 export function currentLang() { return lang; }
 export function t(zh, en) { return lang === 'en' ? (en ?? D[zh] ?? zh) : zh; }

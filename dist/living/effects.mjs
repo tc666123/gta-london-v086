@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {softParticleTexture,arcTexture,slashGeometry} from './vfx-surfaces.mjs?v=0892';
-import {SparkStreaks,fireTexture,smokeTexture,flareTexture} from './vfx-pro.mjs?v=089p2';
+import {SparkStreaks,fireTexture,smokeTexture,flareTexture,prewarmVfxTextures} from './vfx-pro.mjs?v=0894';
 const UP=new THREE.Vector3(0,1,0);
 export class GameEffects{
  constructor(W,bridge){this.W=W;this.bridge=bridge;this.lines=[];this.grenades=[];this.drops=[];
@@ -16,7 +16,13 @@ export class GameEffects{
   for(let i=0;i<4;i++){const mesh=new THREE.Mesh(geo,mat),ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xe5b96e,transparent:true,opacity:.5,side:THREE.DoubleSide}));mesh.visible=ring.visible=false;mesh.castShadow=true;W.scene.add(mesh,ring);this.grenades.push({mesh,ring,velocity:new THREE.Vector3(),fuse:0,flash:0})}
   const purseGeo=new THREE.BoxGeometry(.21,.065,.14),purseMat=new THREE.MeshStandardMaterial({color:0x5a4230,roughness:.83});for(let i=0;i<12;i++){const mesh=new THREE.Mesh(purseGeo,purseMat);mesh.visible=false;mesh.castShadow=true;W.scene.add(mesh);this.drops.push({mesh,amount:0,left:0})}
  }
- // Lazily built on first use (a grenade throw pre-warms it) so title/boot cost is unchanged.
+ async prepare(renderer){
+  await prewarmVfxTextures();
+  // Fallback generation also belongs to loading, never the first player attack.
+  for(let i=0;i<3;i++){renderer.initTexture(fireTexture(i));renderer.initTexture(smokeTexture(i));await new Promise(r=>setTimeout(r,0));}
+  renderer.initTexture(flareTexture());this.fxInit();
+ }
+ // Allocated during loading; still lazy-safe for small standalone effect fixtures.
  fxInit(){if(this.fx)return;const THREE_=THREE,W=this.W,scene=W.scene;
   const tex=stops=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);for(const [o,col] of stops)r.addColorStop(o,col);g.fillStyle=r;g.fillRect(0,0,128,128);const t=new THREE_.CanvasTexture(c);t.colorSpace=THREE_.SRGBColorSpace;return t};
   const fireTex=tex([[0,'rgba(255,250,222,1)'],[.22,'rgba(255,196,86,.92)'],[.58,'rgba(255,92,22,.46)'],[1,'rgba(120,24,0,0)']]),smokeTex=tex([[0,'rgba(66,60,55,.9)'],[.5,'rgba(44,40,37,.52)'],[1,'rgba(22,20,19,0)']]),flashTex=tex([[0,'rgba(255,255,240,1)'],[.3,'rgba(255,214,130,.7)'],[1,'rgba(255,160,60,0)']]);

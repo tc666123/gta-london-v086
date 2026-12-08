@@ -196,7 +196,7 @@ function fail(message){const root=get();if(!root)return;const menu=document.getE
 const original=fetch.bind(window);window.fetch=async function(input,options){let resource=false;try{resource=new URL(typeof input==='string'?input:input.url,location.href).pathname.includes('/assets/')}catch{}if(!resource)return original(input,options);active++;last=Date.now();update();try{const response=await original(input,options);if(!response.ok||!response.body){active--;update();return response}const reader=response.body.getReader();const stream=new ReadableStream({async pull(controller){try{const item=await reader.read();if(item.done){active--;done++;update();controller.close();return}bytes+=item.value.byteLength;last=Date.now();update();controller.enqueue(item.value)}catch(e){active--;controller.error(e);update()}},cancel(reason){active--;return reader.cancel(reason)}});return new Response(stream,{status:response.status,statusText:response.statusText,headers:response.headers})}catch(e){active--;update();throw e}};
 window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本下载失败，请检查网络后重试');else if(e.message)fail(e.message)},true);window.addEventListener('unhandledrejection',e=>fail(String(e.reason?.message||e.reason)));window.addEventListener('gta-boot-error',e=>fail(e.detail));const timer=setInterval(()=>{if(!get()){clearInterval(timer);return}update();if(active&&Date.now()-last>25000){document.getElementById('boot-transfer').textContent='网络响应较慢 · 已下载 '+(bytes/1048576).toFixed(1)+' MB';if(Date.now()-last>65000)fail('资源下载停滞，可重新连接；不会清除存档')}},1200);update();})();
 </script>
-<script type="module" src="living/cinematic-loading.mjs?v=089p2"></script>
+<script type="module" src="living/cinematic-loading.mjs?v=0894"></script>
 <div id="app"></div>
 <div id="ui">
   <div class="panel" id="topbar">
@@ -269,19 +269,19 @@ import { DrivableCar } from './game/car.js';
 import { DriveCamera, cameraPoseFor } from './game/driveCamera.js';
 import {PatrolUnits} from './living/patrol-units.mjs';
 import {VehicleCombat} from './living/vehicle-combat.mjs?v=0883';
-import {PhotoAlbum} from './living/photo-album.mjs?v=089p2';
+import {PhotoAlbum} from './living/photo-album.mjs?v=0894';
 import {installWestminster,buildObservationWheel} from './living/westminster.mjs';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs';
-import {loadArchangel} from './living/archangel.mjs?v=089p2';
+import {loadArchangel} from './living/archangel.mjs?v=0894';
 import {arrivalStage} from './living/arrival-stage.mjs';
-import {titleMenu} from './living/title-menu.mjs?v=089p2';
+import {titleMenu} from './living/title-menu.mjs?v=0894';
 import {createLocationBanner} from './living/location-banner.mjs';
 import {installNearCivilians} from './living/near-civilians.mjs';
 import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs';
-import {installMobileControls} from './living/mobile-controls.mjs?v=089p2';
+import {installMobileControls} from './living/mobile-controls.mjs?v=0894';
 import {partitionMergedCity} from './living/render-budget.mjs';
 import {pointInRing} from './living/polygon-query.mjs?v=089p1';
 import {warmScene} from './living/scene-warmup.mjs?v=089p1';
@@ -323,14 +323,15 @@ import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
 import {Progress} from './living/progress.mjs';
 import {Interiors} from './living/interiors.mjs';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
-import {GameEffects} from './living/effects.mjs?v=089p2';
+import {MeleeContactQueue} from './living/melee-contact.mjs?v=0894';
+import {GameEffects} from './living/effects.mjs?v=0894';
 import {characterHit} from './living/ballistics.mjs';
 import {Inventory,WEAPONS} from './living/inventory.mjs';
 import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs';
 import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=089p2';
+import { LivingLondon } from './living/living.mjs?v=0894';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -2886,13 +2887,18 @@ function commitCrime(type,id,who=0,knownWitness=false){
   if(stars&&pursuit.report(stars,pos,true)){wanted.level=stars;wanted.render(stars>before);wanted.farTime=0;warp.raiseWanted(who===1?'p2':'p1');showToast(type+' · '+stars+' ★');}
 }
 function hurtPed(p,damage){const alive=p.health!==0;p.health=Math.max(0,(p.health??100)-damage);p.walking=false;p.dead=p.health<=0;if(alive&&p.dead){effects?.drop(p,p.cash??3);p.cash=0;}p.downUntil=uTime.value+(p.health<=0?20:2);}
-function combat(kind,charge=0){
+const meleeContact=new MeleeContactQueue();
+function combat(kind,charge=0,deferred=null){
   if(mode!=='walk'||living?.photo||living?.paused||living?.interiors?.active||!inventory.alive)return;
-  const rob=kind==='rob';let attack;
+  const rob=kind==='rob';let attack=deferred;
+  if(!deferred){
   if(rob){if(actionCooldown>0)return;actionCooldown=.7;attack={damage:0,range:2.2,pellets:1,id:'rob'};}
   else{if(kind==='melee'){const current=inventory.current;inventory.equip('fists');attack=inventory.fire();inventory.equip(current);}else attack=inventory.fire();if(!attack.ok)return;}
   if(charge>0&&!rob){attack.damage*=1+charge*1.4;attack.range+=charge*.4;inventory.cooldown+=charge*.35;}
-  if(!rob)living.strike={type:attack.id,age:0,power:charge,side:-(living.strike?.side||1)};if(!rob&&['fists','knife','dagger'].includes(attack.id)&&effects)try{const d0=new THREE.Vector3();(player.view.camera||camera).getWorldDirection(d0);if(!player.view.firstPerson&&!living.aiming){const yw=player.bodyYaw??player.yaw;d0.set(-Math.sin(yw),0,-Math.cos(yw))}effects.slash?.(new THREE.Vector3(player.pos.x,player.pos.y+1.3,player.pos.z),d0.normalize(),attack.id,living.strike.side)}catch{}
+  if(!rob)living.strike={type:attack.id,age:0,power:charge,side:-(living.strike?.side||1)};
+  if(!rob&&['fists','knife','dagger'].includes(attack.id)){meleeContact.start({attack,kind,charge},living.strike,inventory.current);return;}
+  }
+  if(!rob&&['fists','knife','dagger'].includes(attack.id)&&effects)try{const d0=new THREE.Vector3();(player.view.camera||camera).getWorldDirection(d0);if(!player.view.firstPerson&&!living.aiming){const yw=player.bodyYaw??player.yaw;d0.set(-Math.sin(yw),0,-Math.cos(yw))}effects.slash?.(new THREE.Vector3(player.pos.x,player.pos.y+1.3,player.pos.z),d0.normalize(),attack.id,living.strike.side)}catch{}
   const dir=new THREE.Vector3(),combatCam=player.view.camera||camera;combatCam.getWorldDirection(dir);
   if(!player.view.firstPerson&&!living.aiming){const yaw=player.bodyYaw??player.yaw;dir.set(-Math.sin(yaw),0,-Math.cos(yaw));}
   const origin=new THREE.Vector3(player.pos.x,player.pos.y+1.4,player.pos.z);
@@ -2929,7 +2935,7 @@ function combat(kind,charge=0){
 }
 
 function updateInteractions(dt){
-  if(living?.strike)living.strike.age+=dt;inventory.update(dt);effects?.update(dt);living?.heat?.update(dt);crimes.update(dt);if(mode==='walk'&&!living?.interiors?.active&&inventory.current==='smg'&&(key('KeyU')||living.triggerHeld))combat('shoot');actionCooldown=Math.max(0,actionCooldown-dt);
+  if(living?.strike)living.strike.age+=dt;const contact=meleeContact.take(living?.strike,inventory.current,mode==='walk'&&inventory.alive&&!living?.interiors?.active);if(contact)combat(contact.kind,contact.charge,contact.attack);inventory.update(dt);effects?.update(dt);living?.heat?.update(dt);crimes.update(dt);if(mode==='walk'&&!living?.interiors?.active&&inventory.current==='smg'&&(key('KeyU')||living.triggerHeld))combat('shoot');actionCooldown=Math.max(0,actionCooldown-dt);
   const actors=mode==='strand'?[{key:'p1',pos:car.position,speed:Math.abs(car.speed),stop:()=>car.velocity.multiplyScalar(.12)}]:mode==='drive'?[{key:'traffic',pos:DRIVE.group.position,speed:Math.hypot(DRIVE.vx,DRIVE.vz),stop:()=>{DRIVE.vx*=.12;DRIVE.vz*=.12;DRIVE.x=DRIVE.group.position.x;DRIVE.z=DRIVE.group.position.z;}}]:[];
   if(split.on&&split.car2)actors.push({key:'p2',pos:split.car2.position,speed:Math.abs(split.car2.speed),stop:()=>split.car2.velocity.multiplyScalar(.12)});
   if(!actors.length)lastActors.clear();
@@ -3143,6 +3149,7 @@ async function init(){
     ld.classList.remove('ready');document.querySelector('#edition-actions').hidden=true;
     startIntro(living.freeRoam);
   }
+  setLoad('正在准备武器特效…',.97);await effects.prepare(renderer);
   living.bootWarmup=await warmScene(renderer,scene,camera,{renderTarget:composer.readBuffer,onProgress:(stage,n,total)=>setLoad(stage==='textures'?'正在上传材质 · '+n+' / '+total:'正在异步准备场景 Shader…',.97+.025*(stage==='textures'?n/Math.max(1,total):1))});
   // Populate the real render targets/buffers before exposing the first frame.
   const wasPaused=living.paused;living.paused=true;
