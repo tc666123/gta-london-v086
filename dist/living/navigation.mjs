@@ -1,4 +1,7 @@
 import {pointAhead} from '../game/route.js';
+import {entryInfo,interiorDestination} from './entrance-catalog.mjs?v=0895';
+const language=()=>globalThis.GtaPresentation?.language==='en'?'en':'zh';
+const words=(zh,en)=>language()==='en'?en:zh;
 const metric=n=>n>=1000?(n/1000).toFixed(2)+' km':Math.ceil(n)+' m';
 export class StreetNavigation{
  constructor({router,footRouter,ground,heading,airborne,getMode,position,rooms,mission,places,range,notify,openMap}){
@@ -6,17 +9,30 @@ export class StreetNavigation{
   this.serial=0;this.autoTarget=null;
   this.pending=null;this.goal=null;this.path=null;this.age=0;this.remaining=0;
   const panel=document.createElement('section');panel.id='satnav';panel.innerHTML='<header><b>城市导航</b><button data-act="close" aria-label="关闭地图">×</button></header><select aria-label="选择目的地"><option value="">在地图上选点，或选择地点</option><option value="mission">当前配送目标</option></select><p role="status">选择目的地</p><div><button data-act="set" disabled>设置导航</button> <button data-act="clear">清除路线</button></div>';document.querySelector('#mapwrap').append(panel);this.panel=panel;this.label=panel.querySelector('p');
-  this.rooms().forEach((r,i)=>panel.querySelector('select').add(new Option(r.name,String(i))));
-  for(const [i,place] of places.entries())panel.querySelector('select').add(new Option(place.name,'place-'+i));
+  this.roomGroup=document.createElement('optgroup');this.placeGroup=document.createElement('optgroup');panel.querySelector('select').append(this.roomGroup,this.placeGroup);
+  this.rooms().forEach((r,i)=>this.roomGroup.append(new Option(r.name,String(i))));
+  for(const [i,place] of places.entries())this.placeGroup.append(new Option(place.name,'place-'+i));
+  this.roomList=document.createElement('section');this.roomList.className='interior-destinations';this.roomList.dataset.noI18n='';panel.querySelector('select').after(this.roomList);
+  this.roomList.onclick=e=>{const button=e.target.closest('[data-room]');if(button)this.navigateInterior(+button.dataset.room)};
+  this.refreshInteriors();addEventListener('gta-ui-language',()=>this.refreshInteriors());
   panel.querySelector('select').onchange=e=>{const id=e.target.value;if(!id)return;const place=id.startsWith('place-')?places[+id.slice(6)]:null;
    const r=id==='mission'?this.mission():place||this.rooms()[Number(id)]?.door;
-   if(r)this.select(r.x,r.z,id==='mission'?r.name||'配送目标':place?.name||this.rooms()[Number(id)].name,id);
+   if(r)this.select(r.x,r.z,id==='mission'?r.name||'配送目标':place?.name||entryInfo(this.rooms()[Number(id)],language()).name,id);
    else{this.pending=null;this.label.textContent='当前没有配送目标';this.button(false)}};
-  panel.onclick=e=>{const action=e.target.closest('button')?.dataset.act;if(action==='close')openMap(false);if(action==='set'&&this.pending){this.goal=this.pending;this.pending=null;this.replan();this.onGoal?.(this.goal);this.button(false);openMap(false)}if(action==='clear'){this.serial++;this.goal=this.pending=this.path=null;this.autoTarget=null;this.remaining=0;this.label.textContent='路线已清除';this.button(false);panel.querySelector('select').value=''}};
+  panel.onclick=e=>{const action=e.target.closest('button')?.dataset.act;if(action==='close')openMap(false);if(action==='set')this.commit();if(action==='clear'){this.serial++;this.goal=this.pending=this.path=null;this.autoTarget=null;this.remaining=0;this.label.textContent='路线已清除';this.button(false);panel.querySelector('select').value=''}};
   this.hud=document.createElement('output');this.hud.id='gps-distance';document.querySelector('#mapwrap').append(this.hud);
  }
+ refreshInteriors(){
+  this.roomGroup.label=words('可进入室内','Enterable interiors');this.placeGroup.label=words('室外地标与观赏点','Outdoor landmarks & viewpoints');
+  this.roomList.replaceChildren();const title=document.createElement('h3');title.textContent=words('可进入室内 · '+this.rooms().length+' 处','Enterable interiors · '+this.rooms().length);this.roomList.append(title);
+  for(const room of this.rooms()){const info=entryInfo(room,language()),button=document.createElement('button');button.type='button';button.dataset.room=room.id;const name=document.createElement('b'),desc=document.createElement('small'),action=document.createElement('span');name.textContent=info.name;desc.textContent=info.description;action.textContent=words('导航至门口 ↗','Navigate ↗');button.append(name,desc,action);this.roomList.append(button);const option=[...this.roomGroup.children].find(o=>o.value===String(room.id));if(option)option.textContent=info.name;}
+  const note=document.createElement('p');note.className='interior-note';note.textContent=words('金色门形标记可进入。当前为三处虚构室内；大本钟、教堂等地标暂为室外观赏。','Gold doorway markers are enterable. These are three fictional interiors; major landmarks currently offer exterior viewing.');this.roomList.append(note);
+ }
+ commit(){if(!this.pending)return;this.goal=this.pending;this.pending=null;this.replan();this.onGoal?.(this.goal);this.button(false);this.openMap(false);}
+ navigateInterior(id){const room=this.rooms().find(r=>r.id===id),dest=interiorDestination(room,language());if(!dest)return false;this.select(dest.x,dest.z,dest.label,dest.id);this.commit();return true;}
+ openInteriors(){this.openMap(true);this.roomList.scrollIntoView({block:'nearest'});this.roomList.querySelector('button')?.focus();}
  button(on){this.panel.querySelector('[data-act=set]').disabled=!on}
- select(x,z,label='地图标记',id='pin'){if(id==='pin'){const access=this.ground.approach(x,z);if(!access){this.pending=null;this.button(false);this.label.textContent='这处没有可达路面，请选择岸边或街道';return}if(Math.hypot(x-access.x,z-access.z)>1)label+=' · 附近可达处';({x,z}=access)}this.pending=Object.freeze({x,z,label,id,worldPosition:Object.freeze({x,z}),destinationType:id==='mission'?'mission':id==='pin'?'pin':'place',interactionRadius:4,state:'selected'});this.label.textContent=label+' · 确认后开始导航';this.button(true)}
+ select(x,z,label='地图标记',id='pin'){if(id==='pin'){const access=this.ground.approach(x,z);if(!access){this.pending=null;this.button(false);this.label.textContent='这处没有可达路面，请选择岸边或街道';return}if(Math.hypot(x-access.x,z-access.z)>1)label+=' · 附近可达处';({x,z}=access)}this.pending=Object.freeze({x,z,label,id,worldPosition:Object.freeze({x,z}),destinationType:this.rooms().some(r=>String(r.id)===id)?'interior':id==='mission'?'mission':id==='pin'?'pin':'place',interactionRadius:this.rooms().some(r=>String(r.id)===id)?3.2:4,state:'selected'});this.label.textContent=label+' · 确认后开始导航';this.button(true)}
  walking(){return this.getMode()==='walk'}
  replan(){const start=this.position(),g=this.goal;if(!g)return;
   const ticket=++this.serial;this.wasWalking=this.walking();this.age=0;this.path=null;this.planning=false;
@@ -38,5 +54,5 @@ export class StreetNavigation{
  }
  draw(ctx){const to=v=>(v/this.range+1)*ctx.canvas.width/2;ctx.save();if(this.path){ctx.strokeStyle='#78e8dc';ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();this.path.forEach(([x,z],i)=>i?ctx.lineTo(to(x),to(z)):ctx.moveTo(to(x),to(z)));ctx.stroke()}
   const mark=(p,color,r)=>{if(!p)return;ctx.fillStyle=color;ctx.strokeStyle='#162323';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(to(p.x),to(p.z),r,0,Math.PI*2);ctx.fill();ctx.stroke()};
-  if(document.body.classList.contains('ex-map-open'))for(const p of this.places)mark(p,'#c3c0d6',2);if(document.body.classList.contains('ex-map-open'))for(const r of this.rooms())mark(r.door,'#c7a96b',3);mark(this.goal,'#78e8dc',5);mark(this.pending,'#fff2c2',5);ctx.restore()}
+  if(document.body.classList.contains('ex-map-open'))for(const p of this.places)mark(p,'#c3c0d6',2);for(const r of this.rooms()){const x=to(r.door.x),y=to(r.door.z),s=7;ctx.fillStyle='#17242c';ctx.strokeStyle='#efd99a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-s/2,y+s/2);ctx.lineTo(x-s/2,y);ctx.arc(x,y,s/2,Math.PI,0);ctx.lineTo(x+s/2,y+s/2);ctx.closePath();ctx.fill();ctx.stroke();}mark(this.goal,'#78e8dc',5);mark(this.pending,'#fff2c2',5);ctx.restore()}
 }

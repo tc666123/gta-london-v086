@@ -1,12 +1,15 @@
 {
-  "version": "0.8.9.4",
+  "version": "0.8.9.5",
   "date": "2026-12-08",
-  "base": "114ea5d7e6235b4057efe09a0155ba710c55959b",
+  "base": "e664b57fee2a94276543edb589e71f92873de181",
   "changes": [
-    "preserve-Claude-i18n-FX-river-and-strike",
-    "dynamic-translation-boundaries",
-    "offline-baked-identical-FX-textures",
-    "soft-spark-edges",
-    "consistent-version-and-cache"
+    "enterable-interior-directory",
+    "real-door-navigation",
+    "gold-arch-entrance-portals",
+    "visible-return-to-street",
+    "cape-airflow-metres-per-second",
+    "anchored-cloth-secondary-motion",
+    "dielectric-car-paint-and-glass",
+    "crowd-skin-fabric-surface-separation"
   ]
 }

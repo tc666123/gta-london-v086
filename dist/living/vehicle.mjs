@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three/build/three.module.js';
 export const saloons=new Set();
 export function buildSaloon(colour){
   const car=new THREE.Group();car.name='Living London saloon';
-  const paint=new THREE.MeshStandardMaterial({color:colour,roughness:0.3,metalness:0.55});
+  const paint=new THREE.MeshPhysicalMaterial({color:colour,roughness:0.38,metalness:0.04,clearcoat:0.72,clearcoatRoughness:0.19});
   const dark=new THREE.MeshStandardMaterial({color:0x171b1d,roughness:0.8});
   const rubber=new THREE.MeshStandardMaterial({color:0x151719,roughness:0.96});
   const glass=new THREE.MeshPhysicalMaterial({color:0xa5bec8,roughness:0.12,metalness:0,transparent:true,opacity:0.24,depthWrite:false,side:THREE.DoubleSide});

@@ -177,6 +177,7 @@
   #report .r-close{margin-top:10px;font-size:13px;color:#666}
 </style>
 <link rel="stylesheet" href="living/edition.css">
+<link rel="stylesheet" href="living/entrance-wayfinding.css?v=0895">
 <link rel="stylesheet" href="living/divine-ui.css?v=0883">
 <link rel="stylesheet" href="living/location-banner.css">
 <link rel="stylesheet" href="living/royal-hud.css?v=1">
@@ -245,7 +246,7 @@ window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本
   <div id="toast"></div>
 </div>
 <script src="city-data.js"></script>
-<script src="city-models.js"></script>
+<script src="city-models.js?v=0895"></script>
 <script src="city-traffic.js"></script>
 <script src="city-landmarks.js"></script>
 <script type="importmap">
@@ -274,7 +275,7 @@ import {installWestminster,buildObservationWheel} from './living/westminster.mjs
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs';
-import {loadArchangel} from './living/archangel.mjs?v=0894';
+import {loadArchangel} from './living/archangel.mjs?v=0895';
 import {arrivalStage} from './living/arrival-stage.mjs';
 import {titleMenu} from './living/title-menu.mjs?v=0894';
 import {createLocationBanner} from './living/location-banner.mjs';
@@ -291,7 +292,7 @@ import {createRouteValidator} from './living/route-feasibility.mjs?v=0892';
 import {createFrameCapture} from './living/frame-capture.mjs?v=089p1';
 import {axisFor,bindTrafficControls,clearPedestrianCrossing,crossingHasTraffic,followingSpeed,lightAt,pedestrianLightAt,signalLampMask,speedAtStop,stepTrafficSpeed,stoppingGap,updatePedestrianCrossing} from './living/traffic-signals.mjs?v=0892';
 import {FootRoutes} from './living/foot-route.mjs';
-import {StreetNavigation} from './living/navigation.mjs';
+import {StreetNavigation} from './living/navigation.mjs?v=0895';
 import { IntroSwoop } from './game/intro.js';
 import { playBoot } from './game/boot.js';
 import { PLAY_RADIUS, createPlayAreaRing } from './game/playArea.js';
@@ -321,7 +322,7 @@ import { loadSettings, applyToSource } from './js/settings.js';
 import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs';
 import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
 import {Progress} from './living/progress.mjs';
-import {Interiors} from './living/interiors.mjs';
+import {Interiors} from './living/interiors.mjs?v=0895';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
 import {MeleeContactQueue} from './living/melee-contact.mjs?v=0894';
 import {GameEffects} from './living/effects.mjs?v=0894';
@@ -331,7 +332,7 @@ import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs';
 import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=0894';
+import { LivingLondon } from './living/living.mjs?v=0895';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;

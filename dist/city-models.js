@@ -303,9 +303,9 @@ function createCityModels(THREE, mergeGeometries, time) {
 
   function vehicleMaterials() {
     return {
-      paint: new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.34, metalness: 0.27, clearcoat: 0.48, clearcoatRoughness: 0.25}),
+      paint: new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.38, metalness: 0.04, clearcoat: 0.72, clearcoatRoughness: 0.19}),
       trim: new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.67, metalness: 0.12}),
-      glass: new THREE.MeshStandardMaterial({vertexColors: true, color: 0x293942, roughness: 0.24, metalness: 0.53, side: THREE.FrontSide}),
+      glass: new THREE.MeshStandardMaterial({vertexColors: true, color: 0x3d4f59, roughness: 0.15, metalness: 0, side: THREE.FrontSide}),
       lights: new THREE.MeshBasicMaterial({vertexColors: true}),
     };
   }
@@ -568,7 +568,8 @@ function createCityModels(THREE, mergeGeometries, time) {
           `);
         if (m === material) {
           shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', '#include <common>\nattribute vec3 skin; attribute vec3 trousers;')
+            .replace('#include <common>', '#include <common>\nattribute vec3 skin; attribute vec3 trousers; varying vec3 vPedSurface; varying float vPedDye;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPedSurface=position;vPedDye=features.y;')
             .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
               {
                 ${stride}
@@ -584,9 +585,24 @@ function createCityModels(THREE, mergeGeometries, time) {
               if (features.y == 3.0) vColor *= trousers;
               if (features.y == 4.0) vColor *= 0.65 + skin * 0.75;
             `);
+          // Preserve the instanced geometry budget. Skin and wool should not
+          // share the same broad, uniform highlight. Fade the weave below pixel scale.
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vPedSurface;varying float vPedDye;')
+            .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+              float clothRole=1.0-step(.1,min(abs(vPedDye-1.0),abs(vPedDye-3.0)));
+              float skinRole=1.0-step(.1,abs(vPedDye-2.0));
+              vec2 fabricUV=vPedSurface.xy*85.0;
+              float resolved=1.0-smoothstep(.35,1.5,max(fwidth(fabricUV.x),fwidth(fabricUV.y)));
+              float weave=sin(fabricUV.x)*sin(fabricUV.y)*resolved;
+              float folds=sin(vPedSurface.y*21.0+vPedSurface.x*5.0);
+              roughnessFactor=mix(roughnessFactor,clamp(.90+.035*weave+.025*folds,.82,.97),clothRole);
+              roughnessFactor=mix(roughnessFactor,.69,skinRole);
+              diffuseColor.rgb*=1.0+clothRole*(weave*.022+folds*.012);
+            `);
         }
       };
-      m.customProgramCacheKey = () => 'pedestrian-' + m.type;
+      m.customProgramCacheKey = () => 'pedestrian-surface-v2-' + m.type;
     }
     return {material, depth};
   }

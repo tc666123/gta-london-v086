@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {fitHunyuanRig} from './hunyuan-rig.mjs?v=0892';
-import {installCapeWind} from './cape-wind.mjs?v=0892';
+import {installCapeWind} from './cape-wind.mjs?v=0895';
 import {angelVfx} from './angel-vfx.mjs';
 import {archangelLook} from './archangel-look.mjs';
 import {firearm} from './hero-equipment.mjs?v=0892';
