@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {fitHunyuanRig} from './hunyuan-rig.mjs?v=0892';
-import {installCapeWind} from './cape-wind.mjs?v=0895';
+import {fitHunyuanRig} from './hunyuan-rig.mjs?v=0896b';
+import {installCapeWind} from './cape-wind.mjs?v=0896';
 import {angelVfx} from './angel-vfx.mjs';
 import {archangelLook} from './archangel-look.mjs';
 import {firearm} from './hero-equipment.mjs?v=0892';
@@ -96,6 +96,7 @@ export async function loadArchangel(renderer){
   joints.Chest.rotation.z=0;
   joints.Hood.rotation.x=-pitch*.52-burst*.12;if(joints.Hood)joints.Hood.rotation.y=-(strike?.side||1)*(melee?sweep*.24:0);
   const gun=['pistol','smg','shotgun'].includes(weapon);
+  const cape=updateCape(dt,{flight,speed,vertical,bank,bodyPitch:pitch,reducedMotion,altitude:flightAltitude,wind:globalThis.CityWorld?.living?.state?.wind||0});
   joints.Sword.visible=weapon==='knife';for(const [type,model] of Object.entries(tools))model.visible=weapon===type;
   for(const [side,s] of [['L',1],['R',-1]]){
    joints['Wing'+side].rotation.set(.04*Math.sin(time*1.5),s*(fold*1.10+.035*Math.sin(time*1.35)),s*(-fold*.73+.025*Math.sin(time*1.7)));
@@ -114,7 +115,10 @@ export async function loadArchangel(renderer){
     joints['Wing'+side].rotation.y+=s*fold*.55;
     joints['Wing'+side].rotation.z+=s*fold*.29;
    }
-   const train=joints['Train'+side];if(train)train.rotation.set(.05+.03*Math.sin(time*2+s)+air*(.13+pitch*.16)+Math.min(.07,Math.abs(vertical)*.004),s*.035+air*.025*Math.sin(cycle-1.1),0);
+   const train=joints['Train'+side],trainMid=joints['TrainMid'+side],trainTip=joints['TrainTip'+side];
+   if(train)train.rotation.set(cape.bend*.34,s*.035+cape.sway*.35,0);
+   if(trainMid)trainMid.rotation.set(cape.bend*.43+(reducedMotion?.008:.055)*cape.pressure*Math.sin(cape.phase-.25+s*.7),cape.sway*.4,0);
+   if(trainTip)trainTip.rotation.set(cape.bend*.23+(reducedMotion?.01:.085)*cape.pressure*Math.sin(cape.phase-.7+s*.7),cape.sway*.25+(reducedMotion?.005:.035)*cape.pressure*Math.sin(cape.phase*.73-.4+s),0);
    // This character translates by levitation. Preserve its joined neutral feet.
    const streamline=air*THREE.MathUtils.smoothstep(speed,3,16);
    joints['Thigh'+side].rotation.x=-boarding*.8-streamline*.12;
@@ -155,7 +159,6 @@ export async function loadArchangel(renderer){
   lastStrikeAge=strike?.age??Infinity;lastStrikeType=strike?.type;
   updateVfx(dt,{flight,speed,charge,strike,weapon});
   updateLook(dt,{flight,charge,strike});
-  updateCape(dt,{flight,speed,vertical,bank,reducedMotion,altitude:flightAltitude,wind:globalThis.CityWorld?.living?.state?.wind||0});
  }
  pose(.016);
  const viewRig=new THREE.Group(),mounted={},mountedFlashes={};viewRig.name='First person equipment';viewRig.visible=false;

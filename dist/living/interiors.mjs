@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {createEntrancePortal} from './entrance-portal.mjs?v=0895';
-import {EntranceWayfinding} from './entrance-wayfinding.mjs?v=0895';
+import {createEntrancePortal} from './entrance-portal.mjs?v=0896';
+import {EntranceWayfinding} from './entrance-wayfinding.mjs?v=0896';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {roomMove} from './room-physics.mjs';
 import {createCivilianHost} from './near-civilians.mjs';

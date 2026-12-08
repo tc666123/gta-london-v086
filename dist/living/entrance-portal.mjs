@@ -22,7 +22,7 @@ export function createEntrancePortal(parent,{exit=false,reducedMotion=false}={})
  void main(){float x=(vUv.x-.5)*2.;float crown=.71+.29*sqrt(max(0.,1.-x*x));
  float mask=smoothstep(0.,.05,vUv.x)*(1.-smoothstep(.95,1.,vUv.x))*smoothstep(0.,.04,vUv.y)*(1.-smoothstep(crown-.025,crown,vUv.y));
  float flow=pow(max(0.,.5+.5*sin(vUv.y*24.-time*1.7+sin(vUv.x*11.)*.8)),10.);
- float seam=pow(max(0.,1.-abs(x)),8.);float alpha=mask*(.035+.055*flow+.045*seam)*strength;
+ float seam=pow(max(0.,1.-abs(x)),8.);float alpha=mask*(.09+.12*flow+.08*seam)*strength;
  gl_FragColor=vec4(mix(vec3(.38,.47,.50),vec3(1.35,.94,.37),flow*.5+seam*.3),alpha);}`});
  const veil=new T.Mesh(geo.veil,veilMat);veil.position.set(0,1.38,.20);root.add(veil);
  const guideMat=new T.MeshBasicMaterial({color:new T.Color(1.4,1.0,.45),transparent:true,opacity:.7,depthWrite:false,side:T.DoubleSide,toneMapped:false});root.add(new T.Mesh(geo.chevrons,guideMat));

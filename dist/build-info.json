@@ -1,15 +1,12 @@
 {
-  "version": "0.8.9.5",
+  "version": "0.8.9.6",
   "date": "2026-12-08",
-  "base": "e664b57fee2a94276543edb589e71f92873de181",
+  "base": "3ac2e91c4e01134e9f5449240054b82919f1ab89",
   "changes": [
-    "enterable-interior-directory",
-    "real-door-navigation",
-    "gold-arch-entrance-portals",
-    "visible-return-to-street",
-    "cape-airflow-metres-per-second",
-    "anchored-cloth-secondary-motion",
-    "dielectric-car-paint-and-glass",
-    "crowd-skin-fabric-surface-separation"
+    "hunyuan-tower-streamed-exterior",
+    "preserved-live-clocks-and-GIS",
+    "visible-interior-shortcut",
+    "stronger-gold-entry-veil",
+    "body-relative-cape-inertia"
   ]
 }

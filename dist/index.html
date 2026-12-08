@@ -177,7 +177,7 @@
   #report .r-close{margin-top:10px;font-size:13px;color:#666}
 </style>
 <link rel="stylesheet" href="living/edition.css">
-<link rel="stylesheet" href="living/entrance-wayfinding.css?v=0895">
+<link rel="stylesheet" href="living/entrance-wayfinding.css?v=0896">
 <link rel="stylesheet" href="living/divine-ui.css?v=0883">
 <link rel="stylesheet" href="living/location-banner.css">
 <link rel="stylesheet" href="living/royal-hud.css?v=1">
@@ -272,10 +272,12 @@ import {PatrolUnits} from './living/patrol-units.mjs';
 import {VehicleCombat} from './living/vehicle-combat.mjs?v=0883';
 import {PhotoAlbum} from './living/photo-album.mjs?v=0894';
 import {installWestminster,buildObservationWheel} from './living/westminster.mjs';
+import {installHunyuanTower} from './living/hunyuan-landmark.mjs?v=0896';
+let hunyuanTower=null;
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs';
-import {loadArchangel} from './living/archangel.mjs?v=0895';
+import {loadArchangel} from './living/archangel.mjs?v=0896b';
 import {arrivalStage} from './living/arrival-stage.mjs';
 import {titleMenu} from './living/title-menu.mjs?v=0894';
 import {createLocationBanner} from './living/location-banner.mjs';
@@ -322,7 +324,7 @@ import { loadSettings, applyToSource } from './js/settings.js';
 import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs';
 import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
 import {Progress} from './living/progress.mjs';
-import {Interiors} from './living/interiors.mjs?v=0895';
+import {Interiors} from './living/interiors.mjs?v=0896';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
 import {MeleeContactQueue} from './living/melee-contact.mjs?v=0894';
 import {GameEffects} from './living/effects.mjs?v=0894';
@@ -332,7 +334,7 @@ import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs';
 import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=0895';
+import { LivingLondon } from './living/living.mjs?v=0896';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -2455,7 +2457,7 @@ function updateWeatherView(cam){
   }
 }
 
-function prepareVisibility(cam,dt,multi=false){if(living?.avatar?.viewRig.visible)living.avatar.updateView(cam,inventory,true,living.aiming);const v=living?.visibility;if(!v)return;v.setEnabled(living.visibilityAllowed&&!split.on&&!multi);if(v.enabled){sun.shadow.updateMatrices(sun);v.update(dt,cam);scannedTrees?.update(dt,cam,sun.shadow.camera);}else if(!multi)scannedTrees?.update(dt,cam);}
+function prepareVisibility(cam,dt,multi=false){hunyuanTower?.update(cam);if(living?.avatar?.viewRig.visible)living.avatar.updateView(cam,inventory,true,living.aiming);const v=living?.visibility;if(!v)return;v.setEnabled(living.visibilityAllowed&&!split.on&&!multi);if(v.enabled){sun.shadow.updateMatrices(sun);v.update(dt,cam);scannedTrees?.update(dt,cam,sun.shadow.camera);}else if(!multi)scannedTrees?.update(dt,cam);}
 function renderViews(dt){
   const multi=Views.layout.length>1;
   renderer.autoClear=false;renderer.setScissorTest(multi);
@@ -3011,7 +3013,7 @@ async function init(){
   [PBR,domeU.cloudLight.value]=await Promise.all([loadMaterials(),new RGBELoader().loadAsync('./assets/lighting/cloudlight.hdr')]);FAC_TEX[0]=PBR.stone.diff;FAC_TEX[1]=PBR.brick.diff;FAC_TEX[6]=PBR.brick.diff;
   buildMasks();initRoadGrid();
   landmarks=createCityLandmarks({THREE,mergeGeometries,buildings:BLD,names:NAMES,roofs:RF,project:proj,contains:pointInRing,addCircle});
-  scene.add(landmarks.group);await Promise.all([installPavilion(scene,proj,PBR),installWestminster(scene,BLD,NAMES,PBR)]);
+  scene.add(landmarks.group);await Promise.all([installPavilion(scene,proj,PBR),installWestminster(scene,BLD,NAMES,PBR)]);hunyuanTower=installHunyuanTower(scene,renderer);
   updateCourt=installCourtFloor(scene,PBR);
   setLoad(i18n('load2'),0.2);await nextFrame();
   buildGround();await nextFrame();buildWater();await nextFrame();buildRoads();await nextFrame();buildBridges();await nextFrame();buildRail();

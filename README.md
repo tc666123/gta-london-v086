@@ -1,11 +1,9 @@
-# GTA London 0.8.9.5
+# GTA London 0.8.9.6
 
-[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0895)
+[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0896)
 
-Adds a directory and gold arch markers for the three existing enterable rooms, doorway navigation and return-to-street controls. Improves anchored cape airflow and separates car paint/glass and crowd skin/fabric surfaces. Preserves the approved character and previous Claude changes.
+Replaces Elizabeth Tower's exterior with the verified Hunyuan asset, streamed by distance while retaining its GIS/collision root and four live clocks. Adds a visible interior-directory shortcut and stronger gold doorway veils. Flight cloth gains progressive bending, inertia and delayed tip motion; the approved original character mesh remains intact.
 
-F8: photo mode; F10: photo; F9: recording. Phone users use toolbar/touch controls.
+102 source checks pass. Desktop keyboard navigation reached and entered the cafe; simulated phone entry/exit and tower import passed. Continuous in-game cloth recording and weight checks passed. These checks do not guarantee zero bugs or AAA visual parity.
 
-94 source tests pass; desktop and simulated mobile entry/exit checks pass. This is not a guarantee of zero bugs. Vehicle/crowd geometry and landmark fidelity remain incomplete. The new Hunyuan tower is excluded pending asset QA.
-
-[Verified scope and remaining gaps](INTERIOR-CLOTH-0895.md).
+[Scope, evidence and unfinished work](LANDMARK-CLOTH-0896.md). Other landmark interiors and detailed crowd/vehicle reconstruction remain incomplete.

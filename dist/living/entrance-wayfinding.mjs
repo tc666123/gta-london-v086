@@ -7,6 +7,7 @@ export class EntranceWayfinding{
   this.I=interiors;this.items=[];this.time=0;this.age=0;this.point=new T.Vector3();this.forward=new T.Vector3();this.delta=new T.Vector3();
   const el=this.el=document.createElement('div');el.id='entrance-labels';el.dataset.noI18n='';document.body.append(el);
   const exit=this.exit=document.createElement('button');exit.id='interior-exit';exit.type='button';exit.hidden=true;exit.dataset.noI18n='';exit.onclick=()=>interiors.exit();document.body.append(exit);
+  const shortcut=this.shortcut=document.createElement('button');shortcut.id='interior-shortcut';shortcut.type='button';shortcut.dataset.noI18n='';shortcut.hidden=true;shortcut.onclick=()=>{const L=this.I.W.living;L.experience.menu(false);L.gps.openInteriors()};document.body.append(shortcut);
   addEventListener('gta-ui-language',()=>this.refresh());
  }
  add(room){const button=document.createElement('button');button.type='button';button.className='entrance-label';button.innerHTML='<small></small><b></b><span></span>';button.hidden=true;
@@ -15,9 +16,10 @@ export class EntranceWayfinding{
    else L.gps?.navigateInterior(room.id);
   };this.el.append(button);this.items.push({room,button,near:false});this.refresh();
  }
- refresh(){for(const {room,button}of this.items){const info=entryInfo(room,lang());button.querySelector('small').textContent=text('可进入 · 室内','ENTERABLE · INTERIOR');button.querySelector('b').textContent=info.name;button.setAttribute('aria-label',info.name+' · '+text('进入或导航至入口','Enter or navigate to entrance'));}}
+ refresh(){this.shortcut.textContent='⌑ '+text('室内入口','Enterable interiors')+' · '+this.items.length;this.shortcut.title=text('查看可进入的建筑并导航至金色门口','Find enterable buildings and navigate to their gold doorways');for(const {room,button}of this.items){const info=entryInfo(room,lang());button.querySelector('small').textContent=text('可进入 · 室内','ENTERABLE · INTERIOR');button.querySelector('b').textContent=info.name;button.setAttribute('aria-label',info.name+' · '+text('进入或导航至入口','Enter or navigate to entrance'));}}
  update(dt){const I=this.I,L=I.W.living;this.age+=dt;const sync=this.age>=.2;if(sync)this.age=0;
   const active=!!I.active;this.exit.hidden=!active||L.photo||I.dialog.open;
+  this.shortcut.hidden=active||!this.items.length||!!document.getElementById('loading')||L.photo||L.paused||document.body.classList.contains('ex-map-open')||document.body.classList.contains('hidden-ui');
   if(active){if(sync)this.exit.textContent='↩ '+text('返回街道','Return to street')+' · '+entryInfo(I.active,lang()).name;for(const it of this.items)it.button.hidden=true;return;}
   const p=I.bridge.position(),cam=I.W.camera,blocked=!!document.getElementById('loading')||L.photo||L.paused||document.body.classList.contains('ex-map-open')||document.body.classList.contains('hidden-ui');
   cam.getWorldDirection(this.forward);
