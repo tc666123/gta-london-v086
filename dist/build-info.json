@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
+  "version": "0.9.0.1",
   "date": "2026-12-09",
   "base": "3020d48",
   "changes": [
@@ -23,6 +23,8 @@
     "classified-river-height-repair",
     "directional-tidal-water-normals",
     "stable-civilian-appearance",
-    "unchanged-minimap-frame-cache"
+    "unchanged-minimap-frame-cache",
+    "complete-London-Eye-duplicate-part-suppression",
+    "complete-London-Eye-duplicate-part-suppression"
   ]
 }

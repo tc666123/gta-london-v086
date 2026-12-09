@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+test('London Eye suppresses all local source parts, including tiny and land-side parts, without deleting nearby shops',()=>{
+ const root=new URL('../dist/',import.meta.url),s=fs.readFileSync(new URL('city-data.js',root),'utf8'),data=JSON.parse(s.slice(s.indexOf('=')+1).trim().replace(/;$/,'')),plan=JSON.parse(fs.readFileSync(new URL('assets/map-audit/geometry-plan.json',root),'utf8')),ids=new Set(plan.repairs.filter(q=>q.replace==='existing London Eye asset').map(q=>q.index));let count=0;
+ data.b.forEach((b,i)=>{const xs=b.p.filter((_,j)=>j%2===0),zs=b.p.filter((_,j)=>j%2),x=xs.reduce((a,b)=>a+b,0)/xs.length/10,z=zs.reduce((a,b)=>a+b,0)/zs.length/10,name=data.names[b.n];if(x> -280&&x< -210&&z>830&&z<1000&&(b.pt||name==='London Eye')){assert(ids.has(i),'missing wheel source record '+i);count++;}if(['Fast Track Tickets','Simit Sarayi','Iconic Images','London Eye Ice Cream'].includes(name))assert(!ids.has(i),'nearby business wrongly removed');});assert.equal(count,447);assert(fs.readFileSync(new URL('index.html',root),'utf8').includes('geometry-plan.json?v=0901'));
+});

@@ -438,7 +438,7 @@ for(const patch of buildingRepairs){
  if(!source||!patch.sourceFirstPoint||source.p.length!==patch.sourceVertices||source.p[0]!==patch.sourceFirstPoint[0]||source.p[1]!==patch.sourceFirstPoint[1])continue;
  BLD.push({...source,hp:0,pt:0,repairOf:patch.parentIndex,ring:rings[0],holes:rings.slice(1)});
 }
-const geometryPlan=await fetch('./assets/map-audit/geometry-plan.json').then(r=>r.json());applyGeometryPlan(BLD,geometryPlan);
+const geometryPlan=await fetch('./assets/map-audit/geometry-plan.json?v=0901').then(r=>r.json());applyGeometryPlan(BLD,geometryPlan);
 const riverFlowBytes=new Uint8Array(await fetch('./assets/map-audit/river-flow.rgba').then(r=>r.arrayBuffer()));
 const WATER=CITY.water.map(dec),WHOLES=(CITY.waterHoles||[]).map(dec);
 const GREEN=CITY.green.map(g=>({k:g.k,ring:dec(g.p)}));
