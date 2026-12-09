@@ -1,3 +1,9 @@
+# GTA London 0.8.9.7
+
+[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0897&lang=zh)
+
+Adds the Hunyuan Palace exterior, uniform GIS placement, courtyard paving and model-based roof heights. Preserves the approved clock tower and hero. [Evidence and limits](PALACE-INTEGRATION-0897.md).
+
 # GTA London 0.8.9.6
 
 [Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0896)

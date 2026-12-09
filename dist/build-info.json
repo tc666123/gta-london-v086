@@ -1,12 +1,13 @@
 {
-  "version": "0.8.9.6",
-  "date": "2026-12-08",
-  "base": "3ac2e91c4e01134e9f5449240054b82919f1ab89",
+  "version": "0.8.9.7",
+  "date": "2026-12-09",
+  "base": "606d3809aedbab1a192307a4a8109d6edd275cca",
   "changes": [
-    "hunyuan-tower-streamed-exterior",
-    "preserved-live-clocks-and-GIS",
-    "visible-interior-shortcut",
-    "stronger-gold-entry-veil",
-    "body-relative-cape-inertia"
+    "hunyuan-palace-streamed-exterior",
+    "uniform-scale-and-rotation-only",
+    "GIS-courtyard-paving",
+    "new-roof-height-field",
+    "tower-masonry-palette-match",
+    "preserved-approved-tower-and-hero"
   ]
 }

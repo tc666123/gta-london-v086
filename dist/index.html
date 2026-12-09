@@ -273,7 +273,10 @@ import {VehicleCombat} from './living/vehicle-combat.mjs?v=0883';
 import {PhotoAlbum} from './living/photo-album.mjs?v=0894';
 import {installWestminster,buildObservationWheel} from './living/westminster.mjs';
 import {installHunyuanTower} from './living/hunyuan-landmark.mjs?v=0896';
-let hunyuanTower=null;
+import {createPalaceSite} from './living/palace-asset-state.mjs?v=0897';
+import {installHunyuanPalace} from './living/hunyuan-palace.mjs?v=0897';
+import {palaceRoofHeight} from './living/palace-roof.mjs?v=0897';
+let hunyuanTower=null,hunyuanPalace=null,palaceSite=null,palaceLegacy=null;
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs';
@@ -940,7 +943,7 @@ class CBuf{constructor(uv){this.p=new GA(Float32Array);this.nn=new GA(Int8Array)
   geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.p.out(),3));g.setAttribute('normal',new THREE.BufferAttribute(this.nn.out(),3,true));g.setAttribute('color',new THREE.BufferAttribute(this.c.out(),3,true));g.setIndex(new THREE.BufferAttribute(this.i.out(),1));
     const p=g.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[i*2]=p.getX(i)/4;uv[i*2+1]=p.getZ(i)/4;}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.computeBoundingSphere();return g;}}
 const CHUNKS=new Map();
-function chunkAt(x,z){const k=Math.floor(x/400)+','+Math.floor(z/400);let c=CHUNKS.get(k);if(!c){c={w:[],roof:new CBuf(),trim:new CBuf()};for(let s=0;s<8;s++)c.w[s]=new FBuf();CHUNKS.set(k,c);}return c;}
+function chunkAt(x,z,palace=false){const k=(palace?'palace:':'')+Math.floor(x/400)+','+Math.floor(z/400);let c=CHUNKS.get(k);if(!c){c={palace,w:[],roof:new CBuf(),trim:new CBuf()};for(let s=0;s<8;s++)c.w[s]=new FBuf();CHUNKS.set(k,c);}return c;}
 const toByte=c=>[clamp(Math.round(c[0]*255),0,255),clamp(Math.round(c[1]*255),0,255),clamp(Math.round(c[2]*255),0,255)];
 const OSM_COL={lightbrown:'#b5926a',darkbrown:'#5c4033',yellowbrown:'#a8864a',cream:'#f2ead2',sandstone:'#d6c28e',brick:'#9c4a35',redbrick:'#9c4a35',lightgrey:'#c8c8c8',lightgray:'#c8c8c8',darkgrey:'#555555',darkgray:'#555555',lightyellow:'#f0e6b0',lightred:'#c86a5a',darkred:'#7a2a22',lightblue:'#a8c4dc',darkblue:'#24406a',lightgreen:'#9cc490',darkgreen:'#2e5a34',offwhite:'#f0eee6',stone:'#cbbfa4',portland:'#ddd5c2'};
 function parseColor(s){let t=String(s).split(';')[0].trim().toLowerCase();if(/^#[0-9a-f]{3}([0-9a-f]{3})?$/.test(t)){const c=new THREE.Color(t);return [c.r,c.g,c.b];}
@@ -1009,7 +1012,7 @@ async function buildBuildings(){
     b.flightHeight=H+(roofKind==='mansard'?3:0);
     const mansH=2.9;let wallTop=H-roofH;if(roofKind==='mansard'){if(b.H||levels)wallTop=H-mansH;}
     if(wallTop<=minH+0.5)wallTop=minH+Math.max(0.6,H-minH);
-    const ch=chunkAt(cx,cz);const fb=ch.w[st];const tint=toByte(tintFor(st,h2,b));
+    const ch=chunkAt(cx,cz,palaceSite?.parts.has(b));const fb=ch.w[st];const tint=toByte(tintFor(st,h2,b));
     const sgn=signedArea(ring)>0?1:-1;
     // 每栋楼的墙体外移 0~5 cm、屋顶抬高 0~4 cm：重叠的 OSM 轮廓不再共面，消除远处闪烁
     const jit=h*0.05;wallTop+=h2*0.04;
@@ -1078,8 +1081,8 @@ async function buildBuildings(){
   const roofMat=buildingMaterial({map:texPlain('#a5a39d',30),vertexColors:true,roughness:0.9,side:THREE.DoubleSide});
   const trimMat=buildingMaterial({vertexColors:true,roughness:0.8,side:THREE.DoubleSide});
   for(let s=0;s<8;s++)FMAT[s]=facadeMaterial(s);
-  for(const c of CHUNKS.values()){for(let s=0;s<8;s++){if(!c.w[s].n)continue;const m=new THREE.Mesh(c.w[s].geo(),FMAT[s]);m.castShadow=m.receiveShadow=true;scene.add(m);}
-    if(c.roof.n){const m=new THREE.Mesh(c.roof.geo(),roofMat);m.castShadow=m.receiveShadow=true;scene.add(m);}if(c.trim.n){const m=new THREE.Mesh(c.trim.geo(),trimMat);m.castShadow=m.receiveShadow=true;scene.add(m);}}
+  for(const c of CHUNKS.values()){const parent=c.palace?palaceLegacy:scene;for(let s=0;s<8;s++){if(!c.w[s].n)continue;const m=new THREE.Mesh(c.w[s].geo(),FMAT[s]);m.castShadow=m.receiveShadow=true;parent.add(m);}
+    if(c.roof.n){const m=new THREE.Mesh(c.roof.geo(),roofMat);m.castShadow=m.receiveShadow=true;parent.add(m);}if(c.trim.n){const m=new THREE.Mesh(c.trim.geo(),trimMat);m.castShadow=m.receiveShadow=true;parent.add(m);}}
   CHUNKS.clear();
   // 烟囱 / 烟囱帽 / 屋顶设备
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),cc=new THREE.Color();
@@ -2457,7 +2460,7 @@ function updateWeatherView(cam){
   }
 }
 
-function prepareVisibility(cam,dt,multi=false){hunyuanTower?.update(cam);if(living?.avatar?.viewRig.visible)living.avatar.updateView(cam,inventory,true,living.aiming);const v=living?.visibility;if(!v)return;v.setEnabled(living.visibilityAllowed&&!split.on&&!multi);if(v.enabled){sun.shadow.updateMatrices(sun);v.update(dt,cam);scannedTrees?.update(dt,cam,sun.shadow.camera);}else if(!multi)scannedTrees?.update(dt,cam);}
+function prepareVisibility(cam,dt,multi=false){hunyuanTower?.update(cam);hunyuanPalace?.update(cam,world);if(living?.avatar?.viewRig.visible)living.avatar.updateView(cam,inventory,true,living.aiming);const v=living?.visibility;if(!v)return;v.setEnabled(living.visibilityAllowed&&!split.on&&!multi);if(v.enabled){sun.shadow.updateMatrices(sun);v.update(dt,cam);scannedTrees?.update(dt,cam,sun.shadow.camera);}else if(!multi)scannedTrees?.update(dt,cam);}
 function renderViews(dt){
   const multi=Views.layout.length>1;
   renderer.autoClear=false;renderer.setScissorTest(multi);
@@ -3013,12 +3016,14 @@ async function init(){
   [PBR,domeU.cloudLight.value]=await Promise.all([loadMaterials(),new RGBELoader().loadAsync('./assets/lighting/cloudlight.hdr')]);FAC_TEX[0]=PBR.stone.diff;FAC_TEX[1]=PBR.brick.diff;FAC_TEX[6]=PBR.brick.diff;
   buildMasks();initRoadGrid();
   landmarks=createCityLandmarks({THREE,mergeGeometries,buildings:BLD,names:NAMES,roofs:RF,project:proj,contains:pointInRing,addCircle});
+  palaceSite=createPalaceSite(BLD,NAMES);for(const b of palaceSite.parts)landmarks.styles.set(b,'palace');palaceLegacy=new THREE.Group();palaceLegacy.name='Palace of Westminster / legacy';scene.add(palaceLegacy);
   scene.add(landmarks.group);await Promise.all([installPavilion(scene,proj,PBR),installWestminster(scene,BLD,NAMES,PBR)]);hunyuanTower=installHunyuanTower(scene,renderer);
   updateCourt=installCourtFloor(scene,PBR);
   setLoad(i18n('load2'),0.2);await nextFrame();
   buildGround();await nextFrame();buildWater();await nextFrame();buildRoads();await nextFrame();buildBridges();await nextFrame();buildRail();
   setLoad(i18n('load3',BLD.length),0.38);await nextFrame();
   await buildBuildings();
+  hunyuanPalace=installHunyuanPalace(scene,renderer,{legacy:palaceLegacy,pbr:PBR});
   setLoad(i18n('load4'),0.7);await nextFrame();
   try{scannedTreeLODs=await loadScannedTrees();}catch(e){console.error('Scanned tree import: '+e.message);}
   buildTrees();buildLamps();buildProps();EYE=await buildObservationWheel(scene,proj);
@@ -3094,9 +3099,9 @@ async function init(){
         mesh.position.set(courtGate.x+mid*courtGate.tx+l*courtGate.tz,h,courtGate.z+mid*courtGate.tz-l*courtGate.tx);mesh.castShadow=mesh.receiveShadow=true;gateModel.add(mesh);
       }begin=null;}
   }
-  for(const b of BLD)if(b.ring.length>2)addRoof(b.ring,b.holes,b.flightHeight||b.H||(b.L||5)*3.4+4);
+  for(const b of BLD)if(b.ring.length>2&&!palaceSite.parts.has(b))addRoof(b.ring,b.holes,b.flightHeight||b.H||(b.L||5)*3.4+4);
   if(landmarks.towerFootprint)addRoof(landmarks.towerFootprint,[],97);
-  const surface=(x,z)=>{let y=isWater(x,z)?1.7:0;for(const b of roofCells.get(cell(x,z))||[])if(b.height>y&&pointInRing(x,z,b.ring)&&!b.holes.some(h=>pointInRing(x,z,h)))y=b.height+.6;
+  const surface=(x,z)=>{let y=isWater(x,z)?1.7:0;if(palaceSite.sites.some(b=>pointInRing(x,z,b.ring)))y=Math.max(y,.16);const palaceRoof=palaceRoofHeight(x,z);if(palaceRoof!==null)y=Math.max(y,palaceRoof+.6);for(const b of roofCells.get(cell(x,z))||[])if(b.height>y&&pointInRing(x,z,b.ring)&&!b.holes.some(h=>pointInRing(x,z,h)))y=b.height+.6;
     if(y===0&&collideCircle(x,z,.45).hit)y=3;return y};
   living.flightSurface=surface;Players.init({hero:avatar,flight:{key,surface,limit:PLAY_RADIUS,land:(x,z)=>!blockedAt(x,z)&&!walkOccupied(x,z)}});
   if(player?.slot===0){if(player.body)scene.remove(player.body);player.body=null;Players.ensureBody(player);player.body.visible=mode==='walk';}
