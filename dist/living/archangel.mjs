@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {bladeRibbonMaterial} from './vfx-pro.mjs?v=089p4';
 import {fitHunyuanRig} from './hunyuan-rig.mjs?v=0896b';
 import {installCapeWind} from './cape-wind.mjs?v=0896';
 import {angelVfx} from './angel-vfx.mjs';
@@ -30,17 +31,17 @@ export async function loadArchangel(renderer){
  halo.position.y=.113;root.add(halo);let time=0,fold=0,haloAge=0,air=0,pitch=0,hoverLift=.12,hoverPitch=0,hoverRoll=0;
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
  root.userData.locomotion='levitation';
- const segments=22,trailGeo=new THREE.BufferGeometry(),trailPoints=new Float32Array(segments*2*3);
+ // Blade light: a spline through the recent tip/mid-blade positions (by time, not by frame), width tapering with age,
+ // shaded by bladeRibbonMaterial so it reads as a torn, cooling smear instead of a flat strip.
+ const SEG=40,trailGeo=new THREE.BufferGeometry(),trailPoints=new Float32Array(SEG*2*3),hist=[];
  trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPoints,3).setUsage(THREE.DynamicDrawUsage));
- const indices=[];for(let i=0;i<segments-1;i++){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}trailGeo.setIndex(indices);
- const ribbonCanvas=document.createElement('canvas');ribbonCanvas.width=128;ribbonCanvas.height=32;
- const rc=ribbonCanvas.getContext('2d'),ribbonPixels=rc.createImageData(128,32);
- for(let y=0;y<32;y++)for(let x=0;x<128;x++){const alpha=(1-x/127)**1.6*Math.sin(Math.PI*y/31)**1.7;ribbonPixels.data.set([255,239,204,Math.round(alpha*220)],(y*128+x)*4)}rc.putImageData(ribbonPixels,0,0);
- const trailUV=[];for(let i=0;i<segments;i++)trailUV.push(i/(segments-1),0,i/(segments-1),1);
- trailGeo.setAttribute('uv',new THREE.Float32BufferAttribute(trailUV,2));
- const trail=new THREE.Mesh(trailGeo,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ribbonCanvas),color:0xffce72,side:THREE.DoubleSide,transparent:true,opacity:.85,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending}));
+ {const idx=[],uv=[];for(let i=0;i<SEG-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}for(let i=0;i<SEG;i++)uv.push(i/(SEG-1),0,i/(SEG-1),1);trailGeo.setIndex(idx);trailGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))}
+ const trail=new THREE.Mesh(trailGeo,bladeRibbonMaterial());
  trail.name='Sword motion ribbon';trail.visible=false;trail.frustumCulled=false;root.add(trail);
- const trailPoint=new THREE.Vector3();let trailSamples=0,lastStrikeAge=Infinity,lastStrikeType=null,bankAngle=0,beatTime=0,lastWeapon=null,drawAge=1;
+ const _tip=new THREE.Vector3(),_mid=new THREE.Vector3(),_a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Vector3(),_d=new THREE.Vector3();
+ const cr=(p0,p1,p2,p3,t,out)=>{const t2=t*t,t3=t2*t;return out.set(.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3),.5*((2*p1.y)+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3),.5*((2*p1.z)+(-p0.z+p2.z)*t+(2*p0.z-5*p1.z+4*p2.z-p3.z)*t2+(-p0.z+3*p1.z-3*p2.z+p3.z)*t3))};
+ let trailClock=0;
+ let lastStrikeAge=Infinity,lastStrikeType=null,bankAngle=0,beatTime=0,lastWeapon=null,drawAge=1;
  const flexible=[];root.traverse(o=>{const i=o.morphTargetDictionary?.['Feather flex'];if(i!=null)flexible.push([o,i])});
  const updateVfx=angelVfx(root,joints,body);
  const updateLook=archangelLook(body,bladeMaterials,renderer,root);
@@ -116,9 +117,16 @@ export async function loadArchangel(renderer){
     joints['Wing'+side].rotation.z+=s*fold*.29;
    }
    const train=joints['Train'+side],trainMid=joints['TrainMid'+side],trainTip=joints['TrainTip'+side];
+   // Cloth chain: each segment trails the one above it (first-order lag), so a change of speed, climb or turn rolls down the
+   // cape as a travelling wave instead of the whole train swinging as one stiff plate; gust + edge flutter ride on top.
+   const cl=((joints.__capeLag??={L:{a:0,b:0,z:0},R:{a:0,b:0,z:0}}))[side],rm=reducedMotion?.12:1;
+   const kA=1-Math.exp(-dt*9),kB=1-Math.exp(-dt*6),kZ=1-Math.exp(-dt*5);
+   cl.a+=(cape.bend*.43-cl.a)*kA;cl.b+=((cl.a*.62+cape.bend*.10)-cl.b)*kB;cl.z+=(cape.sway-cl.z)*kZ;
+   const gust=1+.28*rm*Math.sin(time*.9+s)*Math.sin(time*1.7),fq=6+Math.min(30,speed)*.22,pr=cape.pressure;
+   const flA=rm*.11*pr*gust*Math.sin(time*fq-.25+s*.7),flB=rm*.19*pr*gust*(Math.sin(time*fq*1.31-.9+s)+.45*Math.sin(time*fq*2.1+s*1.7));
    if(train)train.rotation.set(cape.bend*.34,s*.035+cape.sway*.35,0);
-   if(trainMid)trainMid.rotation.set(cape.bend*.43+(reducedMotion?.008:.055)*cape.pressure*Math.sin(cape.phase-.25+s*.7),cape.sway*.4,0);
-   if(trainTip)trainTip.rotation.set(cape.bend*.23+(reducedMotion?.01:.085)*cape.pressure*Math.sin(cape.phase-.7+s*.7),cape.sway*.25+(reducedMotion?.005:.035)*cape.pressure*Math.sin(cape.phase*.73-.4+s),0);
+   if(trainMid)trainMid.rotation.set(cl.a+flA,cl.z*.55+rm*.05*pr*Math.sin(time*fq*.8+s),s*rm*.06*pr*Math.sin(time*fq*.9+1));
+   if(trainTip)trainTip.rotation.set(cl.b+flB,cl.z*.85+rm*.10*pr*Math.sin(time*fq*.73-.4+s),s*rm*.16*pr*Math.sin(time*fq*1.1-.6));
    // This character translates by levitation. Preserve its joined neutral feet.
    const streamline=air*THREE.MathUtils.smoothstep(speed,3,16);
    joints['Thigh'+side].rotation.x=-boarding*.8-streamline*.12;
@@ -146,16 +154,29 @@ export async function loadArchangel(renderer){
    flash.visible=id===weapon&&id===strike?.type&&strikeAge<.105;
    if(flash.visible){const k=1-strikeAge/.105,w=id==='shotgun'?.115:.067;flash.scale.set(w*k,(w*2.9)*k,w*k);flash.children[0].material.opacity=k;}
   }
-  trail.visible=weapon==='knife'&&strike?.type==='knife'&&t>.2&&t<.82;trail.material.opacity=.95*(t<.62?1:1-(t-.62)/.2);
-  if(trail.visible){
-   if(strike.age<lastStrikeAge||strike.type!==lastStrikeType)trailSamples=0;
-   trailPoints.copyWithin(6,0,trailPoints.length-6);
+  const trailOn=weapon==='knife'&&strike?.type==='knife'&&t>.2&&t<.86;
+  trailClock+=dt;
+  if(trailOn){
+   if(strike.age<lastStrikeAge||strike.type!==lastStrikeType)hist.length=0;
    joints.Sword.updateWorldMatrix(true,false);
-   for(const [i,y] of [[0,-.95],[1,-1.17]]){
-    trailPoint.set(0,y,0);joints.Sword.localToWorld(trailPoint);root.worldToLocal(trailPoint);trailPoint.toArray(trailPoints,i*3);
+   _tip.set(0,-1.19,0);joints.Sword.localToWorld(_tip);root.worldToLocal(_tip);
+   _mid.set(0,-.62,0);joints.Sword.localToWorld(_mid);root.worldToLocal(_mid);
+   hist.unshift({tip:_tip.clone(),mid:_mid.clone(),at:trailClock});
+  }
+  while(hist.length&&(trailClock-hist[hist.length-1].at>.26||hist.length>24))hist.pop();
+  trail.visible=hist.length>=2;
+  if(trail.visible){
+   trail.material.uniforms.uTime.value=trailClock;
+   trail.material.uniforms.uAlpha.value=trailOn?1:Math.max(0,1-(trailClock-hist[0].at)/.14);
+   const n=hist.length,at=i=>hist[Math.max(0,Math.min(n-1,i))];
+   for(let k=0;k<SEG;k++){
+    const f=k/(SEG-1)*(n-1),i=Math.floor(f),tt=f-i,age=k/(SEG-1);
+    cr(at(i-1).tip,at(i).tip,at(i+1).tip,at(i+2).tip,tt,_a);cr(at(i-1).mid,at(i).mid,at(i+1).mid,at(i+2).mid,tt,_b);
+    const w=Math.pow(1-age,.7);_b.lerp(_a,1-w);       // ribbon narrows toward its tail
+    _a.toArray(trailPoints,(k*2+1)*3);_b.toArray(trailPoints,k*2*3);
    }
-   trailSamples=Math.min(segments,trailSamples+1);trailGeo.setDrawRange(0,6*(trailSamples-1));trailGeo.attributes.position.needsUpdate=true;
-  }else trailSamples=0;
+   trailGeo.attributes.position.needsUpdate=true;trailGeo.setDrawRange(0,6*(SEG-1));
+  }
   lastStrikeAge=strike?.age??Infinity;lastStrikeType=strike?.type;
   updateVfx(dt,{flight,speed,charge,strike,weapon});
   updateLook(dt,{flight,charge,strike});

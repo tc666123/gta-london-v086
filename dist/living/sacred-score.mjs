@@ -3,8 +3,18 @@
 const D3=146.83,BEAT=60/72,hz=n=>D3*Math.pow(2,n/12);
 const CHORDS=[[0,7,12,15],[-4,3,8,12],[3,7,10,15],[-2,5,10,14]];
 const LAYER_GAIN={loading:[.030,.016,.030],ready:[.085,.045,.045],day:[.048,.026,.030],rain:[.046,.028,.028],night:[.040,.030,.034],interior:[.020,.016,.016],flight:[.090,.050,.048]};
-// Rendered scores (assets/audio): sanctum = epic title/flight, vigil = calm exploration, pursuit = police chase. [track, gain, low-pass Hz]
-const MIX={loading:['sanctum',.34,5000],ready:['sanctum',.62,14000],flight:['sanctum',.55,14000],day:['vigil',.5,14000],rain:['vigil',.42,3600],night:['vigil',.46,7000],interior:['vigil',.24,900],pursuit:['pursuit',.56,14000]};
+// Rendered scores (assets/audio). Title = sanctum only. In game the track follows where you are and what you do:
+// pursuit > interior > flight > night / rain > area (strand: Strand & Somerset House, westminster: Parliament Square & the Tower, thames: the river banks & London Eye).
+// Entries are [track, gain, low-pass Hz]. A missing area track quietly falls back to vigil.
+const MIX={loading:['sanctum',.34,5000],ready:['sanctum',.62,14000],flight:['skyward',.56,14000],interior:['interior',.46,3200],pursuit:['pursuit',.56,14000]};
+const ZONE_MIX={strand:['strand',.52,14000],westminster:['westminster',.54,14000],thames:['thames',.52,14000]};
+const ANCHORS=[['westminster',51.5007,-.1246,420],['westminster',51.4994,-.1273,300],['strand',51.5111,-.1171,330]];
+const OLD_TRACKS=new Set(['sanctum','vigil','pursuit']);
+const profileMix=(profile,zone)=>{const z=ZONE_MIX[zone]||ZONE_MIX.strand;
+ if(profile==='day')return z;
+ if(profile==='rain')return [z[0],z[1]*.82,3600];
+ if(profile==='night')return zone==='westminster'?['westminster',.46,7000]:['nocturne',.5,9000];
+ return MIX[profile]||z};
 const PLUCK={loading:.014,ready:.070,day:.040,rain:.034,night:.032,interior:.022,flight:.062},DRUM={ready:.55,flight:.65,day:.30,rain:.24,night:.24};
 export class SacredScore{
  constructor({onUpdate=()=>{}}={}){this.onUpdate=onUpdate;this.ctx=null;this.enabled=true;this.profile='loading';this.next=0;this.step=0;this.notes=0;this.radioActive=false;try{this.enabled=localStorage.getItem('gta-score-muted')!=='1'}catch{}this.timer=setInterval(()=>this.update(),250);}
@@ -32,7 +42,7 @@ export class SacredScore{
    const subGain=layer(this.bus),sub=[];[['sine',0],['triangle',0],['sine',0]].forEach(([type])=>{const o=c.createOscillator();o.type=type;o.connect(subGain);o.start();sub.push(o)});
    this.layers=[{gain:choirGain,voices:choir},{gain:padGain,voices:pad},{gain:subGain,voices:sub}];this.step=0;this.next=c.currentTime+.15;this.retune(CHORDS[0],c.currentTime);
  }
- failTrack(name){this.trackFailed=true;this.failedTrack=name;
+ failTrack(name){if(!OLD_TRACKS.has(name)){(this.alias??={})[name]='vigil';this.buffers[name]=null;this.update(true);return}this.trackFailed=true;this.failedTrack=name;
   if(this.cur){const old=this.cur,t=this.ctx.currentTime;old.gain.gain.setTargetAtTime(0,t,.12);old.src.stop(t+1);old.src.onended=()=>{old.src.disconnect();old.gain.disconnect()};this.cur=null;this.curTrack=''}
   this.initFallback();this.update(true);
  }
@@ -41,16 +51,24 @@ export class SacredScore{
  retune(chord,t){const [choir,pad,sub]=this.layers.map(l=>l.voices);choir.forEach((o,j)=>o.frequency.setTargetAtTime(hz(chord[j>>1]),t,.45));pad.forEach((o,j)=>o.frequency.setTargetAtTime(hz(chord[j]+12),t,.6));[chord[0]-12,chord[0],chord[0]-5].forEach((n,j)=>sub[j].frequency.setTargetAtTime(hz(n),t,.5))}
  loadTrack(name){if(name in this.buffers)return;this.buffers[name]=null;try{const x=new XMLHttpRequest();x.open('GET',new URL('../assets/audio/'+name+'.mp3',import.meta.url).href);x.responseType='arraybuffer';x.timeout=15000;
   x.onload=()=>{if(x.status!==200){this.failTrack(name);return}this.ctx.decodeAudioData(x.response).then(b=>{this.buffers[name]=b;this.update(true)}).catch(()=>this.failTrack(name))};x.onerror=x.ontimeout=()=>this.failTrack(name);x.send()}catch{this.failTrack(name)}}
- applyTrack(profile,t){const [name,vol,lp]=MIX[profile]||MIX.day;if(this.lastLP!==lp){this.lastLP=lp;this.trackLP.frequency.setTargetAtTime(lp,t,.8);}
-  if(name!==this.curTrack){this.loadTrack(name);const buf=this.buffers[name];if(buf){const old=this.cur;if(old){old.gain.gain.setTargetAtTime(0,t,1.2);old.src.stop(t+6);old.src.onended=()=>{old.src.disconnect();old.gain.disconnect()}}
-    const g=this.ctx.createGain();g.gain.value=0;g.connect(this.trackLP);const src=this.ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);src.start(0,name==='vigil'?Math.random()*buf.duration*.5:0);g.gain.setTargetAtTime(vol,t,1.6);this.cur={src,gain:g,vol};this.curTrack=name}}
+ applyTrack(profile,t){let [name,vol,lp]=profileMix(profile,this.zone);name=this.alias?.[name]||name;if(this.lastLP!==lp){this.lastLP=lp;this.trackLP.frequency.setTargetAtTime(lp,t,.8);}
+  if(name!==this.curTrack){this.loadTrack(name);const buf=this.buffers[name];if(buf){const old=this.cur;if(old){old.gain.gain.setTargetAtTime(0,t,1.5);old.src.stop(t+8);old.src.onended=()=>{old.src.disconnect();old.gain.disconnect()}}
+    const g=this.ctx.createGain();g.gain.value=0;g.connect(this.trackLP);const src=this.ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);src.start(0,OLD_TRACKS.has(name)&&name!=='vigil'?0:Math.random()*buf.duration*.6);g.gain.setTargetAtTime(vol,t,2);this.cur={src,gain:g,vol};this.curTrack=name}}
   else if(this.cur&&this.cur.vol!==vol){this.cur.vol=vol;this.cur.gain.gain.setTargetAtTime(vol,t,1.2)}}
+ areaZone(){const W=window.CityWorld,pos=window.game?.player?.pos;if(!W||!pos||!W.latLonToWorld)return this.zone||'strand';
+  const now=performance.now();if(this.zoneAt&&now-this.zoneAt<900)return this.rawZone;this.zoneAt=now;
+  let z='strand';let best=1e9;this.anchors??=ANCHORS.map(([id,la,lo,r])=>{const w=W.latLonToWorld(la,lo);return {id,x:w.x,z:w.z,r}});
+  for(const a of this.anchors){const d=Math.hypot(pos.x-a.x,pos.z-a.z);if(d<a.r&&d<best){best=d;z=a.id}}
+  if(W.isWater&&pos.y<30){let wet=false;for(const d of [14,32,52])for(let k=0;k<8&&!wet;k++){const an=k*Math.PI/4;wet=W.isWater(pos.x+Math.cos(an)*d,pos.z+Math.sin(an)*d)}if(wet&&z!=='westminster')z='thames'}
+  return this.rawZone=z}
  update(force=false){
   this.onUpdate();
   const loading=document.getElementById('loading'),L=window.CityWorld?.living;
   const next=loading?(loading.classList.contains('ready')?'ready':'loading'):L?.interiors?.active?'interior':window.game?.player?.flight?'flight':L?.state?.rain>.25?'rain':(L?.state?.solar?.altitude??20)<0?'night':'day';
   const mood=next!=='loading'&&next!=='ready'&&next!=='interior'&&window.game?.wanted?.level>0?'pursuit':next;
   if(!this.ctx||this.ctx.state!=='running')return;const c=this.ctx,t=c.currentTime;
+  { const raw=mood==='day'||mood==='rain'||mood==='night'?this.areaZone():this.zone||'strand';
+    if(!this.zone)this.zone=raw;else if(raw!==this.zone){if(raw!==this.pendZone){this.pendZone=raw;this.pendSince=t}else if(t-this.pendSince>4&&t-(this.zoneSince||0)>24){this.zone=raw;this.zoneSince=t}}else this.pendZone=null }
   if(mood!==this.profile||force){this.profile=mood;this.layers?.forEach((l,i)=>l.gain.gain.setTargetAtTime(this.trackFailed?(LAYER_GAIN[mood]||LAYER_GAIN.day)[i]:0,t,1.8))}
   const live=this.enabled&&!this.radioActive&&!document.hidden;
   const target=live?(this.trackFailed?.30:1):0;if(force||this.lastMaster!==target){this.lastMaster=target;this.master.gain.setTargetAtTime(target,t,1);}

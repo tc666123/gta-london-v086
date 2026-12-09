@@ -1,5 +1,5 @@
 import './police-radio.mjs';
-import './i18n-dom.mjs?v=0894';
+import './i18n-dom.mjs?v=089p4';
 // Retry transient CDN errors for static assets only.
 const baseFetch=globalThis.fetch.bind(globalThis);
 globalThis.fetch=async function(input,options){let asset=false;try{const u=new URL(typeof input==='string'?input:input.url,location.href);asset=u.origin===location.origin&&u.pathname.includes('/assets/')&&(!options?.method||options.method==='GET')}catch{}if(!asset)return baseFetch(input,options);for(let attempt=0;;attempt++){try{const response=await baseFetch(input,options);if(attempt>=3||![429,502,503,504].includes(response.status))return response;response.body?.cancel().catch(()=>{});}catch(error){if(attempt>=3)throw error;}await new Promise(resolve=>setTimeout(resolve,500*2**attempt));}};
@@ -9,7 +9,7 @@ export const uiText=(zh,en)=>language==='en'?en:zh;
 export function applyTranslations(root=document){for(const el of root.querySelectorAll('[data-ui-zh]'))el.textContent=el.dataset[language==='en'?'uiEn':'uiZh']||el.dataset.uiZh;}
 export function setUiLanguage(next){language=next==='en'?'en':'zh';try{localStorage.setItem('kclCityLang',language)}catch{}document.documentElement.lang=language==='en'?'en':'zh-CN';applyTranslations();window.dispatchEvent(new CustomEvent('gta-ui-language',{detail:language}));window.dispatchEvent(new CustomEvent('gta-languagechange',{detail:language}));}
 
-import {SacredScore} from './sacred-score.mjs?v=089p1';
+import {SacredScore} from './sacred-score.mjs?v=089p4';
 const music=new SacredScore({onUpdate:ensurePauseControls});
 window.GtaPresentation={get language(){return language},setLanguage:setUiLanguage,music};
 const controls=document.createElement('div');controls.className='presentation-controls';controls.innerHTML='<button id="edition-language" type="button" aria-label="Language / 语言">中文 / EN</button><button id="edition-sound" type="button"></button>';

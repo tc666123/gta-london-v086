@@ -1,13 +1,15 @@
 {
-  "version": "0.8.9.7",
+  "version": "0.8.9.8",
   "date": "2026-12-09",
-  "base": "606d3809aedbab1a192307a4a8109d6edd275cca",
+  "base": "9c0dc159dc34bcd818d97e2987c4a963774f24ea",
   "changes": [
-    "hunyuan-palace-streamed-exterior",
-    "uniform-scale-and-rotation-only",
-    "GIS-courtyard-paving",
-    "new-roof-height-field",
-    "tower-masonry-palette-match",
-    "preserved-approved-tower-and-hero"
+    "arc-light-sword-trail-organic",
+    "blade-ribbon-catmull-rom",
+    "archangel-title-wing-symmetry",
+    "area-bgm-strand-westminster-thames-nocturne-interior-skyward",
+    "title-vs-ingame-bgm-split",
+    "cape-chain-lag-and-flutter",
+    "venue-specific-interiors",
+    "npc-small-talk-interactions"
   ]
 }

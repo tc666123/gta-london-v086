@@ -1,4 +1,4 @@
-import {uiText,applyTranslations} from './sacred-experience.mjs?v=0894';
+import {uiText,applyTranslations} from './sacred-experience.mjs?v=089p4';
 // Concept art belongs to the title/loading screen, never to in-game screenshots.
 const overlay=document.getElementById('loading');
 if(overlay){
@@ -9,7 +9,7 @@ if(overlay){
   ['rain','雨夜 · 威斯敏斯特','A city of light and shadow','48% 48%'],
   ['cafe','烛光与密约','Between the light and the silence','48% 50%'],
  ];
- const url=id=>new URL('../assets/title/'+id+'.webp',import.meta.url).href;
+ const url=id=>new URL('../assets/title/'+id+'.webp?v=2',import.meta.url).href;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  overlay.classList.add('has-cinematic');
  art.replaceChildren();

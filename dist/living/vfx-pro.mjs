@@ -151,3 +151,52 @@ export class SparkStreaks {
     if (live) { this.mesh.instanceMatrix.needsUpdate = true; this.mesh.instanceColor.needsUpdate = true; }
   }
 }
+
+// ---- Organic blade light. Procedural shader instead of a flat textured strip: the leading rim is
+// white-hot and razor thin, the smear behind it is torn by streak noise and dissolves as it ages.
+const GLSL_NOISE = `
+float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}`;
+/** Crescent cut. uv.x runs along the arc, uv.y across it (1 = leading rim). uProg 0..1 is the sweep + fade clock. */
+export function arcLightMaterial(col = 0xffc870, hot = 0xfff3d2) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uProg: { value: 0 }, uAlpha: { value: 1 }, uSeed: { value: Math.random() * 40 }, uCol: { value: new THREE.Color(col) }, uHot: { value: new THREE.Color(hot) } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec2 vUv;uniform float uProg,uAlpha,uSeed;uniform vec3 uCol,uHot;${GLSL_NOISE}
+    void main(){
+      float u=vUv.x,v=vUv.y;
+      float head=uProg*1.35-.08, behind=head-u;
+      float lead=smoothstep(-.03,.03,behind);                       // crisp front, nothing ahead of the blade
+      float tail=exp(-max(behind,0.)*2.9);                          // long fading wake
+      float life=1.-smoothstep(.5,1.,uProg);
+      float rim=pow(v,4.5), smear=pow(v,1.3)*(1.-pow(v,5.));
+      float st=vn(vec2(u*4.+uSeed,v*34.))*.6+vn(vec2(u*11.-uSeed,v*88.))*.4;   // streaks run along the sweep, not blotches
+      float tear=smoothstep(.18,.85,st+tail*.45-.3);
+      float taper=pow(sin(3.14159*clamp(u,0.,1.)),.55);
+      float a=lead*tail*taper*(rim*1.4+smear*1.05*mix(.5,1.,tear))*life*uAlpha;
+      vec3 c=mix(uCol,uHot,clamp(rim*1.5,0.,1.));
+      gl_FragColor=vec4(c*1.9,a);
+      #include <colorspace_fragment>
+    }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+  });
+}
+/** Motion ribbon between two blade points. uv.x = age (0 newest .. 1 oldest), uv.y = 0 mid-blade .. 1 tip. */
+export function bladeRibbonMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: { uAlpha: { value: 1 }, uTime: { value: 0 } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec2 vUv;uniform float uAlpha,uTime;${GLSL_NOISE}
+    void main(){
+      float u=vUv.x,v=vUv.y;
+      float fade=pow(1.-u,1.7)*smoothstep(0.,.03,1.-u);
+      float rim=pow(v,3.4), glow=pow(v,1.2)*(1.-pow(v,7.));
+      float st=vn(vec2(u*22.-uTime*3.,v*7.))*.6+vn(vec2(u*60.+uTime*2.,v*19.))*.4;
+      float a=fade*(rim*1.35+glow*.5*smoothstep(.2,.8,st+.25))*uAlpha;
+      vec3 c=mix(vec3(1.,.72,.30),vec3(1.,.95,.80),clamp(rim*1.6+fade*.3,0.,1.));
+      gl_FragColor=vec4(c*1.3,a);
+      #include <colorspace_fragment>
+    }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+  });
+}
