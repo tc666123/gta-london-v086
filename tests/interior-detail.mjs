@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
+const dist=new URL('../dist/',import.meta.url),read=f=>fs.readFileSync(new URL(f,dist),'utf8');
+test('downloaded CC0 cafe models have all referenced geometry and PBR images on disk',()=>{
+ const provenance=JSON.parse(read('assets/interiors/cafe/provenance.json'));assert.equal(provenance.length,5);
+ for(const record of provenance){assert.equal(record.license,'CC0');if(!['croissant','potted_plant_01','CoffeeCart_01'].includes(record.asset))continue;
+  const file=`assets/interiors/cafe/${record.asset}/${record.asset}.gltf`,g=JSON.parse(read(file));assert(g.meshes.length>0);
+  for(const item of [...g.buffers,...g.images])if(item.uri&&!item.uri.startsWith('data:'))assert(fs.statSync(new URL(path.posix.join(path.posix.dirname(file),decodeURIComponent(item.uri)),dist)).size>0,item.uri);
+ }
+});
+test('all updated presentation entry modules invalidate the previous cached import chain',()=>{
+ const index=read('index.html');for(const file of ['cinematic-loading.mjs','title-menu.mjs','mobile-controls.mjs','living.mjs','interiors.mjs'])assert(index.includes(`${file}?v=0899`),file);
+ assert(read('living/living.mjs').includes('experience-ui.mjs?v=0899'));
+ const urls=['cinematic-loading','title-menu','mobile-controls','experience-ui'].map(id=>read(`living/${id}.mjs`).match(/from ['"]([^'"]*sacred-experience.mjs[^'"]*)/)[1]);assert.equal(new Set(urls).size,1);
+});

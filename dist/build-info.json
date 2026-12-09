@@ -1,7 +1,7 @@
 {
-  "version": "0.8.9.8",
+  "version": "0.8.9.9",
   "date": "2026-12-09",
-  "base": "9c0dc159dc34bcd818d97e2987c4a963774f24ea",
+  "base": "378408f",
   "changes": [
     "arc-light-sword-trail-organic",
     "blade-ribbon-catmull-rom",
@@ -10,6 +10,10 @@
     "title-vs-ingame-bgm-split",
     "cape-chain-lag-and-flutter",
     "venue-specific-interiors",
-    "npc-small-talk-interactions"
+    "npc-small-talk-interactions",
+    "cache-import-chain-refresh",
+    "lazy-CC0-interior-scans-and-PBR",
+    "indoor-IBL",
+    "skinned-interior-staff"
   ]
 }

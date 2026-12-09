@@ -1,3 +1,9 @@
+# GTA London 0.8.9.9
+
+[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0899&lang=zh)
+
+Retains Claude 0.8.9.8 and the Hunyuan Palace. Adds lazy scanned cafe props and PBR surfaces, indoor reflections, skinned staff and corrected cache entry URLs. [Checks and remaining visual gaps](CLAUDE-INTERIOR-0899.md).
+
 # GTA London 0.8.9.7
 
 [Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0897&lang=zh)

@@ -1,0 +1,32 @@
+[
+  {
+    "asset": "croissant",
+    "source": "https://polyhaven.com/a/croissant",
+    "license": "CC0",
+    "bytes": 2098773
+  },
+  {
+    "asset": "potted_plant_01",
+    "source": "https://polyhaven.com/a/potted_plant_01",
+    "license": "CC0",
+    "bytes": 6325139
+  },
+  {
+    "asset": "CoffeeCart_01",
+    "source": "https://polyhaven.com/a/CoffeeCart_01",
+    "license": "CC0",
+    "bytes": 1835504
+  },
+  {
+    "asset": "wood_floor",
+    "source": "https://polyhaven.com/a/wood_floor",
+    "license": "CC0",
+    "bytes": 1685550
+  },
+  {
+    "asset": "painted_plaster_wall",
+    "source": "https://polyhaven.com/a/painted_plaster_wall",
+    "license": "CC0",
+    "bytes": 1941949
+  }
+]
