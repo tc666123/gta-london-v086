@@ -1,0 +1,5259 @@
+{
+  "scanned": 22070,
+  "waterIntersections": 328,
+  "issues": [
+    {
+      "objectId": "retained-osm:329",
+      "location": [
+        -393.8,
+        1842.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 56.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:1492",
+      "location": [
+        -364.7,
+        1834.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 66.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:2904",
+      "location": [
+        -973.6,
+        945.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 24.2,
+      "waterFraction": 0.5207,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3036",
+      "location": [
+        -454.2,
+        779.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "named moored vessel",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 713.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3104",
+      "location": [
+        -253.1,
+        907.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 39.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3112",
+      "location": [
+        -241.7,
+        906.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.6,
+      "waterFraction": 0.8434,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3114",
+      "location": [
+        -242.8,
+        909.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 28.3,
+      "waterFraction": 0.6155,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3121",
+      "location": [
+        -242.8,
+        906.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 5.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3123",
+      "location": [
+        -242.5,
+        912.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.6,
+      "waterFraction": 0.8319,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3133",
+      "location": [
+        -243.6,
+        912.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 5.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3159",
+      "location": [
+        -240.6,
+        905.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "footprint overlaps mapped water",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 7.1,
+      "waterFraction": 0.3538,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3168",
+      "location": [
+        -241.5,
+        913.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "footprint overlaps mapped water",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 7.3,
+      "waterFraction": 0.3441,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3189",
+      "location": [
+        -248.3,
+        908.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 170.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3190",
+      "location": [
+        -245.7,
+        884.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 61.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3191",
+      "location": [
+        -249.3,
+        908.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 36.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3192",
+      "location": [
+        -247.9,
+        897.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 26.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3194",
+      "location": [
+        -263.4,
+        931.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 61.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3195",
+      "location": [
+        -251.4,
+        932.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 57.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3196",
+      "location": [
+        -257.2,
+        882.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 62.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3197",
+      "location": [
+        -248.2,
+        935.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 62.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3198",
+      "location": [
+        -247.9,
+        897.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 26.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3201",
+      "location": [
+        -264.1,
+        930.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 57.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3202",
+      "location": [
+        -245.3,
+        884.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 58.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3203",
+      "location": [
+        -241.5,
+        882.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 23.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3204",
+      "location": [
+        -250.8,
+        919.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 27.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3205",
+      "location": [
+        -257.4,
+        932.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 82.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3206",
+      "location": [
+        -251.1,
+        882.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 83.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3208",
+      "location": [
+        -263.7,
+        930.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 32.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3209",
+      "location": [
+        -258.0,
+        883.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 58.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3210",
+      "location": [
+        -257.6,
+        883.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 32.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3211",
+      "location": [
+        -244.5,
+        904.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 365.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3212",
+      "location": [
+        -242.9,
+        904.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 310.2,
+      "waterFraction": 0.9986,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3213",
+      "location": [
+        -249.3,
+        908.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 36.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3214",
+      "location": [
+        -250.8,
+        919.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 27.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3217",
+      "location": [
+        -251.8,
+        932.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 32.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3221",
+      "location": [
+        -252.1,
+        931.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 61.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3222",
+      "location": [
+        -245.8,
+        884.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 31.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3223",
+      "location": [
+        -259.6,
+        946.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3224",
+      "location": [
+        -246.9,
+        846.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3225",
+      "location": [
+        -249.3,
+        878.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 16.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3227",
+      "location": [
+        -261.7,
+        962.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 21.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3228",
+      "location": [
+        -261.4,
+        959.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3229",
+      "location": [
+        -259.2,
+        920.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 14.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3230",
+      "location": [
+        -263.0,
+        957.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 8.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3231",
+      "location": [
+        -258.0,
+        933.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 45.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3233",
+      "location": [
+        -255.9,
+        917.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3234",
+      "location": [
+        -257.7,
+        944.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 14.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3235",
+      "location": [
+        -246.2,
+        855.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3236",
+      "location": [
+        -248.0,
+        855.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3237",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 150.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3238",
+      "location": [
+        -256.0,
+        911.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 8.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3239",
+      "location": [
+        -259.7,
+        946.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3240",
+      "location": [
+        -249.3,
+        865.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 19.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3241",
+      "location": [
+        -248.5,
+        859.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 22.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3242",
+      "location": [
+        -259.4,
+        915.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 5.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3243",
+      "location": [
+        -250.0,
+        871.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3244",
+      "location": [
+        -258.3,
+        935.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 29.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3246",
+      "location": [
+        -247.2,
+        849.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3247",
+      "location": [
+        -252.6,
+        890.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 30.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3248",
+      "location": [
+        -250.1,
+        897.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 9.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3249",
+      "location": [
+        -247.1,
+        862.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 10.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3250",
+      "location": [
+        -248.7,
+        860.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 20.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3251",
+      "location": [
+        -262.6,
+        968.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3252",
+      "location": [
+        -250.6,
+        875.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3253",
+      "location": [
+        -262.2,
+        965.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 9.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3254",
+      "location": [
+        -247.3,
+        850.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3256",
+      "location": [
+        -247.3,
+        849.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 21.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3257",
+      "location": [
+        -262.8,
+        970.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3259",
+      "location": [
+        -246.8,
+        859.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 9.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3260",
+      "location": [
+        -258.5,
+        937.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 37.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3262",
+      "location": [
+        -250.5,
+        874.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3263",
+      "location": [
+        -250.2,
+        872.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 22.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3265",
+      "location": [
+        -247.8,
+        853.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3266",
+      "location": [
+        -258.7,
+        938.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3267",
+      "location": [
+        -259.1,
+        923.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 17.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3268",
+      "location": [
+        -256.8,
+        923.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3269",
+      "location": [
+        -259.6,
+        960.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 7.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3270",
+      "location": [
+        -251.4,
+        881.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 45.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3272",
+      "location": [
+        -252.8,
+        892.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3273",
+      "location": [
+        -258.7,
+        925.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 37.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3274",
+      "location": [
+        -247.7,
+        852.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 18.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3275",
+      "location": [
+        -247.8,
+        854.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 15.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3276",
+      "location": [
+        -257.8,
+        932.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 28.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3278",
+      "location": [
+        -261.4,
+        960.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3279",
+      "location": [
+        -260.8,
+        955.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 17.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3280",
+      "location": [
+        -248.4,
+        858.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 18.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3281",
+      "location": [
+        -248.5,
+        859.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3282",
+      "location": [
+        -253.3,
+        882.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3283",
+      "location": [
+        -262.3,
+        966.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 7.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3284",
+      "location": [
+        -256.4,
+        920.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 30.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3285",
+      "location": [
+        -259.4,
+        918.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 9.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3287",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 85.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3288",
+      "location": [
+        -261.1,
+        957.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 17.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3289",
+      "location": [
+        -259.0,
+        941.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 31.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3290",
+      "location": [
+        -248.0,
+        855.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3291",
+      "location": [
+        -252.7,
+        878.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 18.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3293",
+      "location": [
+        -247.6,
+        852.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3294",
+      "location": [
+        -261.0,
+        956.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3295",
+      "location": [
+        -256.0,
+        904.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3296",
+      "location": [
+        -253.5,
+        898.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3297",
+      "location": [
+        -248.1,
+        855.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 18.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3298",
+      "location": [
+        -250.9,
+        877.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 37.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3300",
+      "location": [
+        -255.8,
+        916.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3301",
+      "location": [
+        -260.1,
+        949.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 19.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3302",
+      "location": [
+        -249.9,
+        855.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 7.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3303",
+      "location": [
+        -247.6,
+        852.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 12.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3304",
+      "location": [
+        -252.0,
+        886.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 60.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3305",
+      "location": [
+        -254.9,
+        903.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 8.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3306",
+      "location": [
+        -259.4,
+        944.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3307",
+      "location": [
+        -261.9,
+        950.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 11.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3308",
+      "location": [
+        -248.1,
+        856.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 17.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3309",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 169.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3310",
+      "location": [
+        -251.1,
+        879.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3311",
+      "location": [
+        -256.2,
+        932.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3312",
+      "location": [
+        -262.1,
+        964.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 20.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3314",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 182.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3316",
+      "location": [
+        -250.6,
+        861.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 9.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3317",
+      "location": [
+        -260.0,
+        949.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 23.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3318",
+      "location": [
+        -262.1,
+        965.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3319",
+      "location": [
+        -258.8,
+        939.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3320",
+      "location": [
+        -261.9,
+        963.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 21.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3321",
+      "location": [
+        -246.7,
+        844.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3323",
+      "location": [
+        -262.1,
+        965.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 22.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3324",
+      "location": [
+        -262.3,
+        966.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3325",
+      "location": [
+        -255.8,
+        893.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 14.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3326",
+      "location": [
+        -250.3,
+        859.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 9.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3327",
+      "location": [
+        -250.4,
+        873.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 31.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3328",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 139.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3329",
+      "location": [
+        -250.7,
+        876.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3330",
+      "location": [
+        -261.2,
+        944.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 13.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3331",
+      "location": [
+        -247.2,
+        849.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 23.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3332",
+      "location": [
+        -247.4,
+        850.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 10.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3333",
+      "location": [
+        -260.3,
+        951.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3334",
+      "location": [
+        -254.9,
+        891.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 18.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3335",
+      "location": [
+        -256.6,
+        922.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3336",
+      "location": [
+        -247.9,
+        868.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 11.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3337",
+      "location": [
+        -250.7,
+        876.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 27.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3339",
+      "location": [
+        -254.3,
+        904.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3340",
+      "location": [
+        -251.7,
+        884.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 30.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3343",
+      "location": [
+        -252.1,
+        887.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 29.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3344",
+      "location": [
+        -257.2,
+        898.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 5.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3345",
+      "location": [
+        -260.9,
+        955.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3346",
+      "location": [
+        -258.8,
+        953.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 9.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3347",
+      "location": [
+        -260.4,
+        951.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 22.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3348",
+      "location": [
+        -248.9,
+        862.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3349",
+      "location": [
+        -259.6,
+        932.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3350",
+      "location": [
+        -262.0,
+        964.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 22.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3351",
+      "location": [
+        -246.5,
+        843.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3352",
+      "location": [
+        -256.5,
+        896.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 9.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3354",
+      "location": [
+        -255.5,
+        914.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3356",
+      "location": [
+        -259.1,
+        956.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 8.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3357",
+      "location": [
+        -249.9,
+        870.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 28.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3358",
+      "location": [
+        -248.5,
+        858.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3359",
+      "location": [
+        -248.8,
+        874.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 15.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3361",
+      "location": [
+        -247.3,
+        849.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 9.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3362",
+      "location": [
+        -262.2,
+        966.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3363",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 126.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3364",
+      "location": [
+        -253.6,
+        898.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3365",
+      "location": [
+        -263.2,
+        959.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3366",
+      "location": [
+        -250.2,
+        872.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 26.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3368",
+      "location": [
+        -257.5,
+        929.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3369",
+      "location": [
+        -258.1,
+        947.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 12.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3370",
+      "location": [
+        -246.0,
+        854.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 5.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3371",
+      "location": [
+        -261.3,
+        959.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 16.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3372",
+      "location": [
+        -251.1,
+        879.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 29.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3373",
+      "location": [
+        -254.5,
+        911.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 8.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3374",
+      "location": [
+        -258.3,
+        935.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3375",
+      "location": [
+        -249.0,
+        862.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 18.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3376",
+      "location": [
+        -260.7,
+        954.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 20.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3377",
+      "location": [
+        -252.2,
+        916.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3378",
+      "location": [
+        -251.4,
+        881.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3379",
+      "location": [
+        -250.8,
+        889.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 39.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3381",
+      "location": [
+        -262.1,
+        965.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 22.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3382",
+      "location": [
+        -253.5,
+        898.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 28.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3383",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 181.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3384",
+      "location": [
+        -262.3,
+        953.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 9.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3385",
+      "location": [
+        -259.5,
+        944.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 28.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3386",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 100.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3387",
+      "location": [
+        -256.7,
+        937.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 17.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3388",
+      "location": [
+        -247.4,
+        850.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 22.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3389",
+      "location": [
+        -247.1,
+        848.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3390",
+      "location": [
+        -259.3,
+        943.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 22.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3392",
+      "location": [
+        -263.0,
+        972.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3393",
+      "location": [
+        -253.4,
+        911.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 5.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3394",
+      "location": [
+        -246.5,
+        857.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 8.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3395",
+      "location": [
+        -249.8,
+        869.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3397",
+      "location": [
+        -249.1,
+        864.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3398",
+      "location": [
+        -249.8,
+        868.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 20.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3399",
+      "location": [
+        -261.8,
+        962.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 18.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3400",
+      "location": [
+        -261.6,
+        961.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 15.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3401",
+      "location": [
+        -259.9,
+        948.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3402",
+      "location": [
+        -254.5,
+        924.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 18.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3403",
+      "location": [
+        -255.2,
+        911.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3404",
+      "location": [
+        -251.3,
+        867.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 12.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3405",
+      "location": [
+        -261.0,
+        957.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 19.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3407",
+      "location": [
+        -254.3,
+        904.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3408",
+      "location": [
+        -257.8,
+        931.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 31.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3409",
+      "location": [
+        -247.5,
+        851.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 19.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3410",
+      "location": [
+        -262.2,
+        965.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 24.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3411",
+      "location": [
+        -256.9,
+        924.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 30.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3413",
+      "location": [
+        -260.5,
+        953.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3414",
+      "location": [
+        -247.4,
+        865.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 11.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3415",
+      "location": [
+        -259.9,
+        948.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 26.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3416",
+      "location": [
+        -262.9,
+        971.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3417",
+      "location": [
+        -251.1,
+        879.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 29.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3418",
+      "location": [
+        -247.3,
+        850.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 23.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3419",
+      "location": [
+        -247.0,
+        847.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3420",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 167.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3421",
+      "location": [
+        -247.4,
+        850.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 20.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3422",
+      "location": [
+        -255.9,
+        917.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 28.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3424",
+      "location": [
+        -261.3,
+        959.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 17.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3425",
+      "location": [
+        -249.4,
+        866.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 23.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3426",
+      "location": [
+        -247.2,
+        849.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3427",
+      "location": [
+        -252.2,
+        874.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 15.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3429",
+      "location": [
+        -261.8,
+        963.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 12.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3430",
+      "location": [
+        -261.8,
+        962.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3431",
+      "location": [
+        -252.6,
+        904.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 5.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3432",
+      "location": [
+        -251.9,
+        886.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3433",
+      "location": [
+        -247.9,
+        854.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 17.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3434",
+      "location": [
+        -258.3,
+        935.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 28.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3436",
+      "location": [
+        -257.3,
+        928.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3437",
+      "location": [
+        -248.3,
+        871.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 13.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3438",
+      "location": [
+        -249.7,
+        853.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 5.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3439",
+      "location": [
+        -260.9,
+        956.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 22.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3440",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 182.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3441",
+      "location": [
+        -253.4,
+        903.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 8.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3442",
+      "location": [
+        -258.1,
+        933.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3443",
+      "location": [
+        -260.4,
+        952.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 18.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3444",
+      "location": [
+        -260.3,
+        951.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 23.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3445",
+      "location": [
+        -247.6,
+        851.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3446",
+      "location": [
+        -254.0,
+        889.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 36.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3448",
+      "location": [
+        -247.3,
+        849.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 24.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3449",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 119.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3451",
+      "location": [
+        -248.6,
+        860.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 17.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3452",
+      "location": [
+        -249.5,
+        867.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 26.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3454",
+      "location": [
+        -262.7,
+        955.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 8.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3455",
+      "location": [
+        -247.2,
+        848.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 7.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3456",
+      "location": [
+        -246.4,
+        842.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3457",
+      "location": [
+        -257.2,
+        941.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 15.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3458",
+      "location": [
+        -262.2,
+        966.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 23.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3459",
+      "location": [
+        -262.0,
+        964.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 11.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3460",
+      "location": [
+        -262.5,
+        968.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3461",
+      "location": [
+        -250.2,
+        894.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 13.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3462",
+      "location": [
+        -250.1,
+        857.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 7.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3463",
+      "location": [
+        -258.8,
+        939.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 28.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3465",
+      "location": [
+        -249.5,
+        866.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3466",
+      "location": [
+        -259.7,
+        946.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 20.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3467",
+      "location": [
+        -259.7,
+        961.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3468",
+      "location": [
+        -261.2,
+        958.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3469",
+      "location": [
+        -251.6,
+        883.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 28.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3470",
+      "location": [
+        -250.3,
+        891.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 17.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3471",
+      "location": [
+        -255.1,
+        910.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3472",
+      "location": [
+        -261.6,
+        947.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 12.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3473",
+      "location": [
+        -260.6,
+        953.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 22.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3474",
+      "location": [
+        -250.1,
+        899.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 5.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3475",
+      "location": [
+        -249.7,
+        868.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3476",
+      "location": [
+        -255.5,
+        926.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 38.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3477",
+      "location": [
+        -261.9,
+        964.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 19.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3478",
+      "location": [
+        -262.2,
+        966.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 24.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3479",
+      "location": [
+        -253.0,
+        894.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 30.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3480",
+      "location": [
+        -252.9,
+        919.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 9.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3481",
+      "location": [
+        -250.9,
+        864.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 11.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3482",
+      "location": [
+        -249.2,
+        864.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 24.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3483",
+      "location": [
+        -262.5,
+        968.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3484",
+      "location": [
+        -260.2,
+        936.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 18.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3486",
+      "location": [
+        -246.9,
+        846.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3487",
+      "location": [
+        -253.6,
+        921.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 13.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3489",
+      "location": [
+        -253.9,
+        901.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3491",
+      "location": [
+        -259.4,
+        958.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 7.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3492",
+      "location": [
+        -259.2,
+        942.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 26.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3493",
+      "location": [
+        -247.7,
+        852.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3494",
+      "location": [
+        -260.7,
+        940.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 15.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3496",
+      "location": [
+        -261.5,
+        960.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 21.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3497",
+      "location": [
+        -259.0,
+        940.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3498",
+      "location": [
+        -256.8,
+        910.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3499",
+      "location": [
+        -252.1,
+        887.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3500",
+      "location": [
+        -261.6,
+        961.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 18.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3501",
+      "location": [
+        -257.4,
+        928.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 61.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3503",
+      "location": [
+        -252.7,
+        891.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3504",
+      "location": [
+        -251.8,
+        870.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 13.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3505",
+      "location": [
+        -263.5,
+        961.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3506",
+      "location": [
+        -248.2,
+        856.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3507",
+      "location": [
+        -257.4,
+        928.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 29.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3509",
+      "location": [
+        -261.9,
+        963.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 25.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3510",
+      "location": [
+        -258.5,
+        950.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 10.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3511",
+      "location": [
+        -248.8,
+        861.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 22.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3512",
+      "location": [
+        -248.0,
+        855.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 6.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3513",
+      "location": [
+        -249.9,
+        883.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 21.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3516",
+      "location": [
+        -254.7,
+        907.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 158.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3519",
+      "location": [
+        -249.0,
+        863.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 22.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:3520",
+      "location": [
+        -248.3,
+        858.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "London Eye source part",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 17.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:4137",
+      "location": [
+        -165.9,
+        223.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 353.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:4238",
+      "location": [
+        -120.5,
+        502.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 165.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:4239",
+      "location": [
+        -112.2,
+        509.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 116.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:4240",
+      "location": [
+        -91.5,
+        528.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 91.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:4252",
+      "location": [
+        -82.6,
+        192.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "verified floating lifeboat station",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 597.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:6542",
+      "location": [
+        114.5,
+        123.8
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 224.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:6543",
+      "location": [
+        72.2,
+        128.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "named moored vessel",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 152.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:6545",
+      "location": [
+        239.7,
+        101.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 88.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7514",
+      "location": [
+        896.8,
+        210.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 42.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7515",
+      "location": [
+        895.7,
+        269.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 34.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7516",
+      "location": [
+        898.6,
+        146.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 44.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7520",
+      "location": [
+        853.0,
+        146.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 21.9,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7521",
+      "location": [
+        870.7,
+        87.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 32.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7522",
+      "location": [
+        869.7,
+        146.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 30.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7523",
+      "location": [
+        862.5,
+        87.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 22.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7524",
+      "location": [
+        850.0,
+        268.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 20.7,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7525",
+      "location": [
+        851.6,
+        209.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 24.4,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7526",
+      "location": [
+        861.2,
+        146.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 23.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7527",
+      "location": [
+        854.4,
+        87.3
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 23.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7528",
+      "location": [
+        858.5,
+        268.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 21.6,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7529",
+      "location": [
+        866.1,
+        269.0
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 24.5,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7530",
+      "location": [
+        868.0,
+        209.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 32.1,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7531",
+      "location": [
+        860.0,
+        209.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 23.3,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7540",
+      "location": [
+        909.8,
+        88.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 44.8,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7543",
+      "location": [
+        1047.8,
+        91.2
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 568.0,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7548",
+      "location": [
+        887.8,
+        150.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "Blackfriars bridge station canopy",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 10474.3,
+      "waterFraction": 0.8122,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7550",
+      "location": [
+        882.2,
+        176.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "Blackfriars bridge station canopy",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 12697.0,
+      "waterFraction": 0.7163,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7627",
+      "location": [
+        1478.3,
+        114.9
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "footprint overlaps mapped water",
+      "classification": "shoreline or small water overlap; retained",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 4410.0,
+      "waterFraction": 0.0014,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:7646",
+      "location": [
+        1659.8,
+        339.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 24.2,
+      "waterFraction": 1.0,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:8159",
+      "location": [
+        1683.2,
+        368.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "river facility or part; original source review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 24.8,
+      "waterFraction": 0.8856,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:8168",
+      "location": [
+        1712.0,
+        246.5
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "footprint overlaps mapped water",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 103.6,
+      "waterFraction": 0.2864,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:8295",
+      "location": [
+        1526.0,
+        141.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "footprint overlaps mapped water",
+      "classification": "shoreline or small water overlap; retained",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 6329.7,
+      "waterFraction": 0.0052,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:19632",
+      "location": [
+        1590.4,
+        -841.4
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "elevated building part; retain source min_height",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 1593.3,
+      "waterFraction": 0.415,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:19643",
+      "location": [
+        1396.5,
+        -1019.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "footprint overlaps mapped water",
+      "classification": "urban water overlap outside Thames; relation review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 527.3,
+      "waterFraction": 0.4401,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:19937",
+      "location": [
+        1469.0,
+        -780.7
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "urban water overlap outside Thames; relation review required",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 160.9,
+      "waterFraction": 0.7677,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:20107",
+      "location": [
+        1362.9,
+        -1025.1
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "footprint overlaps mapped water",
+      "classification": "shoreline or small water overlap; retained",
+      "severity": "review",
+      "fixStatus": "original min_height restored; geometry retained; no speculative removal",
+      "area": 7808.0,
+      "waterFraction": 0.0639,
+      "parentIndex": null
+    },
+    {
+      "objectId": "retained-osm:21724",
+      "location": [
+        259.9,
+        99.6
+      ],
+      "issue": "building-water polygon intersection",
+      "source": "retained OSM plus existing repair geometry",
+      "rootCause": "water branch discarded min_height and capped source height",
+      "classification": "named moored vessel",
+      "severity": "high",
+      "fixStatus": "replace duplicate/incorrect facade with classified structure",
+      "area": 605.4,
+      "waterFraction": 1.0,
+      "parentIndex": 6544
+    }
+  ],
+  "limitations": [
+    "Not a survey; historic OSM IDs unavailable",
+    "Support and pier reconstruction requires source-specific review",
+    "DTM remains inspection-only outside explicitly source-height-corrected structures"
+  ]
+}

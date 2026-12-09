@@ -4,7 +4,7 @@ import {CityAudio} from './audio.mjs?v=0894';
 
 import {addStreetDetails} from './details.mjs';
 import {WeatherSchedule} from './world-state.mjs';
-import {ExperienceUI} from './experience-ui.mjs?v=0899';
+import {ExperienceUI} from './experience-ui.mjs?v=0900';
 import {buildFacadeRelief} from './architecture.mjs';
 export const PHOTO_PLACES=[
   {name:'Strand · 国王学院',lat:51.5115,lon:-0.1160,offset:[70,55,90]},
@@ -78,12 +78,12 @@ export class LivingLondon{
       if(e.code==='F8'&&type==='keydown'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();this.togglePhoto();return}
       if(this.photo&&(photoControl(e.target)||['F9','F10'].includes(e.code)||e.code==='Escape'&&(this.album?.open||this.album?.stage?.hidden===false))){this.bridge.clearInput();return;}
       const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||this.panel.contains(e.target);
-      if(typing||this.photo){this.bridge.clearInput();e.stopImmediatePropagation();}
+      if(typing||(this.photo&&!this.photoActor)){this.bridge.clearInput();e.stopImmediatePropagation();}
     },true);
     this.panel.addEventListener('pointerdown',()=>this.bridge.clearInput());
     this.panel.addEventListener('focusin',()=>this.bridge.clearInput());
     for(const type of ['click','pointerdown','input','change'])addEventListener(type,e=>{
-      if(this.photo&&!photoControl(e.target)&&!this.terrainInspector?.panel.contains(e.target)&&!this.panel.contains(e.target)&&e.target.id!=='ll-open'&&!this.W.renderer.domElement.contains(e.target)){
+      if(this.photo&&!this.photoActor&&!photoControl(e.target)&&!this.terrainInspector?.panel.contains(e.target)&&!this.panel.contains(e.target)&&e.target.id!=='ll-open'&&!this.W.renderer.domElement.contains(e.target)){
         e.preventDefault();e.stopImmediatePropagation();
       }
     },true);
@@ -96,7 +96,7 @@ export class LivingLondon{
     if(!this.photo){
       this.returnPose=this.pose();this.returnControls=c.enabled;this.returnClock=this.bridge.getClock();this.returnRealTime=this.state.realTime;this.state.realTime=false;this.photo=true;c.enabled=true;
       if(this.photoCamera)this.photoCamera.enter();else{const direction=new THREE.Vector3();this.W.camera.getWorldDirection(direction);c.target.copy(this.W.camera.position).addScaledVector(direction,25);c.update();}
-    }else{this.photoCamera?.exit();this.photo=false;this.state.realTime=this.returnRealTime;this.restorePose(this.returnPose);c.enabled=this.returnControls;this.bridge.setClock(this.state.date,this.state.hours,this.returnClock.playing,this.returnClock.speed);}
+    }else{this.setPhotoActor?.(false);this.photoCamera?.exit();this.photo=false;this.state.realTime=this.returnRealTime;this.restorePose(this.returnPose);c.enabled=this.returnControls;this.bridge.setClock(this.state.date,this.state.hours,this.returnClock.playing,this.returnClock.speed);}
     this.el('photo').textContent=this.photo?'返回游戏 · F8':'进入摄影模式 · F8';this.strip.hidden=!this.photo;
     this.bridge.dof.enabled=this.photo&&this.el('dof').checked;
     window.dispatchEvent(new CustomEvent('gta-photo',{detail:{on:this.photo}}));
@@ -128,7 +128,7 @@ if(!this.photo&&!this.paused&&this.el('auto-weather').checked){const next=this.s
     }
     this.audio.update(dt,this.state,this.bridge.getCabin());
 
-    this.simTime=(this.simTime||0)+(this.photo||this.paused?0:dt);
+    this.simTime=(this.simTime||0)+((this.photo&&!this.photoActor)||this.paused?0:dt);
     for(const o of saloons)if(o.visible&&o.parent){const own=this.drive?.car?.mesh===o;updateSaloon(o,this.state,this.simTime,own?(this.drive.car._lastSteer||0):0,own&&this.drive.car.braking);}
     this.details.group.visible=this.W.camera.position.y<450;
   }

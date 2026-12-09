@@ -1,3 +1,4 @@
+import {applyCivilianIdentity} from './civilian-identity.mjs?v=0900';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
@@ -30,7 +31,7 @@ function idleFromWalk(walk){
 }
 
 function createVariant(asset){
- const model=clone(asset.scene);
+ const model=clone(asset.scene);const copies=new Map();model.traverse(o=>{if(o.isMesh){const copy=m=>{if(!copies.has(m))copies.set(m,m.clone());return copies.get(m);};o.material=Array.isArray(o.material)?o.material.map(copy):copy(o.material);}});
  model.visible=false;
  model.traverse(object=>{
   if(!object.isSkinnedMesh)return;
@@ -63,7 +64,7 @@ function release(slot){
 }
 
 function assign(slot,ped,lod){
- slot.ped=ped;
+ slot.ped=ped;const identity=ped.visualIdentity??=(Math.round((ped.phase||ped.x||1)*9973)^Math.round((ped.z||0)*7919))>>>0;for(const variant of slot.variants)applyCivilianIdentity(variant,identity);
  slot.lod=lod;
  slot.walkBlend=ped.walking===false?0:1;
  slot.health=ped.health??100;
@@ -213,10 +214,10 @@ async function loadCivilianAssets(){
  if(!sharedAssets){const loader=new GLTFLoader();sharedAssets=Promise.all(modelPaths.map(async url=>{const gltf=await loader.loadAsync(url);const walk=gltf.animations.find(clip=>clip.name==='Walk_Relaxed');if(!walk||[...reactionJoints,...Object.keys(supportRadii)].some(name=>!gltf.scene.getObjectByName(name)))throw new Error('Civilian pose joints missing');return {scene:gltf.scene,walk,idle:idleFromWalk(walk)}})).catch(error=>{sharedAssets=null;throw error});}
  return sharedAssets;
 }
-export async function createCivilianHost(){
- const assets=await loadCivilianAssets(),v=createVariant(assets[0]);v.model.visible=true;v.walk.setEffectiveWeight(0);v.idle.setEffectiveWeight(1);v.model.updateMatrixWorld(true);
+export async function createCivilianHost({identity=1}={}){
+ const assets=await loadCivilianAssets(),v=createVariant(assets[0]);applyCivilianIdentity(v,identity*9973);v.model.visible=true;v.walk.setEffectiveWeight(0);v.idle.setEffectiveWeight(1);v.model.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(v.model),scale=1.77/(bounds.max.y-bounds.min.y);const root=new THREE.Group();root.add(v.model);v.model.scale.setScalar(scale);v.model.position.y=-bounds.min.y*scale;
- return {root,update(dt){v.mixer.update(Math.min(dt,.08));const chest=v.joints.spine_03;if(chest)chest.rotation.x+=Math.sin(performance.now()*.0015)*.008;}};
+ let locomotion=0;return {root,update(dt,{speed=0}={}){dt=Math.min(dt,.08);locomotion+=(Math.min(1,speed/.8)-locomotion)*(1-Math.exp(-dt*10));v.walk.setEffectiveWeight(locomotion);v.walk.timeScale=Math.max(.1,speed/1.3);v.idle.setEffectiveWeight(1-locomotion);v.mixer.update(dt);const chest=v.joints.spine_03;if(chest)chest.rotation.x+=Math.sin(performance.now()*.0015)*.008*(1-locomotion);}};
 }
 export async function installNearCivilians(scene,{quality=()=> 'mid',getPeds=()=>[],blocked=()=>false}={}){
  const loader=new GLTFLoader();

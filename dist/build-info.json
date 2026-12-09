@@ -1,7 +1,7 @@
 {
-  "version": "0.8.9.9",
+  "version": "0.9.0",
   "date": "2026-12-09",
-  "base": "378408f",
+  "base": "3020d48",
   "changes": [
     "arc-light-sword-trail-organic",
     "blade-ribbon-catmull-rom",
@@ -14,6 +14,15 @@
     "cache-import-chain-refresh",
     "lazy-CC0-interior-scans-and-PBR",
     "indoor-IBL",
-    "skinned-interior-staff"
+    "skinned-interior-staff",
+    "approved-hero-on-all-seven-vehicle-kinds",
+    "cabin-seat-and-longitudinal-wing-fold",
+    "photo-gameplay-controls",
+    "webcodecs-canvas-recording",
+    "bounded-album-and-original-ZIP-export",
+    "classified-river-height-repair",
+    "directional-tidal-water-normals",
+    "stable-civilian-appearance",
+    "unchanged-minimap-frame-cache"
   ]
 }

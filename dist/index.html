@@ -270,13 +270,18 @@ import { DrivableCar } from './game/car.js';
 import { DriveCamera, cameraPoseFor } from './game/driveCamera.js';
 import {PatrolUnits} from './living/patrol-units.mjs';
 import {VehicleCombat} from './living/vehicle-combat.mjs?v=0883';
-import {PhotoAlbum} from './living/photo-album.mjs?v=0894';
+import {PhotoAlbum} from './living/photo-album.mjs?v=0900';
 import {installWestminster,buildObservationWheel} from './living/westminster.mjs';
 import {installHunyuanTower} from './living/hunyuan-landmark.mjs?v=0896';
 import {createPalaceSite} from './living/palace-asset-state.mjs?v=0897';
 import {installHunyuanPalace} from './living/hunyuan-palace.mjs?v=0897';
 import {palaceRoofHeight} from './living/palace-roof.mjs?v=0897';
 let hunyuanTower=null,hunyuanPalace=null,palaceSite=null,palaceLegacy=null;
+import {applyGeometryPlan,minimumHeight,installBlackfriars,installGeometryInspector} from './living/geometry-consistency.mjs?v=0900';
+import {installRiverFlow} from './living/river-flow.mjs?v=0900';
+import {VehicleAvatar} from './living/vehicle-avatar.mjs?v=0900';
+import {installFloatingStructures} from './living/floating-structures.mjs?v=0900';
+import {CovenantJournal} from './living/covenant-journal.mjs?v=0900';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs';
@@ -284,10 +289,10 @@ import {loadArchangel} from './living/archangel.mjs?v=089p4';
 import {arrivalStage} from './living/arrival-stage.mjs';
 import {titleMenu} from './living/title-menu.mjs?v=0899';
 import {createLocationBanner} from './living/location-banner.mjs';
-import {installNearCivilians} from './living/near-civilians.mjs';
+import {installNearCivilians} from './living/near-civilians.mjs?v=0900';
 import {installBindings} from './living/bindings.mjs';
-import {installControls} from './living/play-controls.mjs';
-import {installMobileControls} from './living/mobile-controls.mjs?v=0899';
+import {installControls} from './living/play-controls.mjs?v=0900';
+import {installMobileControls} from './living/mobile-controls.mjs?v=0900';
 import {partitionMergedCity} from './living/render-budget.mjs';
 import {pointInRing} from './living/polygon-query.mjs?v=089p1';
 import {warmScene} from './living/scene-warmup.mjs?v=089p1';
@@ -318,16 +323,16 @@ import { sfx,prepareAudio } from './game/audio.js';
 import { Dispatch } from './game/dispatch.js';
 import { WantedLevel } from './game/wanted.js';
 
-import { InputState, KeyboardMouseSource, BotSource, pollGamepadJoins, GamepadSource } from './js/input.js?v=0892';
-import * as Players from './js/players.js';
+import { InputState, KeyboardMouseSource, BotSource, pollGamepadJoins, GamepadSource } from './js/input.js?v=0900';
+import * as Players from './js/players.js?v=0900';
 import * as ChaseCam from './js/chaseCam.js';
 import * as Views from './js/views.js';
-import * as Hud from './js/hud.js?v=089p1';
+import * as Hud from './js/hud.js?v=0900';
 import { loadSettings, applyToSource } from './js/settings.js';
 import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs';
 import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
-import {Progress} from './living/progress.mjs';
-import {Interiors} from './living/interiors.mjs?v=0899';
+import {Progress} from './living/progress.mjs?v=0900';
+import {Interiors} from './living/interiors.mjs?v=0900';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
 import {MeleeContactQueue} from './living/melee-contact.mjs?v=0894';
 import {GameEffects} from './living/effects.mjs?v=089p4';
@@ -337,7 +342,7 @@ import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs';
 import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=0899';
+import { LivingLondon } from './living/living.mjs?v=0900';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -433,6 +438,8 @@ for(const patch of buildingRepairs){
  if(!source||!patch.sourceFirstPoint||source.p.length!==patch.sourceVertices||source.p[0]!==patch.sourceFirstPoint[0]||source.p[1]!==patch.sourceFirstPoint[1])continue;
  BLD.push({...source,hp:0,pt:0,repairOf:patch.parentIndex,ring:rings[0],holes:rings.slice(1)});
 }
+const geometryPlan=await fetch('./assets/map-audit/geometry-plan.json').then(r=>r.json());applyGeometryPlan(BLD,geometryPlan);
+const riverFlowBytes=new Uint8Array(await fetch('./assets/map-audit/river-flow.rgba').then(r=>r.arrayBuffer()));
 const WATER=CITY.water.map(dec),WHOLES=(CITY.waterHoles||[]).map(dec);
 const GREEN=CITY.green.map(g=>({k:g.k,ring:dec(g.p)}));
 const PTS={};for(const k in CITY.pts){const a=CITY.pts[k],st=k==='cross'||k==='bus'||k==='tube'?3:2;PTS[k]=[];for(let i=0;i<a.length;i+=st)PTS[k].push([a[i]/10,a[i+1]/10,st===3?a[i+2]:0]);}
@@ -484,7 +491,7 @@ function buildMasks(){
   for(const r of ROADS.filter(r=>r.kind!=='foot').sort((a,b)=>a.cls-b.cls)){g.strokeStyle=`rgb(${r.cls},0,0)`;g.lineWidth=r.w;linePath(g,r.pts);g.stroke();}
   MR=chan(g,0);
   [,g]=mkCanvas();g.fillStyle='#000';g.fillRect(-RH,-RH,2*RH,2*RH);g.fillStyle='#fff';
-  for(const b of BLD){if(b.sky||BT[b.t]==='roof'||(b.m&&b.m>3))continue;g.beginPath();ringPath(g,b.ring);for(const h of b.holes)ringPath(g,h);g.fill('evenodd');}
+  for(const b of BLD){if(b.geometrySuppressed||b.sky||BT[b.t]==='roof'||minimumHeight(b)>3)continue;g.beginPath();ringPath(g,b.ring);for(const h of b.holes)ringPath(g,h);g.fill('evenodd');}
   g.strokeStyle='black';g.lineWidth=courtGate.width*2;linePath(g,[[courtGate.x,courtGate.z],[courtGate.x+courtGate.tx*courtGate.length,courtGate.z+courtGate.tz*courtGate.length]]);g.stroke();
   MB=chan(g,0);
   [,g]=mkCanvas();g.fillStyle='#000';g.fillRect(-RH,-RH,2*RH,2*RH);g.fillStyle='#fff';g.beginPath();for(const w of WATER)ringPath(g,w);g.fill('nonzero');
@@ -637,7 +644,7 @@ function buildGround(){
   const geo=new THREE.PlaneGeometry(2*RH,2*RH);geo.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(geo,m);mesh.receiveShadow=true;scene.add(mesh);
   const outer=new THREE.Mesh(new THREE.RingGeometry(RH*1.0,40000,64,1),std({color:0x7e7a72,roughness:1}));outer.rotation.x=-Math.PI/2;outer.position.y=-0.2;scene.add(outer);
 }
-let waterNormal,waterMat;
+let waterNormal,waterMat,riverFlow;
 function buildWater(){
   waterNormal=texWaterNormal();waterNormal.repeat.set(0.071,0.071);
   waterMat=new THREE.MeshStandardMaterial({color:0x3a4a44,roughness:0.11,metalness:0.0,normalMap:waterNormal,normalScale:new THREE.Vector2(0.24,0.24)});ENVMATS.push(waterMat);
@@ -649,6 +656,7 @@ function buildWater(){
     float fineFade=clamp(1.0-length(vViewPosition)/240.0,0.0,1.0);
     mapN.xy+=(n2.xy*.62+n3.xy*.34*fineFade)*normalScale;
     normal=normalize(tbn*mapN);`)};
+  riverFlow=installRiverFlow(waterMat,uTime,riverFlowBytes);
   const geos=[];for(const w of WATER){const sh=new THREE.Shape(w.map(p=>new THREE.Vector2(p[0],-p[1])));for(const h of WHOLES){if(pointInRing(h[0][0],h[0][1],w))sh.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],-p[1]))));}
     const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const uv=g.attributes.uv,pp=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pp.getX(i),pp.getZ(i));geos.push(g);}
   if(geos.length){const m=new THREE.Mesh(mergeGeometries(geos),waterMat);m.position.y=-3.6;m.receiveShadow=true;scene.add(m);}
@@ -985,7 +993,7 @@ async function buildBuildings(){
   }
   for(const b of BLD){
     if(performance.now()-sliceAt>12){await nextFrame();sliceAt=performance.now();}
-    if(b.hp||landmarks.omitted.has(b))continue;const ring=b.ring;if(ring.length<3)continue;const area=Math.abs(signedArea(ring));if(area<5)continue;
+    if(b.geometrySuppressed||b.hp||landmarks.omitted.has(b))continue;const ring=b.ring;if(ring.length<3)continue;const area=Math.abs(signedArea(ring));if(area<5)continue;
     let cx=0,cz=0;for(const p of ring){cx+=p[0];cz+=p[1];}cx/=ring.length;cz/=ring.length;
     const h=hash2(Math.round(ring[0][0]*10),Math.round(ring[0][1]*10)),h2=hash2(Math.round(ring[0][1]*10)+7,Math.round(ring[0][0]*10)-3),h3=hash2(Math.round(cx*3),Math.round(cz*3));
     const type=BT[b.t];
@@ -996,7 +1004,8 @@ async function buildBuildings(){
     const provisional=H||(levels?levels*3.5:(FLOORS[type]||5+Math.floor(h2*3))*3.5+1);
     let st=(landmarkStyle||(b.pt&&!b.H&&!levels&&type==='yes'))?0:chooseStyle(b,provisional,cx,cz,h);
     if(b.sky)st=provisional>60?4:5;
-    const onWater=isWaterRaw(cx,cz)&&!b.sky;if(onWater){st=3;minH=-3.3;H=Math.min(b.H||5,6);levels=null;}
+    const onWater=isWaterRaw(cx,cz)&&!b.sky; // Preserve source min_height, height and bridge/part semantics.
+    if(onWater&&!H&&!levels){H=Math.max(minH+(b.pt?.8:3.5),5);b.heightSource='unverified water-facility estimate';}
     const S=SP[st];let flH=S.f;
     const rs=b.rs!=null?RF[b.rs]:null;
     if(type==='roof'){if(b.m==null)minH=Math.max(0,(H||5)-0.6);H=H||5;}
@@ -1907,7 +1916,7 @@ function trafficExitPosition(){
  return null;
 }
 function setMode(m,requestedKind,spawnAt,requestedVehicle){
-  if(living?.photo||living?.paused)return;
+  if((living?.photo&&!living?.photoActor)||living?.paused)return;
   if(living?.interiors?.active)living.interiors.exit();
   if(m===mode)return;
   const leaveTraffic=m==='walk'&&mode==='drive'?trafficExitPosition():null;
@@ -2370,7 +2379,7 @@ function setupUI(){
   botBtn.onclick=()=>{if(mode!=='walk')setMode('walk');const b=new BotSource();const np=Players.addPlayer(b,{name:'Bot'});if(np)onPlayersChanged();botBtn.blur();};
   dbg.appendChild(botBtn);document.querySelector('#side section:last-of-type').appendChild(dbg);
   addEventListener('keydown',e=>{
-    if(intro||living?.photo||!inventory.alive)return;
+    if(intro||(living?.photo&&!living?.photoActor)||!inventory.alive)return;
     if(e.code==='KeyQ'&&!e.repeat&&mode==='walk'&&!living?.interiors?.active&&!entering){if(player.flight){player.flight.landing=!player.flight.landing;}else{player.flight={state:'takeoff',age:0,phase:0,landing:false};player.vy=0;}showToast(player.flight.landing?'选择开阔地面降落':'双翼展开 · 空格上升 / C 下降');}
     if(e.code==='KeyJ'&&!e.repeat)combat('melee');if(e.code==='KeyB'&&!e.repeat){armed=!armed;inventory.equip(armed?'pistol':'fists');showToast(armed?'手枪已装备 · U 射击':'武器已收起');}if(e.code==='KeyU'&&!e.repeat)combat('shoot');if(e.code==='KeyO'&&!e.repeat)combat('rob');
     if(e.code==='Digit5')setMode('strand');
@@ -2506,8 +2515,8 @@ function placeShadow(){
 function fitNear(){const n=mode==='walk'?0.12:(mode==='drive'||mode==='strand')?0.25:clamp((mode==='orbit'?camera.position.distanceTo(controls.target):camera.position.y)*0.004,0.2,10);
   if(Math.abs(camera.near-n)/n>0.25){camera.near=n;camera.updateProjectionMatrix();}}
 let updateCourt,shadowAt=-Infinity,shadowKey='';
-function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);renderer.info.reset();const elapsed=clk.getDelta();const realDt=Math.min(elapsed,0.1);const dt=(living?.photo||living?.paused)?0:Math.min(elapsed,0.05);
-  world.playing=timePlaying&&!living?.photo&&!living?.paused;world.timeScale=timeSpeed*60;world.update((living?.photo||living?.paused)?0:realDt);hours=world.hours;uWet.value=world.wetness;uPuddles.value=world.puddles;
+function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);renderer.info.reset();const elapsed=clk.getDelta();const realDt=Math.min(elapsed,0.1);const dt=((living?.photo&&!living?.photoActor)||living?.paused)?0:Math.min(elapsed,0.05);
+  world.playing=timePlaying&&(!living?.photo||living?.photoActor)&&!living?.paused;world.timeScale=timeSpeed*60;world.update(((living?.photo&&!living?.photoActor)||living?.paused)?0:realDt);hours=world.hours;uWet.value=world.wetness;uPuddles.value=world.puddles;
   living?.update(realDt,elapsed);uTime.value+=dt;frameNo++;
   lightTick+=realDt;if(lightTick>0.5){lightTick=0;document.getElementById('time').value=hours;updateLighting();}
   if(SIG_MATS){
@@ -2517,15 +2526,16 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
   }
   // A slow first render can consume the entire swoop before the loading overlay fades.
   living?.interiors?.update(dt);
-  if(living?.paused){}else if(living?.photo){if(living.photoCamera)living.photoCamera.update(realDt);else controls.update();}else if(living?.interiors?.active){}else if(intro){if(!boot)intro.update(Math.min(elapsed,0.1));}else if(mode==='strand')updateStrandCar(dt);else if(mode==='orbit')updateOrbit(dt);else if(mode==='walk')updateWalk(dt);else if(mode==='drive')updateDrive(dt);else updateFly(dt);
-  if(living?.avatar){const fp=mode==='walk'&&player?.view?.firstPerson&&!living.photo&&!living.interiors.active&&Players.players.length===1;
+  if(living?.paused){}else if(living?.photo&&!living?.photoActor){if(living.photoCamera)living.photoCamera.update(realDt);else controls.update();}else if(living?.interiors?.active){}else if(intro){if(!boot)intro.update(Math.min(elapsed,0.1));}else if(mode==='strand')updateStrandCar(dt);else if(mode==='orbit')updateOrbit(dt);else if(mode==='walk')updateWalk(dt);else if(mode==='drive')updateDrive(dt);else updateFly(dt);
+  if(living?.avatar){const fp=mode==='walk'&&player?.view?.firstPerson&&(!living.photo||living.photoActor)&&!living.interiors.active&&Players.players.length===1;
    living.avatar.viewRig.visible=!!fp;}
   if(split.on||Players.players.length>1)scannedTrees?.update(realDt,camera);
   checkNearCar();
-  if(!living?.photo&&!living?.paused){updateMissions(dt);
+  if((!living?.photo||living?.photoActor)&&!living?.paused){updateMissions(dt);
   if(lifeRoot.visible)updateTraffic(dt);
   updateLife(dt);updateInteractions(dt);}
-  if(!living?.photo&&!living?.paused)for(const fn of MOD_HOOKS)fn(dt);
+  if((!living?.photo||living?.photoActor)&&!living?.paused)for(const fn of MOD_HOOKS)fn(dt);
+  living?.vehicleAvatar?.update(dt,{mode,vehicle:mode==='drive'?DRIVE.group:mode==='strand'?car.mesh:null,kind:mode==='drive'?DRIVE.kind:'car',firstPerson:mode==='drive'?DRIVE.camMode===1:mode==='strand'&&driveCam.view==='cabin',speed:mode==='drive'?Math.hypot(DRIVE.vx,DRIVE.vz):mode==='strand'?car.speed:0});
   fitNear();if((split.on||mode==='walk'&&Players.players.length>1)&&living?.visibility?.enabled)living.visibility.setEnabled(false);
   updateCourt?.(camera,world,living?.avatar?.root,uTime.value);
   living?.locationBanner?.update(living.gps.position(),realDt,!intro&&inventory.alive&&!living.photo&&!living.paused&&!living.interiors?.active?(mode==='walk'&&player?.flight?'flight':mode):null);
@@ -2539,12 +2549,12 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
   gradePass.uniforms.uTime.value=uTime.value;
   if((mode==='drive'||mode==='strand')&&(streetTick+=dt)>0.3){streetTick=0;const r=nearestRoad(camera.position.x,camera.position.z,26);const el=document.getElementById('street');if(r&&r.name){el.style.display='block';el.innerHTML=`${r.name}<small>${camera.position.z<riverZ(camera.position.x)?'WC2 · CITY OF WESTMINSTER':'SE1 · LAMBETH / SOUTHWARK'}</small>`;}else el.style.display='none';}
   if(EYE&&EYE.wheel.parent.visible)EYE.turn(dt);
-  waterNormal.offset.x+=dt*0.0008;waterNormal.offset.y+=dt*0.0005;
+  riverFlow?.update(hours,world.wind);
 
   if(living?.interiors?.active){renderer.render(living.interiors.active.scene,camera);}else if(living?.terrainInspector?.active){renderer.render(living.terrainInspector.scene,camera);}else if(split.on&&!living?.photo){
     placeShadow();
     split.render(camera,updateWeatherView);
-  }else if(mode==='walk'&&Players.players.length&&!living?.photo){
+  }else if(mode==='walk'&&Players.players.length&&(!living?.photo||living?.photoActor)){
     if(!Views.layout.length)refreshViews();
     const multi=Views.layout.length>1;
     if(!multi&&(LOOK==='london'||dof.enabled||(bloomOn&&night>0.08))){
@@ -2578,7 +2588,7 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
   if(living?.gps){living.gps.update(dt);living.updateNavMarker();living.gps.draw(mmCtx);if(!living.interiors?.active)missions.updateHud(living.gps.position(),living.gps.heading(),living.gps.goal);}
   if(mode==='walk'&&Views.layout.length>1)Hud.drawEdgeArrows(Views.layout);
   else{const ea=document.getElementById('edge-arrows');if(ea)ea.innerHTML='';}
-  if(mode==='walk'){const p=Players.players[0];const showXhair=living?.aiming&&!living.paused&&!living.photo&&Players.players.length===1;document.getElementById('crosshair').style.display=showXhair?'block':'none';}
+  if(mode==='walk'){const p=Players.players[0];const showXhair=living?.aiming&&!living.paused&&(!living.photo||living.photoActor)&&Players.players.length===1;document.getElementById('crosshair').style.display=showXhair?'block':'none';}
   fpsAcc+=dt;fpsN++;if(fpsAcc>0.5){document.getElementById('fps').textContent=`${Math.round(living?.fps||fpsN/fpsAcc)} FPS · ${renderer.info.render.calls} calls`;fpsAcc=0;fpsN=0;
     const p=mode==='walk'&&Players.players[0]?Players.players[0].pos:mode==='orbit'?controls.target:camera.position;
     if(!(mode==='walk'&&Players.players.length>1)){document.getElementById('cxy').textContent=`${(LAT0-p.z/KZ).toFixed(4)}°N ${Math.abs(LON0+p.x/KX).toFixed(4)}°W`;document.getElementById('calt').textContent=i18n('fromKCL',Math.hypot(p.x,p.z).toFixed(0));}}}
@@ -2688,7 +2698,7 @@ function updateStrandCar(dt){
 // E: get in (when walking next to the car) or get out (when driving).
 function toggleCar(){
   if(!inventory.alive)return;
-  if(living?.photo||living?.paused)return;
+  if((living?.photo&&!living?.photoActor)||living?.paused)return;
   if(QS.has('legacy')&&(mode==='strand'||mode==='walk')&&warp.near(mode==='strand'?car.position:player.pos,mode==='strand'?8:3.5)){
     warp.escape();
     return;
@@ -2773,9 +2783,9 @@ function startMissions(){
   // (on the car roof; in your hand when walking). The phone's owner gets it:
   // P2 in split screen, otherwise P1.
   phone.onScan=async (url,isCut)=>{
-    if(living?.photo||living?.paused)return;
+    if((living?.photo&&!living?.photoActor)||living?.paused)return;
     try{
-      const cut=await toCutout(url,isCut),name=funnyName();if(living?.photo||living?.paused)return; // the phone usually sends a finished cut-out
+      const cut=await toCutout(url,isCut),name=funnyName();if((living?.photo&&!living?.photoActor)||living?.paused)return; // the phone usually sends a finished cut-out
       // 3D model on the car roof (round things become real 3D, flat things get thickness).
       if(split.on)holdModelOnCar(split.car2,cut);else{holdModelOnCar(car,cut);holdInHand(cut,name);}
       missions.showBanner('WEAPON EQUIPPED',`${split.on?'P2: ':''}${name} · ${split.on?'/':'F'} or 💥 to throw`,'passed');
@@ -2895,7 +2905,7 @@ function commitCrime(type,id,who=0,knownWitness=false){
 function hurtPed(p,damage){const alive=p.health!==0;p.health=Math.max(0,(p.health??100)-damage);p.walking=false;p.dead=p.health<=0;if(alive&&p.dead){effects?.drop(p,p.cash??3);p.cash=0;}p.downUntil=uTime.value+(p.health<=0?20:2);}
 const meleeContact=new MeleeContactQueue();
 function combat(kind,charge=0,deferred=null){
-  if(mode!=='walk'||living?.photo||living?.paused||living?.interiors?.active||!inventory.alive)return;
+  if(mode!=='walk'||(living?.photo&&!living?.photoActor)||living?.paused||living?.interiors?.active||!inventory.alive)return;
   const rob=kind==='rob';let attack=deferred;
   if(!deferred){
   if(rob){if(actionCooldown>0)return;actionCooldown=.7;attack={damage:0,range:2.2,pellets:1,id:'rob'};}
@@ -2955,7 +2965,7 @@ function addStar(who){
 
 // F (P1) or / (P2) or the phone's 💥 button: throw your scanned weapon as a GIANT roadblock.
 function throwWeapon(who){
-  if(living?.photo||living?.paused)return;
+  if((living?.photo&&!living?.photoActor)||living?.paused)return;
   const c=who===1&&split.on?split.car2:car;
   if(roadblocks.throwFrom(c)){sfx.throw();phone.haptic(HAPTICS.throw);showToast('💥 Weapon thrown!');}
   else showToast('No weapon - scan something with the phone first 📷');
@@ -2963,7 +2973,7 @@ function throwWeapon(who){
 
 // G: turn 2-player split screen on/off (P1 is put in their car).
 function toggleSplit(){
-  if(living?.photo||living?.paused)return;
+  if((living?.photo&&!living?.photoActor)||living?.paused)return;
   if(intro||!car)return;
   if(mode!=='strand')setMode('strand');
   const on=split.toggle(car);
@@ -2976,7 +2986,7 @@ function toggleSplit(){
 
 // P2's "E" (Enter key or the phone's E button): use the phone box if close.
 function p2Action(){
-  if(living?.photo||living?.paused)return;
+  if((living?.photo&&!living?.photoActor)||living?.paused)return;
   if(split&&split.on&&warp.near(split.car2.position,8))warp.escape();
 }
 
@@ -3018,6 +3028,7 @@ async function init(){
   landmarks=createCityLandmarks({THREE,mergeGeometries,buildings:BLD,names:NAMES,roofs:RF,project:proj,contains:pointInRing,addCircle});
   palaceSite=createPalaceSite(BLD,NAMES);for(const b of palaceSite.parts)landmarks.styles.set(b,'palace');palaceLegacy=new THREE.Group();palaceLegacy.name='Palace of Westminster / legacy';scene.add(palaceLegacy);
   scene.add(landmarks.group);await Promise.all([installPavilion(scene,proj,PBR),installWestminster(scene,BLD,NAMES,PBR)]);hunyuanTower=installHunyuanTower(scene,renderer);
+  installBlackfriars(scene,geometryPlan.blackfriars);installFloatingStructures(scene,BLD,geometryPlan);
   updateCourt=installCourtFloor(scene,PBR);
   setLoad(i18n('load2'),0.2);await nextFrame();
   buildGround();await nextFrame();buildWater();await nextFrame();buildRoads();await nextFrame();buildBridges();await nextFrame();buildRail();
@@ -3083,7 +3094,7 @@ async function init(){
     raise:min=>{if(pursuit.level>=min)return;const pos=mode==='walk'?player.pos:mode==='drive'?DRIVE.group.position:car.position;if(pursuit.report(min,pos,true)){wanted.level=min;wanted.render(true);wanted.farTime=0;warp.raiseWanted('p1');}}});
   living.units.combat=living.heat;
   try{living.album=new PhotoAlbum(window.CityWorld)}catch(e){console.warn('album',e)}
-  const avatar=await loadArchangel(renderer);living.avatar=avatar;living.boarding=()=>!!entering;scene.add(avatar.viewRig);const roofCells=new Map(),cell=(x,z)=>Math.floor(x/40)+','+Math.floor(z/40);
+  const avatar=await loadArchangel(renderer);living.avatar=avatar;living.vehicleAvatar=new VehicleAvatar(avatar);living.boarding=()=>!!entering;scene.add(avatar.viewRig);const roofCells=new Map(),cell=(x,z)=>Math.floor(x/40)+','+Math.floor(z/40);
   const addRoof=(ring,holes,height)=>{const xs=ring.map(v=>v[0]),zs=ring.map(v=>v[1]);for(let i=Math.floor(Math.min(...xs)/40);i<=Math.floor(Math.max(...xs)/40);i++)for(let j=Math.floor(Math.min(...zs)/40);j<=Math.floor(Math.max(...zs)/40);j++){const k=i+','+j;if(!roofCells.has(k))roofCells.set(k,[]);roofCells.get(k).push({ring,holes,height})}};
   // Give the covered stretch of the mapped passage a soffit and stone-lined reveals.
   const gateModel=new THREE.Group();gateModel.name='Somerset House north passage';scene.add(gateModel);
@@ -3099,7 +3110,8 @@ async function init(){
         mesh.position.set(courtGate.x+mid*courtGate.tx+l*courtGate.tz,h,courtGate.z+mid*courtGate.tz-l*courtGate.tx);mesh.castShadow=mesh.receiveShadow=true;gateModel.add(mesh);
       }begin=null;}
   }
-  for(const b of BLD)if(b.ring.length>2&&!palaceSite.parts.has(b))addRoof(b.ring,b.holes,b.flightHeight||b.H||(b.L||5)*3.4+4);
+  for(const b of BLD)if(!b.geometrySuppressed&&b.ring.length>2&&!palaceSite.parts.has(b))addRoof(b.ring,b.holes,b.flightHeight||b.H||(b.L||5)*3.4+4);
+  addRoof(geometryPlan.blackfriars.coordinates[0],geometryPlan.blackfriars.coordinates.slice(1),14.6);
   if(landmarks.towerFootprint)addRoof(landmarks.towerFootprint,[],97);
   const surface=(x,z)=>{let y=isWater(x,z)?1.7:0;if(palaceSite.sites.some(b=>pointInRing(x,z,b.ring)))y=Math.max(y,.16);const palaceRoof=palaceRoofHeight(x,z);if(palaceRoof!==null)y=Math.max(y,palaceRoof+.6);for(const b of roofCells.get(cell(x,z))||[])if(b.height>y&&pointInRing(x,z,b.ring)&&!b.holes.some(h=>pointInRing(x,z,h)))y=b.height+.6;
     if(y===0&&collideCircle(x,z,.45).hit)y=3;return y};
@@ -3142,6 +3154,7 @@ async function init(){
   await upgradeCar(window.CityWorld,car).catch(e=>{living.assetStatus={car:'failed',error:e.message};console.error(e)});
   // Keep the measured experiment opt-in until it improves frame time on this device.
   if(QS.has('partitionCity'))living.cityPartitions=partitionMergedCity(scene);
+  if(QS.has('covenant'))living.covenant=new CovenantJournal(window.CityWorld);
   setLoad('正在准备驾驶与街景材质…',.97);await nextFrame();
   living.visibility=new StaticVisibility(scene,camera,sun);living.visibilityAllowed=!QS.has('noCull');
   setLoad(i18n('done'),1);await nextFrame();
@@ -3179,7 +3192,8 @@ function exposeAPI(){window.CityWorld={THREE,scene,camera,renderer,captureFrame:
   pedestrians:()=>peds.map((p,id)=>({id,x:p.x,z:p.z,style:p.style,health:p.health??100,downUntil:p.downUntil||0,umbrella:p.hasUmbrella&&world.rain>.18&&p.health!==0&&p.state!=='fleeing'&&!(p.downUntil>uTime.value),state:p.state||'walking',crossingId:p.crossingId??null})),
   bikeStations:()=>bikeStations.map(s=>({name:s.name,x:s.x,z:s.z,slots:s.slots.map(p=>({x:p.x,z:p.z,yaw:p.yaw})),
     available:s.slots.filter(p=>vehicles.some(v=>v.docked&&!v.held&&(v.px-p.x)**2+(v.pz-p.z)**2<0.25)).length})),
-  player:DRIVE,setMode,spawnCar:(x,z)=>{if(mode==='drive')return spawnCar(x,z);setMode('drive',DRIVE.kind,{x,z});return mode==='drive';},onUpdate:fn=>{MOD_HOOKS.push(fn);return ()=>{const i=MOD_HOOKS.indexOf(fn);if(i>=0)MOD_HOOKS.splice(i,1);};}};
+  controlledVehicle:()=>({mode,kind:DRIVE.kind,group:DRIVE.group,mesh:DRIVE.meshes[DRIVE.kind],firstPerson:DRIVE.camMode===1}),player:DRIVE,setMode,spawnCar:(x,z)=>{if(mode==='drive')return spawnCar(x,z);setMode('drive',DRIVE.kind,{x,z});return mode==='drive';},onUpdate:fn=>{MOD_HOOKS.push(fn);return ()=>{const i=MOD_HOOKS.indexOf(fn);if(i>=0)MOD_HOOKS.splice(i,1);};}};
+  installGeometryInspector(window.CityWorld,BLD,geometryPlan);
   window.dispatchEvent(new Event('cityworld-ready'));}
 init().catch(e=>{window.dispatchEvent(new CustomEvent('gta-boot-error',{detail:e.message}));console.error(e);document.getElementById('loadmsg').textContent=i18n('loadFail')+e.message;});
 </script>

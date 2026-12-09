@@ -1,3 +1,7 @@
+import {createCanvasRecorder} from './canvas-recorder.mjs?v=0900';
+import {Store,AlbumBudgetError,DEFAULT_BUDGET} from './album-store.mjs?v=0900';
+import {installAlbumManagement} from './album-management.mjs?v=0900';
+import {installPhotoActor} from './photo-actor.mjs?v=0900';
 // Photo mode 2.0: camera HUD, colour-graded stills, short clips, and collectible "GTA LONDON" cards kept in an album.
 // Everything is stored on the player's device (IndexedDB); nothing is uploaded.
 import {PhotoCamera} from './photo-camera.mjs?v=0892';
@@ -18,18 +22,11 @@ const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==un
 const pad=(n,l=4)=>String(n).padStart(l,'0');
 
 // ---------- storage ----------
-class Store{
- constructor(){this.mem=[];this.db=null;this.ready=this.open()}
- open(){return new Promise(res=>{try{const r=indexedDB.open('gta-london-album',1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=r.onblocked=()=>res()}catch{res()}})}
- tx(mode){return this.db.transaction('items',mode).objectStore('items')}
- all(){return new Promise(res=>{if(!this.db)return res([...this.mem]);try{const q=this.tx('readonly').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([...this.mem])}catch{res([...this.mem])}})}
- put(item){if(!this.db){const i=this.mem.findIndex(m=>m.id===item.id);i<0?this.mem.push(item):this.mem[i]=item;return Promise.resolve()}return new Promise(res=>{try{const q=this.tx('readwrite').put(item);q.onsuccess=q.onerror=()=>res()}catch{this.db=null;this.put(item).then(res)}})}
- del(id){if(!this.db){this.mem=this.mem.filter(m=>m.id!==id);return Promise.resolve()}return new Promise(res=>{try{const q=this.tx('readwrite').delete(id);q.onsuccess=q.onerror=()=>res()}catch{res()}})}
-}
+
 
 export class PhotoAlbum{
  constructor(W){
-  this.W=W;this.store=new Store();this.items=[];this.filter='natural';this.recording=null;this.grid=false;this.on=false;
+  this.W=W;this.store=new Store();try{const m=+localStorage.getItem('gta-album-budget-mb');if([64,128,256,512,1024].includes(m))this.store.budget=m*1048576;}catch{}this.items=[];this.filter='natural';this.recording=null;this.grid=false;this.on=false;
   if(!document.getElementById('pm-css')){const l=$('link');l.id='pm-css';l.rel='stylesheet';l.href=CSS;document.head.append(l)}
   setInterval(()=>{const t=document.querySelector('.location-banner-title')?.textContent.trim();if(t)this.lastPlace=t},1000);this.buildUi();this.store.ready.then(()=>this.reload());
   window.addEventListener('gta-photo',e=>this.setPhoto(!!e.detail?.on));
@@ -55,7 +52,7 @@ export class PhotoAlbum{
    </div>
    <p class="pm-hint">左键环绕 · 右键平移 · 滚轮推拉 · 右上角可调镜头 &nbsp;|&nbsp; 游戏中 F10 快拍 · F9 录像</p>`;
   document.body.append(ui);
-  const q=s=>ui.querySelector(s);this.q=q;this.camera=this.W.living.photoCamera=new PhotoCamera(this.W,ui);
+  const q=s=>ui.querySelector(s);this.q=q;this.camera=this.W.living.photoCamera=new PhotoCamera(this.W,ui);installPhotoActor(this.W.living,ui);
   q('.pm-exit').onclick=()=>this.W.living?.togglePhoto();
   q('.pm-shutter').onclick=()=>this.shoot();
   q('.pm-filter').onclick=()=>this.cycleFilter();
@@ -111,36 +108,32 @@ export class PhotoAlbum{
    this.shutterSound();this.flash();
    const ctxInfo=this.context(),canvas=await this.W.captureFrame(()=>this.snapshotCanvas()),blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.9)),th=document.createElement('canvas'),ts=Math.min(1,520/canvas.width);th.width=Math.round(canvas.width*ts);th.height=Math.round(canvas.height*ts);th.getContext('2d').drawImage(canvas,0,0,th.width,th.height);
    const item=await this.save({type:'photo',blob,thumb:th.toDataURL('image/jpeg',.82),filter:this.on?this.filter:'natural',...ctxInfo});
-   this.reveal(item);
+   if(item?.saved!==false)this.reveal(item);
   }catch(e){console.warn('photo failed',e)}finally{setTimeout(()=>this.busy=false,450)}
  }
  async save(item){
   const serial=(this.items.reduce((m,i)=>Math.max(m,i.serial||0),0))+1;item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),serial,fav:false,...item};
-  this.items.unshift(item);const extra=this.items.filter(i=>!i.fav).slice(80);for(const e of extra){this.items=this.items.filter(i=>i.id!==e.id);this.store.del(e.id)}
-  await this.store.put(item);this.refreshBadge();return item;
+  window.dispatchEvent(new CustomEvent('gta-photo-captured',{detail:{type:item.type,camera:this.W.camera.position.toArray(),direction:this.W.camera.getWorldDirection(new this.W.THREE.Vector3()).toArray()}}));
+  try{const result=await this.store.put(item);item=result.item;if(!result.duplicate)this.items.unshift(item);this.refreshBadge();if(!result.persistent)this.toast('当前相册仅保存在内存，请及时导出原件。');window.dispatchEvent(new CustomEvent('gta-photo-saved',{detail:{item,position:globalThis.game?.player?.pos?.toArray(),camera:this.W.camera.position.toArray(),target:this.W.living.bridge.controls.target.toArray()}}));return item;}
+  catch(error){this.lastSaveError=error.message;this.toast(error instanceof AlbumBudgetError?'相册预算已满，本次原件将下载；请在相册导出/清理或调整预算。':'相册保存失败，本次原件将下载，请检查存储空间。');this.download(item.blob,'gta-london-unsaved-'+item.id+(item.type==='clip'?(item.blob.type.includes('mp4')?'.mp4':'.webm'):'.jpg'));return {...item,saved:false};}
  }
  // ---------- clips ----------
  async startClip(){
-  if(this.recording||this.clipStarting||typeof MediaRecorder==='undefined'){if(typeof MediaRecorder==='undefined')this.toast('此浏览器不支持录像');return}
-  this.clipStarting=true;const src=this.W.renderer.domElement,video=document.createElement('canvas');video.width=src.width;video.height=src.height;const videoCtx=video.getContext('2d');let stream;try{stream=video.captureStream(0)}catch{this.clipStarting=false;this.toast('此浏览器不支持录像');return}
-  if(!stream.getVideoTracks()[0]?.requestFrame){stream.getTracks().forEach(t=>t.stop());stream=video.captureStream(30)}
-  const type=['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported?.(t))||'';
-  let rec;try{rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:8e6}:undefined)}catch{stream.getTracks().forEach(t=>t.stop());this.clipStarting=false;this.toast('此浏览器不支持该录像格式');return}
-  const chunks=[],ctxInfo=this.context();let start=0;
-  let thumbC;try{thumbC=await this.W.captureFrame(()=>{videoCtx.drawImage(src,0,0);return this.snapshotCanvas(520)});}catch{stream.getTracks().forEach(t=>t.stop());this.clipStarting=false;this.toast('画面暂不可用，请重试');return}
-  rec.ondataavailable=e=>e.data?.size&&chunks.push(e.data);
-  rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(this.recTimer);this.setRecUi(false);const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});this.recording=null;const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this._autoRot!==undefined){ctrl.autoRotate=this._autoRot;ctrl.autoRotateSpeed=this._autoSpeed;this._autoRot=undefined}
-   if(blob.size<2000){this.toast('未捕获到视频画面，请重试');return}const item=await this.save({type:'clip',blob,thumb:thumbC.toDataURL('image/jpeg',.82),filter:'natural',duration:Math.round((performance.now()-start)/1000),...ctxInfo,tags:['短片',...ctxInfo.tags].slice(0,4)});this.reveal(item)};
-  this.recording=rec;this.clipStarting=false;
-  // Retain each rendered frame in a 2D surface. Direct capture of an unpreserved
-  // WebGL back buffer can yield an empty clip on desktop GPU drivers.
-  const track=stream.getVideoTracks()[0];let copiedAt=0;
-  const copy=()=>{if(this.recording!==rec||rec.state!=='recording')return;
-   this.W.captureFrame(canvas=>{if(this.recording!==rec||rec.state!=='recording')return;const now=performance.now();if(now-copiedAt<1000/30)return;copiedAt=now;videoCtx.drawImage(canvas,0,0,video.width,video.height);track?.requestFrame?.()}).then(copy,()=>this.stopClip())};
-  rec.onerror=()=>{this.toast('录像发生错误，请重试');this.stopClip()};
-  try{rec.start(250);start=performance.now()}catch{stream.getTracks().forEach(t=>t.stop());this.recording=null;this.toast('此浏览器无法启动录像');return}this.setRecUi(true);copy();
-  const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this.on&&this.camera.settings.recordOrbit){this._autoRot=ctrl.autoRotate;this._autoSpeed=ctrl.autoRotateSpeed;ctrl.autoRotate=true;ctrl.autoRotateSpeed=.65}
-  this.recTimer=setInterval(()=>{const s=(performance.now()-start)/1000;const t=`${pad(Math.floor(s/60),2)}:${pad(Math.floor(s%60),2)}`;this.q('.pm-rec output').textContent=t;this.live.querySelector('output').textContent=t;this.q('.pm-clip').style.setProperty('--prog',Math.min(100,s/15*100).toFixed(1)+'%');if(s>=15)this.stopClip()},200);
+  if(this.recording||this.clipStarting)return;
+  if(this.on&&!this.W.living.interiors?.active)this.W.living.setPhotoActor?.(true);
+  this.clipStarting=true;const src=this.W.renderer.domElement,video=document.createElement('canvas');video.width=src.width;video.height=src.height;
+  const ctx=video.getContext('2d',{alpha:false}),info=this.context(),diagnostics=this.lastRecording={frames:0,chunks:0,bytes:0,width:video.width,height:video.height};
+  let rec,thumb,start=0,lastFrame=-Infinity,finished=false;
+  const cleanup=()=>{clearInterval(this.recTimer);this.recording=null;this.setRecUi(false);const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this._autoRot!==undefined){ctrl.autoRotate=this._autoRot;ctrl.autoRotateSpeed=this._autoSpeed;this._autoRot=undefined;}};
+  const fail=error=>{if(finished)return;finished=true;diagnostics.error=error?.message||String(error);try{rec?.stop();}catch{}cleanup();this.toast('录像失败：'+diagnostics.error);};
+  try{
+   thumb=await this.W.captureFrame(canvas=>{ctx.drawImage(canvas,0,0);return this.snapshotCanvas(520).toDataURL('image/jpeg',.82);});
+   rec=await createCanvasRecorder(video,diagnostics,async blob=>{if(finished)return;finished=true;diagnostics.finalBytes=blob.size;cleanup();if(blob.size<2000){diagnostics.error='empty-video';this.toast('未捕获到视频画面，请重试');return;}const item=await this.save({type:'clip',blob,thumb,filter:'natural',duration:Math.round((performance.now()-start)/1000),...info,tags:['短片',...info.tags].slice(0,4)});if(item.saved!==false)this.reveal(item);},fail);
+   this.recording=rec;start=performance.now();this.setRecUi(true);
+   const copy=()=>{if(this.recording!==rec||rec.state!=='recording')return;this.W.captureFrame(canvas=>{if(this.recording!==rec||rec.state!=='recording')return;const now=performance.now();if(now-lastFrame<1000/30)return;lastFrame=now;ctx.drawImage(canvas,0,0,video.width,video.height);rec.frame(now-start);diagnostics.frames++;}).then(copy,fail);};copy();
+   const ctrl=this.W.living?.bridge?.controls;if(ctrl&&this.on&&!this.W.living.photoActor&&this.camera.settings.recordOrbit){this._autoRot=ctrl.autoRotate;this._autoSpeed=ctrl.autoRotateSpeed;ctrl.autoRotate=true;ctrl.autoRotateSpeed=.65;}
+   this.recTimer=setInterval(()=>{const seconds=(performance.now()-start)/1000,t=`${pad(Math.floor(seconds/60),2)}:${pad(Math.floor(seconds%60),2)}`;this.q('.pm-rec output').textContent=t;this.live.querySelector('output').textContent=t;this.q('.pm-clip').style.setProperty('--prog',Math.min(100,seconds/15*100).toFixed(1)+'%');if(seconds>=15)this.stopClip();},200);
+  }catch(error){fail(error);}finally{this.clipStarting=false;}
  }
  stopClip(){try{this.recording?.state!=='inactive'&&this.recording?.stop()}catch{}}
  setRecUi(on){this.q('.pm-rec').hidden=!on;this.ui.classList.toggle('recording',on);this.live.hidden=!on||this.on;this.q('.pm-clip b').textContent=on?'停止':'录像';if(!on)this.q('.pm-clip').style.setProperty('--prog','0%')}
@@ -175,7 +168,7 @@ export class PhotoAlbum{
  openAlbum(){
   if(this.recording)return;this.album.hidden=false;document.body.classList.add('pm-album-open');document.exitPointerLock?.();this.tab=this.tab||'all';this.renderAlbum();this.album.querySelector('.pm-close')?.focus();
  }
- closeAlbum(){this.album.hidden=true;document.body.classList.remove('pm-album-open')}
+ closeAlbum(){for(const v of this.album.querySelectorAll('video')){v.pause();if(v.src.startsWith('blob:'))URL.revokeObjectURL(v.src);}this.album.hidden=true;document.body.classList.remove('pm-album-open')}
  renderAlbum(){
   const a=this.album,items=this.items,counts=RARITY.map((r,i)=>items.filter(x=>(x.rarity||0)===i).length),tab=this.tab;
   const list=items.filter(i=>tab==='all'||(tab==='photo'&&i.type==='photo')||(tab==='clip'&&i.type==='clip')||(tab==='fav'&&i.fav));
@@ -183,17 +176,18 @@ export class PhotoAlbum{
    <nav class="pm-tabs" role="tablist">${[['all','全部'],['photo','照片'],['clip','短片'],['fav','收藏']].map(([k,t])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${t}</button>`).join('')}</nav><button class="pm-close" type="button" aria-label="关闭">×</button></header>
    <div class="pm-cards">${list.length?'':`<div class="pm-empty"><b>还没有作品</b><span>进入摄影模式（F8）拍照 / 录像，或游戏中按 F10 快拍、F9 录像。<br>夜景、雨天、爆炸、直升机入镜都能提升卡片稀有度。</span></div>`}</div></div>`;
   const wrap=a.querySelector('.pm-cards');list.forEach((it,i)=>{const c=this.cardEl(it);c.style.setProperty('--i',i);c.onclick=()=>this.view(it);c.onkeydown=e=>{if(e.key==='Enter')this.view(it)};wrap.append(c)});
+  installAlbumManagement(this,list);
   a.querySelectorAll('.pm-tabs button').forEach(b=>b.onclick=()=>{this.tab=b.dataset.tab;this.renderAlbum()});a.querySelector('.pm-close').onclick=()=>this.closeAlbum();
  }
  view(item){
   const a=this.album,list=this.items.filter(i=>this.tab==='all'||(this.tab==='photo'&&i.type==='photo')||(this.tab==='clip'&&i.type==='clip')||(this.tab==='fav'&&i.fav));let idx=Math.max(0,list.findIndex(i=>i.id===item.id));
   const v=$('div','pm-view');a.append(v);
-  const draw=()=>{const it=list[idx];if(!it){v.remove();this.renderAlbum();return}v.innerHTML='';
+  const cleanupVideo=()=>{for(const video of v.querySelectorAll('video')){video.pause();if(video.src.startsWith('blob:'))URL.revokeObjectURL(video.src);}};const draw=()=>{cleanupVideo();const it=list[idx];if(!it){v.remove();this.renderAlbum();return}v.innerHTML='';
    const card=this.cardEl(it,{big:true});card.classList.add('pm-hero');
    const bar=$('div','pm-actions',`<button data-a="prev" aria-label="上一张">‹</button><button data-a="fav">${it.fav?'♥ 已收藏':'♡ 收藏'}</button><button data-a="card">保存卡片</button><button data-a="orig">${it.type==='clip'?'保存视频':'保存原图'}</button>${it.type==='clip'?'<button data-a="play">▶ 播放</button>':''}<button data-a="del" class="danger">删除</button><button data-a="next" aria-label="下一张">›</button><button data-a="back">返回</button>`);
    v.append(card,bar);
    bar.onclick=async e=>{const k=e.target.closest('button')?.dataset.a;if(!k)return;
-    if(k==='prev'){idx=(idx-1+list.length)%list.length;draw()}else if(k==='next'){idx=(idx+1)%list.length;draw()}else if(k==='back'){v.remove();this.renderAlbum()}
+    if(k==='prev'){idx=(idx-1+list.length)%list.length;draw()}else if(k==='next'){idx=(idx+1)%list.length;draw()}else if(k==='back'){cleanupVideo();v.remove();this.renderAlbum()}
     else if(k==='fav'){it.fav=!it.fav;await this.store.put(it);draw()}
     else if(k==='del'){if(!confirm('删除这张作品？'))return;await this.store.del(it.id);this.items=this.items.filter(x=>x.id!==it.id);list.splice(idx,1);idx=Math.min(idx,list.length-1);this.refreshBadge();draw()}
     else if(k==='orig'){this.download(it.blob,`gta-london-${pad(it.serial)}.${it.type==='clip'?(String(it.blob.type).includes('mp4')?'mp4':'webm'):'jpg'}`)}
@@ -208,7 +202,7 @@ export class PhotoAlbum{
   const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0b1422');bg.addColorStop(.55,'#101c30');bg.addColorStop(1,'#070b13');x.fillStyle=bg;x.fillRect(0,0,W,H);
   x.strokeStyle=col;x.lineWidth=6;x.strokeRect(18,18,W-36,H-36);x.lineWidth=1.5;x.strokeRect(34,34,W-68,H-68);
   x.fillStyle=col;x.font='600 26px "Cinzel","Times New Roman",serif';x.textBaseline='alphabetic';x.fillText('GTA LONDON',64,86);x.textAlign='right';x.fillText('No.'+pad(item.serial||0),W-64,86);x.textAlign='left';
-  const img=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=item.type==='clip'?item.thumb:URL.createObjectURL(item.blob)});
+  const imageUrl=item.type==='clip'?item.thumb:URL.createObjectURL(item.blob);const img=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=imageUrl});if(item.type!=='clip')URL.revokeObjectURL(imageUrl);
   const px=64,py=112,pw=W-128,ph=700;x.save();x.beginPath();x.rect(px,py,pw,ph);x.clip();if(img){const s=Math.max(pw/img.width,ph/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,px+(pw-w)/2,py+(ph-h)/2,w,h)}x.restore();x.strokeStyle=col+'aa';x.lineWidth=2;x.strokeRect(px,py,pw,ph);
   const g=x.createLinearGradient(0,py+ph-220,0,py+ph);g.addColorStop(0,'rgba(7,11,19,0)');g.addColorStop(1,'rgba(7,11,19,.85)');x.fillStyle=g;x.fillRect(px,py+ph-220,pw,220);
   x.fillStyle='#f4e7c2';x.font='700 52px "Cinzel","Noto Serif SC","Songti SC",serif';x.fillText(L10(item.title||'London'),64,py+ph+82);

@@ -36,16 +36,16 @@ export class ExperienceUI{
   root.addEventListener('click',e=>{const w=e.target.closest('[data-weapon]');if(w){W.living?.resetAim?.();inventory.equip(w.dataset.weapon);this.refreshWheel();if(this.sidebarOpen)this.sidebar(false);return}const b=e.target.closest('[data-action]');if(b?.dataset.action==='weapons'){this.sidebar(!this.sidebarOpen);return;}if(b)this.action(b.dataset.action)});
   addEventListener('keydown',e=>{
    if(document.querySelector('#loading')||document.querySelector('#wardrobe-frame')){if(e.code==='Escape'){const back=document.querySelector('#arrival-study button');if(back){e.preventDefault();back.click()}}e.stopImmediatePropagation();return;}
-   if(e.code==='F1'&&!e.repeat&&!W.living?.photo&&!this.wheelOpen&&!document.querySelector('#room-dialog')?.open){e.preventDefault();e.stopImmediatePropagation();this.action('guide');return;}
+   if(e.code==='F1'&&!e.repeat&&(!W.living?.photo||W.living?.photoActor)&&!this.wheelOpen&&!document.querySelector('#room-dialog')?.open){e.preventDefault();e.stopImmediatePropagation();this.action('guide');return;}
    if(document.body.classList.contains('ex-map-open')){
     if(['Escape','KeyN'].includes(e.code)){e.preventDefault();if(!e.repeat)this.map(false)}
     e.stopImmediatePropagation();return;
    }
    const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);if(typing){if(this.menuOpen&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();this.menu(false)}return;}
    if(document.querySelector('#room-dialog')?.open&&e.code!=='Escape'){e.stopImmediatePropagation();return;}
-   if(e.code==='KeyI'&&!e.repeat&&!W.living?.photo){e.preventDefault();e.stopImmediatePropagation();this.sidebar(!this.sidebarOpen);return;}
+   if(e.code==='KeyI'&&!e.repeat&&(!W.living?.photo||W.living?.photoActor)){e.preventDefault();e.stopImmediatePropagation();this.sidebar(!this.sidebarOpen);return;}
    if(this.sidebarOpen){if(e.code==='Escape'){this.sidebar(false);e.preventDefault();}e.stopImmediatePropagation();return;}
-   if(e.code==='Tab'&&!this.menuOpen){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!this.menuOpen&&!W.living?.photo)this.wheel(true);return}
+   if(e.code==='Tab'&&!this.menuOpen){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!this.menuOpen&&(!W.living?.photo||W.living?.photoActor))this.wheel(true);return}
    if(this.wheelOpen&&/^Digit[1-7]$/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();inventory.equip(Object.keys(WEAPONS)[+e.code.slice(-1)-1]);this.refreshWheel();return}
    if(e.code==='Escape'&&document.querySelector('#room-dialog')?.open){e.preventDefault();e.stopImmediatePropagation();W.living.interiors.choose('close');return;}
    // Photo dialogs own Escape before the world menu/photo toggle handles it.

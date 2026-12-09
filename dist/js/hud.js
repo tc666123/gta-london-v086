@@ -63,9 +63,15 @@ export function setJoinOverlay(visible, text) {
 }
 
 const mapBackgrounds=new WeakMap();
+const mapFrames=new WeakMap();
 export function drawMultiMinimap(mmCtx, mapBg, RH, players, mode, controls, camera) {
   const S = 440;
-  if(mapBackgrounds.get(mmCtx)!==mapBg){mmCtx.canvas.style.backgroundImage='url('+mapBg.toDataURL()+')';mmCtx.canvas.style.backgroundSize='100% 100%';mapBackgrounds.set(mmCtx,mapBg);}
+  const backgroundChanged=mapBackgrounds.get(mmCtx)!==mapBg;
+  if(backgroundChanged){mmCtx.canvas.style.backgroundImage='url('+mapBg.toDataURL()+')';mmCtx.canvas.style.backgroundSize='100% 100%';mapBackgrounds.set(mmCtx,mapBg);}
+  // Do not repaint the same 2D canvas while the camera/actors stand still. No UI cadence or world detail is reduced.
+  camera.getWorldDirection(_dir);const mapPosition=mode==='orbit'?controls.target:camera.position;
+  const signature=mode+':'+RH+':'+(mode==='walk'&&players.length?players.map(p=>[p.pos.x,p.pos.z,p.yaw,p.colour].join(',')).join(';'):[mapPosition.x,mapPosition.z,_dir.x,_dir.z].join(','));
+  if(!backgroundChanged&&mapFrames.get(mmCtx)===signature)return;mapFrames.set(mmCtx,signature);
   mmCtx.clearRect(0,0,S,S);
   const W = (v) => ((v / RH + 1) / 2) * S;
 

@@ -8,7 +8,7 @@ test('downloaded CC0 cafe models have all referenced geometry and PBR images on 
  }
 });
 test('all updated presentation entry modules invalidate the previous cached import chain',()=>{
- const index=read('index.html');for(const file of ['cinematic-loading.mjs','title-menu.mjs','mobile-controls.mjs','living.mjs','interiors.mjs'])assert(index.includes(`${file}?v=0899`),file);
- assert(read('living/living.mjs').includes('experience-ui.mjs?v=0899'));
+ const index=read('index.html');for(const [file,version] of Object.entries({'cinematic-loading.mjs':'0899','title-menu.mjs':'0899','mobile-controls.mjs':'0900','living.mjs':'0900','interiors.mjs':'0900'}))assert(index.includes(`${file}?v=${version}`),file);
+ assert(read('living/living.mjs').includes('experience-ui.mjs?v=0900'));
  const urls=['cinematic-loading','title-menu','mobile-controls','experience-ui'].map(id=>read(`living/${id}.mjs`).match(/from ['"]([^'"]*sacred-experience.mjs[^'"]*)/)[1]);assert.equal(new Set(urls).size,1);
 });

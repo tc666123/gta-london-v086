@@ -53,7 +53,7 @@ export class KeyboardMouseSource {
     this.el = domElement;
 
     addEventListener('keydown', (e) => {
-      if(window.CityWorld?.living?.photo)return;
+      if(window.CityWorld?.living?.photo&&!window.CityWorld?.living?.photoActor)return;
       this.keys[e.code] = true;
       if (e.code === 'Space') {
         e.preventDefault();
@@ -67,7 +67,7 @@ export class KeyboardMouseSource {
     });
     addEventListener('blur', () => this.reset());
     this.el.addEventListener('mousedown', () => {
-      if(window.CityWorld?.living?.photo)return;
+      if(window.CityWorld?.living?.photo&&!window.CityWorld?.living?.photoActor)return;
       if(window.CityWorld?.living?.context&&!['ON_FOOT','AIMING','INTERIOR','OBSERVE'].includes(window.CityWorld.living.context()))return;
       const m = this.getMode();
       if (m === 'walk' || m === 'fly') {
@@ -84,7 +84,7 @@ export class KeyboardMouseSource {
       this.dragging = false;
     });
     addEventListener('mousemove', (e) => {
-      if(window.CityWorld?.living?.photo)return;
+      if(window.CityWorld?.living?.photo&&!window.CityWorld?.living?.photoActor)return;
       const m = this.getMode();
       if (m !== 'walk' && m !== 'fly') return;
       if (document.pointerLockElement === this.el || this.dragging) {
