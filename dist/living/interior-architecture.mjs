@@ -40,7 +40,7 @@ export function finishRoomArchitecture(room,{wood,plaster}){
 }
 // Merge only static opaque meshes. Keep actors, instancing, glass, portals and future interaction FX independent.
 export function batchRoomStatic(room){
- if(room.staticBatched)return;room.staticBatched=true;room.scene.updateMatrixWorld(true);const ignored=new Set();room.npc?.traverse(o=>ignored.add(o));room.exitPortal?.root.traverse(o=>ignored.add(o));const batches=new Map(),remove=[];
+ if(room.staticBatched)return;room.staticBatched=true;room.scene.updateMatrixWorld(true);const ignored=new Set();room.npc?.traverse(o=>ignored.add(o));room.world?.living?.avatar?.root.traverse(o=>ignored.add(o));room.exitPortal?.root.traverse(o=>ignored.add(o));const batches=new Map(),remove=[];
  room.scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||ignored.has(o)||!o.visible||Array.isArray(o.material)||o.material.transparent||o.geometry.morphAttributes.position?.length)return;
   const attrs=Object.keys(o.geometry.attributes).sort().join('|'),key=o.material.uuid+'|'+attrs+'|'+!!o.geometry.index+'|'+o.castShadow;let entry=batches.get(key);if(!entry)batches.set(key,entry={material:o.material,cast:o.castShadow,receive:o.receiveShadow,geometries:[],objects:[]});entry.objects.push(o);
  });

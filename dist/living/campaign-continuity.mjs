@@ -2,7 +2,7 @@ import * as T from 'three';
 import {CampaignGuidance,currentStoryBindings} from './campaign-guidance.mjs?v=0921';
 import {EvidenceWorkbench,createEvidencePlaque} from './covenant-evidence.mjs?v=0920';
 import {CampaignScenes} from './campaign-scenes.mjs?v=0920';
-import {CampaignCamera} from './campaign-camera.mjs?v=0920';
+import {CampaignCamera} from './campaign-camera.mjs?v=0931';
 import {CARE_DIALOGUE,FILM_DIALOGUE,NARRATIVE_REACTIONS,PEOPLE,DIALOGUE} from './covenant-script.mjs?v=0920';
 import {CAB_FOLLOWUP} from './night-cab.mjs?v=0920';
 import {createStoryPerson} from './story-characters.mjs?v=0920';

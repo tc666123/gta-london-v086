@@ -1,3 +1,9 @@
+# GTA London 0.9.3.1
+
+[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0931&lang=zh)
+
+Fixes the multi-second NPC camera freeze with bone proxies and lossless static BVH, prepares interiors before returning control, supports safe cancellation and caches repeat entries. Original hero assets, textures, rendering resolution and per-frame shadows retained. [Measurements and limits](docs/PERFORMANCE-0931.md).
+
 # GTA London 0.9.3
 
 [Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0930&lang=zh)

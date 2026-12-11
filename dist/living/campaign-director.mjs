@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {installCampaignContinuity} from './campaign-continuity.mjs?v=0921';
+import {installCampaignContinuity} from './campaign-continuity.mjs?v=0931';
 import {EVIDENCE,PEOPLE,SPOTS,FICTION_NOTICE,CAMPAIGN_TITLE} from './covenant-script.mjs?v=0920';
 import {CovenantEffects,storyChime} from './covenant-effects.mjs?v=0920';
 import {createStoryPerson} from './story-characters.mjs?v=0920';

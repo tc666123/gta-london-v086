@@ -1,7 +1,7 @@
 {
-  "version": "0.9.3",
+  "version": "0.9.3.1",
   "date": "2026-12-11",
-  "base": "256caaa",
+  "base": "9620e14",
   "changes": [
     "arc-light-sword-trail-organic",
     "blade-ribbon-catmull-rom",
@@ -47,6 +47,12 @@
     "wall-limited-camera-and-local-indoor-photo",
     "Westminster-south-stairs-and-arch",
     "landscape-first-touch-controls-and-compact-HUD",
-    "subtitle-marker-layout-avoidance"
-  ]
+    "subtitle-marker-layout-avoidance",
+    "bone-proxy-and-lossless-BVH-dialogue-camera",
+    "prepared-cancellable-interior-entry-and-shader-warmup",
+    "yielded-frustum-culled-city-window-capture",
+    "suspend-unseen-exterior-crowd-and-traffic-indoors",
+    "skip-hidden-legacy-minimap-work"
+  ],
+  "build": "0931"
 }

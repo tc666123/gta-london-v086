@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {skinnedOcclusionBoxes,accelerateCameraMesh} from './camera-occlusion.mjs?v=0931';
 
 const UP=new T.Vector3(0,1,0);
 const ignored=/halo|portal|ribbon|spark|particle|vfx|daylight|window view|exterior daylight|glaz|glass|covenant mark/i;
@@ -13,7 +14,7 @@ function inTree(object,root){for(let p=object;p;p=p.parent)if(p===root)return tr
 export class CampaignCamera{
  constructor(W,{resolveActor=()=>null,onFrame=()=>{}}={}){
   this.W=W;this.resolveActor=resolveActor;this.onFrame=onFrame;this.active=false;this.speaker=null;this.shot=null;this.raf=null;this.serial=0;this.lastTime=0;
-  this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;this.ray=new T.Raycaster();this.ray.near=.025;this.direction=new T.Vector3();this.result=[];this.scratch=new T.Vector3();this.matrix=new T.Matrix4();this.probe=W.camera.clone(false);this.diagnostics={reason:'idle',focuses:0};
+  this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;this.ray=new T.Raycaster();this.ray.firstHitOnly=true;this.ray.near=.025;this.direction=new T.Vector3();this.result=[];this.scratch=new T.Vector3();this.matrix=new T.Matrix4();this.probe=W.camera.clone(false);this.diagnostics={reason:'idle',focuses:0};
  }
  get scene(){return this.W.living?.interiors?.active?.scene||this.W.scene;}
  start(){
@@ -28,14 +29,14 @@ export class CampaignCamera{
   const objects=[];scene.updateMatrixWorld(true);scene.traverse(o=>{
    if(!o.isMesh||!o.geometry||inTree(o,actor)||!present(o,scene))return;
    const materials=Array.isArray(o.material)?o.material:[o.material];if(materials.every(m=>!m||m.visible===false||m.transparent||m.opacity<.7||ignored.test(m.name)))return;
-   if(ignored.test(o.name))return;let box;
+   if(ignored.test(o.name))return;if(o.isSkinnedMesh){for(const box of skinnedOcclusionBoxes(o))if(box.distanceToPoint(aim)<=reach)objects.push(box.clone());return;}let box;
    if(o.isInstancedMesh&&o.computeBoundingBox){if(!o.boundingBox)o.computeBoundingBox();box=o.boundingBox?.clone();}
    else{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();box=o.geometry.boundingBox?.clone();}
-   if(!box)return;box.applyMatrix4(o.matrixWorld);if(box.distanceToPoint(aim)>reach)return;objects.push(o);
+   if(!box)return;box.applyMatrix4(o.matrixWorld);if(box.distanceToPoint(aim)>reach)return;accelerateCameraMesh(o);objects.push(o);
   });return objects;
  }
  clear(from,to,objects){
-  const distance=from.distanceTo(to);if(distance<.07)return true;this.direction.subVectors(to,from).normalize();this.ray.set(from,this.direction);this.ray.far=Math.max(.026,distance-.065);this.result.length=0;this.ray.intersectObjects(objects,false,this.result);return !this.result.length;
+  const distance=from.distanceTo(to);if(distance<.07)return true;this.direction.subVectors(to,from).normalize();this.ray.set(from,this.direction);this.ray.far=Math.max(.026,distance-.065);this.result.length=0;for(const object of objects){if(object.isBox3){const hit=this.ray.ray.intersectBox(object,this.scratch);if(hit&&hit.distanceTo(from)<this.ray.far)return false;}else{this.ray.intersectObject(object,false,this.result);if(this.result.length)return false;}}return true;
  }
  framed(position,aim,head,top,fov){
   const c=this.probe;c.position.copy(position);c.up.copy(UP);c.lookAt(aim);c.fov=fov;c.zoom=1;c.aspect=this.W.camera.aspect;c.updateProjectionMatrix();c.updateMatrixWorld(true);

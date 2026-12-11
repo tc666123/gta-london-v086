@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {prepareActorOcclusion} from './camera-occlusion.mjs?v=0931';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export function cameraRoomFraction(start,end,blocks,bounds,radius=.2){
  const blocked=(x,z)=>x<bounds.minX+radius||x>bounds.maxX-radius||z<bounds.minZ+radius||z>bounds.maxZ-radius||blocks.some(b=>x>b.x-b.w/2-radius&&x<b.x+b.w/2+radius&&z>b.z-b.d/2-radius&&z<b.z+b.d/2+radius);
@@ -6,7 +7,7 @@ export function cameraRoomFraction(start,end,blocks,bounds,radius=.2){
 }
 export function installInteriorView(I){return I.viewController=new InteriorView(I);}
 class InteriorView{
- constructor(I){this.I=I;this.W=I.W;this.L=I.W.living;try{this.mode=localStorage.getItem('gta-interior-view')==='first'?'first':'third';}catch{this.mode='third';}this.position=new T.Vector3();this.target=new T.Vector3();this.desired=new T.Vector3();this.lastPlayer=new T.Vector3();this.cameraPosition=new T.Vector3();this.room=null;this.active=false;
+ constructor(I){this.I=I;this.W=I.W;this.L=I.W.living;prepareActorOcclusion(this.L.avatar?.root);try{this.mode=localStorage.getItem('gta-interior-view')==='first'?'first':'third';}catch{this.mode='third';}this.position=new T.Vector3();this.target=new T.Vector3();this.desired=new T.Vector3();this.lastPlayer=new T.Vector3();this.cameraPosition=new T.Vector3();this.room=null;this.active=false;
   this.button=document.createElement('button');this.button.id='interior-view-toggle';this.button.type='button';this.button.hidden=true;this.button.dataset.noI18n='';this.button.onclick=()=>this.toggle();document.body.append(this.button);
   this.fade=document.createElement('div');this.fade.id='interior-transition';this.fade.setAttribute('aria-hidden','true');document.body.append(this.fade);
   const update=I.update.bind(I);I.update=dt=>{update(dt);this.update(dt);};const exit=I.exit.bind(I);I.exit=()=>{const room=I.active;this.leave();exit();if(room)this.transition();};

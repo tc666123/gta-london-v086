@@ -1,5 +1,5 @@
-import {installCityWindowView} from './interior-window-view.mjs?v=0930';
-import {finishRoomArchitecture,batchRoomStatic} from './interior-architecture.mjs?v=0910';
+import {installCityWindowView} from './interior-window-view.mjs?v=0931';
+import {finishRoomArchitecture,batchRoomStatic} from './interior-architecture.mjs?v=0931';
 import {createStoryPerson} from './story-characters.mjs?v=0920';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -10,7 +10,8 @@ let bundle;
 const load=()=>bundle??=Promise.all([
  ...['croissant','potted_plant_01','CoffeeCart_01'].map(id=>new GLTFLoader().loadAsync(new URL(`${id}/${id}.gltf`,base).href).then(g=>g.scene)),
  ...['wood_floor','painted_plaster_wall'].map(async id=>{const maps=await Promise.all(['diff','nor_gl','rough'].map(k=>new T.TextureLoader().loadAsync(new URL(`${id}/${k}.jpg`,base).href)));for(const [i,t]of maps.entries()){t.colorSpace=i===0?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;}return maps;})
-]);
+]).catch(error=>{bundle=null;throw error;});
+export function preloadInteriorAssets(){return load();}
 function mapsFor(maps,x,y){return maps.map(t=>{const c=t.clone();c.repeat.set(x,y);c.needsUpdate=true;return c;});}
 function surface(color,maps,x=1,y=1){const [map,normalMap,roughnessMap]=mapsFor(maps,x,y);return new T.MeshStandardMaterial({color,map,normalMap,roughnessMap,normalScale:new T.Vector2(.35,.35),roughness:.85,envMapIntensity:.55});}
 function place(group,asset,x,y,z,height,yaw=0){const obj=asset.clone(true),b=new T.Box3().setFromObject(obj),size=b.getSize(new T.Vector3()),mid=b.getCenter(new T.Vector3()),s=height/size.y;const wrap=new T.Group();obj.scale.setScalar(s);obj.position.set(-mid.x*s,-b.min.y*s,-mid.z*s);wrap.add(obj);wrap.position.set(x,y,z);wrap.rotation.y=yaw;obj.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material.envMapIntensity=.55;}});group.add(wrap);return wrap;}
@@ -63,5 +64,5 @@ export async function refineInterior(room,renderer,camera){
  }
  // A sign inside the room must not tell the player to enter the same room again.
  for(const mesh of room.scene.children){if(mesh.isMesh&&mesh.geometry.type==='PlaneGeometry'&&mesh.geometry.parameters.width===4&&mesh.position.z< -5.8)mesh.removeFromParent();}
- room.scene.add(group);finishRoomArchitecture(room,{wood,plaster});if(room.id===0){try{const host=await createStoryPerson('nora');host.root.position.copy(room.npc.position);room.npc.removeFromParent();room.scene.add(host.root);room.npc=host.root;room.host=host;}catch(error){room.actorError=error.message;}}installCityWindowView(room,room.world);batchRoomStatic(room);await renderer.compileAsync(room.scene,camera);room.detailState='ready';return group;
+ room.scene.add(group);finishRoomArchitecture(room,{wood,plaster});if(room.id===0){try{const host=await createStoryPerson('nora');host.root.position.copy(room.npc.position);room.npc.removeFromParent();room.scene.add(host.root);room.npc=host.root;room.host=host;}catch(error){room.actorError=error.message;}}await installCityWindowView(room,room.world);batchRoomStatic(room);room.detailState='ready';return group;
 }

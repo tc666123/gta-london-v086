@@ -281,10 +281,10 @@ import {applyGeometryPlan,minimumHeight,installBlackfriars,installGeometryInspec
 import {installRiverFlow} from './living/river-flow.mjs?v=0900';
 import {VehicleAvatar} from './living/vehicle-avatar.mjs?v=0900';
 import {installFloatingStructures} from './living/floating-structures.mjs?v=0900';
-import {installInteriorView} from './living/interior-view.mjs?v=0930';
+import {installInteriorView} from './living/interior-view.mjs?v=0931';
 import {installJourneyHUD} from './living/journey-hud.mjs?v=0930';
-import {CampaignDirector} from './living/campaign-director.mjs?v=0930';
-import {registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0930';
+import {CampaignDirector} from './living/campaign-director.mjs?v=0931';
+import {registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0931';
 import {CovenantJournal} from './living/covenant-journal.mjs?v=0900';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
@@ -336,7 +336,7 @@ import { loadSettings, applyToSource } from './js/settings.js';
 import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs';
 import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
 import {Progress} from './living/progress.mjs?v=0920';
-import {Interiors} from './living/interiors.mjs?v=0930';
+import {Interiors} from './living/interiors.mjs?v=0931';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
 import {MeleeContactQueue} from './living/melee-contact.mjs?v=0894';
 import {GameEffects} from './living/effects.mjs?v=089p4';
@@ -2521,7 +2521,7 @@ function fitNear(){const n=mode==='walk'?0.12:(mode==='drive'||mode==='strand')?
 let updateCourt,shadowAt=-Infinity,shadowKey='';
 function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);renderer.info.reset();const elapsed=clk.getDelta();const realDt=Math.min(elapsed,0.1);const dt=((living?.photo&&!living?.photoActor)||living?.paused)?0:Math.min(elapsed,0.05);
   world.playing=timePlaying&&(!living?.photo||living?.photoActor)&&!living?.paused;world.timeScale=timeSpeed*60;world.update(((living?.photo&&!living?.photoActor)||living?.paused)?0:realDt);hours=world.hours;uWet.value=world.wetness;uPuddles.value=world.puddles;
-  living?.update(realDt,elapsed);uTime.value+=dt;frameNo++;
+  living?.update(realDt,elapsed);if(living?.interiors?.loading)return;uTime.value+=dt;frameNo++;
   lightTick+=realDt;if(lightTick>0.5){lightTick=0;document.getElementById('time').value=hours;updateLighting();}
   if(SIG_MATS){
     signalBanks.forEach((bank,axis)=>{const lamps=signalLampMask(lightAt(uTime.value,axis));bank.forEach((mat,i)=>mat.emissiveIntensity=lamps[i]?4:.045);});
@@ -2534,14 +2534,13 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
   if(living?.avatar){const fp=mode==='walk'&&player?.view?.firstPerson&&(!living.photo||living.photoActor)&&!living.interiors.active&&Players.players.length===1;
    living.avatar.viewRig.visible=!!fp;}
   if(split.on||Players.players.length>1)scannedTrees?.update(realDt,camera);
-  checkNearCar();
+  if(!living?.interiors?.active)checkNearCar();
   if((!living?.photo||living?.photoActor)&&!living?.paused){updateMissions(dt);
-  if(lifeRoot.visible)updateTraffic(dt);
-  updateLife(dt);updateInteractions(dt);}
+  if(!living?.interiors?.active){if(lifeRoot.visible)updateTraffic(dt);updateLife(dt);updateInteractions(dt);}}
   if((!living?.photo||living?.photoActor)&&!living?.paused)for(const fn of MOD_HOOKS)fn(dt);
   living?.vehicleAvatar?.update(dt,{mode,vehicle:mode==='drive'?DRIVE.group:mode==='strand'?car.mesh:null,kind:mode==='drive'?DRIVE.kind:'car',firstPerson:mode==='drive'?DRIVE.camMode===1:mode==='strand'&&driveCam.view==='cabin',speed:mode==='drive'?Math.hypot(DRIVE.vx,DRIVE.vz):mode==='strand'?car.speed:0});
   fitNear();if((split.on||mode==='walk'&&Players.players.length>1)&&living?.visibility?.enabled)living.visibility.setEnabled(false);
-  updateCourt?.(camera,world,living?.avatar?.root,uTime.value);
+  if(!living?.interiors?.active)updateCourt?.(camera,world,living?.avatar?.root,uTime.value);
   living?.locationBanner?.update(living.gps.position(),realDt,!intro&&inventory.alive&&!living.photo&&!living.paused&&!living.interiors?.active?(mode==='walk'&&player?.flight?'flight':mode):null);
   // Keep the shadow map between frames. A changed light, teleported camera or
   // split view forces a fresh pass, while nearby moving shadows update at 18 Hz.
@@ -2549,7 +2548,7 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
   const multiShadow=split.on||Players.players.length>1;
   sun.shadow.autoUpdate=multiShadow;sun.shadow.needsUpdate=multiShadow||keyShadow!==shadowKey||stamp-shadowAt>(living?.photo?200:55);
   if(sun.shadow.needsUpdate){shadowAt=stamp;shadowKey=keyShadow}
-  updateWeatherView(camera);
+  if(!living?.interiors?.active)updateWeatherView(camera);
   gradePass.uniforms.uTime.value=uTime.value;
   if((mode==='drive'||mode==='strand')&&(streetTick+=dt)>0.3){streetTick=0;const r=nearestRoad(camera.position.x,camera.position.z,26);const el=document.getElementById('street');if(r&&r.name){el.style.display='block';el.innerHTML=`${r.name}<small>${camera.position.z<riverZ(camera.position.x)?'WC2 · CITY OF WESTMINSTER':'SE1 · LAMBETH / SOUTHWARK'}</small>`;}else el.style.display='none';}
   if(EYE&&EYE.wheel.parent.visible)EYE.turn(dt);
@@ -2586,10 +2585,11 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
     const anchor=mode==='walk'&&Players.players.length?Players.players[0].pos:camera.position;
     for(const L of labels){const d=anchor.distanceTo(L.o.position);L.o.visible=!hideWalkFp&&d<(L.kcl?3000:1600)&&d>40;}
   }
-  drawMinimap();
+  const legacyMapVisible=!living?.journey||document.body.classList.contains('ex-map-open');
+  if(legacyMapVisible)drawMinimap();
   frameCapture.flush();
-  missions.drawOnMinimap(mmCtx,v=>(v/RH+1)*mmCtx.canvas.width/2,PLAY_RADIUS);
-  if(living?.gps){living.gps.update(dt);living.updateNavMarker();living.gps.draw(mmCtx);if(!living.interiors?.active)missions.updateHud(living.gps.position(),living.gps.heading(),living.gps.goal);}
+  if(legacyMapVisible)missions.drawOnMinimap(mmCtx,v=>(v/RH+1)*mmCtx.canvas.width/2,PLAY_RADIUS);
+  if(living?.gps){living.gps.update(dt);if(!living.interiors?.active)living.updateNavMarker();if(legacyMapVisible)living.gps.draw(mmCtx);if(!living.interiors?.active)missions.updateHud(living.gps.position(),living.gps.heading(),living.gps.goal);}
   if(mode==='walk'&&Views.layout.length>1)Hud.drawEdgeArrows(Views.layout);
   else{const ea=document.getElementById('edge-arrows');if(ea)ea.innerHTML='';}
   if(mode==='walk'){const p=Players.players[0];const showXhair=living?.aiming&&!living.paused&&(!living.photo||living.photoActor)&&Players.players.length===1;document.getElementById('crosshair').style.display=showXhair?'block':'none';}
