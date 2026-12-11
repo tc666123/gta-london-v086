@@ -72,11 +72,11 @@ export class LivingLondon{
     el('original-ui').onchange=()=>document.body.classList.toggle('ll-immersive',!el('original-ui').checked);
   }
   installInput(){
-    const photoControl=target=>!!target?.closest?.('.pm-ui,.pm-live,.pm-stage,.pm-album,.pm-download,#ll-photo-strip,#cp-framing,#ce-workbench');
+    const photoControl=target=>!!target?.closest?.('.pm-ui,.pm-live,.pm-stage,.pm-album,.pm-download,#ll-photo-strip,#cp-framing,#ce-workbench,#cp-dialog');
     // Capture before original bubble listeners. Text inputs cannot drive cars.
     for(const type of ['keydown','keyup'])addEventListener(type,e=>{
       if(e.code==='F8'&&type==='keydown'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();this.togglePhoto();return}
-      if(this.photo&&(photoControl(e.target)||['F9','F10'].includes(e.code)||e.code==='Escape'&&(this.album?.open||this.album?.stage?.hidden===false))){this.bridge.clearInput();return;}
+      if(this.photo&&(photoControl(e.target)||['F2','F9','F10'].includes(e.code)||e.code==='Escape'&&(this.album?.open||this.album?.stage?.hidden===false))){this.bridge.clearInput();return;}
       const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||this.panel.contains(e.target);
       if(typing||(this.photo&&!this.photoActor)){this.bridge.clearInput();e.stopImmediatePropagation();}
     },true);

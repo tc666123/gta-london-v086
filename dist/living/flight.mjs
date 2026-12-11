@@ -10,11 +10,12 @@ export function flyPlayer(p,dt,controls) {
  if(f.age<.28){p.vel.multiplyScalar(Math.exp(-8*dt));p.vy=0;f.phase=0;f.power=0;p.grounded=true;return;}
  f.phase=((f.phase||0)+dt*(FLIGHT_PROFILES[f.state]?.frequency||1))%1;
  const motion=sampleFlightMotion(f.motion||(f.motion={}),f.state,f.phase,Math.hypot(p.vel.x,p.vel.z),p.bankTarget||0,f.altitude,f.age);f.power=motion.power;
- const speed=dive?42:glide?34:16,forward=dive?Math.max(.82,input.moveY):input.moveY;
+ const speed=dive?42:glide?34:16,forward=input.moveY;
  const yaw=p.travelYaw??p.yaw;
  const norm=Math.max(1,Math.hypot(forward,input.moveX)),dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*input.moveX)/norm,dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*input.moveX)/norm;
  const blend=1-Math.exp(-4*dt);
- p.vel.x+=(dx*speed-p.vel.x)*blend;p.vel.z+=(dz*speed-p.vel.z)*blend;
+ const steer=1-Math.exp(-(Math.hypot(input.moveX,input.moveY)>.06?9:7)*dt);
+ p.vel.x+=(dx*speed-p.vel.x)*steer;p.vel.z+=(dz*speed-p.vel.z)*steer;
  const landingSpeed=-Math.min(8,Math.max(.55,f.altitude*3));
  const up=f.landing?landingSpeed:f.state==='takeoff'?4.5+motion.power*3:dive?-21:descend?-Math.min(7,Math.max(.8,f.altitude*3)):climb?8.5+motion.power*3:glide?-1.3:.18*(motion.power-.215);
  p.vy+=(up-p.vy)*blend;

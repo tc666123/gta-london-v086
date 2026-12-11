@@ -1,8 +1,9 @@
+import {steerPlayer} from '../living/player-steering.mjs?v=0932';
 import {wingClearanceTuck} from '../living/flight-motion.mjs';
 /** Player slots, bodies, walk update, join/leave, separation. */
 
 import * as THREE from 'three';
-import {flyPlayer} from '../living/flight.mjs';
+import {flyPlayer} from '../living/flight.mjs?v=0932';
 import { InputState, fillBotInput } from './input.js?v=0900';
 import { createViewState, snapChase } from './chaseCam.js';
 
@@ -117,20 +118,7 @@ export function updatePlayer(p, dt) {
     p.pitch = ctx.clamp(p.pitch + inp.lookPitch, -1.2, 0.35);
   }
 
-  // Hold a movement bearing until the stick/keys change direction. Looking
-  // around a walking character should not steer them through the nearest wall.
-  const moving = Math.hypot(inp.moveX,inp.moveY) > .06;
-  const angle = Math.atan2(inp.moveX,inp.moveY);
-  if (fp || p.bodyYaw == null) p.bodyYaw=p.yaw;
-  if (fp || !moving || p.moveAngle==null || Math.abs(angle-p.moveAngle)>.035) {
-    p.travelYaw=p.yaw;
-    p.moveAngle=moving?angle:null;
-  }
-  const bearing = p.travelYaw ?? p.yaw;
-  const targetYaw = bearing-angle;
-  const turn = Math.atan2(Math.sin(targetYaw-p.bodyYaw),Math.cos(targetYaw-p.bodyYaw));
-  p.bankTarget = moving && !fp ? Math.max(-.65,Math.min(.65,turn)) : 0;
-  if(moving && !fp)p.bodyYaw+=turn*(1-Math.exp(-dt*(p.flight?5:15)));
+  const bearing=steerPlayer(p,inp,dt);
   if(p.flight&&ctx.flight){flyPlayer(p,dt,ctx.flight);return;}
   let wishX = inp.moveX;
   let wishY = inp.moveY;

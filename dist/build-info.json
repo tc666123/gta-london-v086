@@ -1,7 +1,7 @@
 {
-  "version": "0.9.3.1",
+  "version": "0.9.3.2",
   "date": "2026-12-11",
-  "base": "9620e14",
+  "base": "408f1b7",
   "changes": [
     "arc-light-sword-trail-organic",
     "blade-ribbon-catmull-rom",
@@ -52,7 +52,11 @@
     "prepared-cancellable-interior-entry-and-shader-warmup",
     "yielded-frustum-culled-city-window-capture",
     "suspend-unseen-exterior-crowd-and-traffic-indoors",
-    "skip-hidden-legacy-minimap-work"
+    "skip-hidden-legacy-minimap-work",
+    "camera-relative-responsive-flight-steering",
+    "directional-dive-and-smooth-hover-braking",
+    "layered-local-story-help-and-pausable-free-roam",
+    "landscape-touch-help-and-photo-return"
   ],
-  "build": "0931"
+  "build": "0932"
 }

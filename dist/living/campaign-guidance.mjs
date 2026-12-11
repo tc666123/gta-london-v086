@@ -22,6 +22,6 @@ export class CampaignGuidance{
   else if(c.feedback==='escort-wait')brief=tr('Mara 停下了。回到她身边，或在手记选择安全会合。','Mara has stopped. Return to her, or regroup safely through the journal.');
   else if(c.feedback==='scanned')brief=tr('巡卫正在看向这里。退到建筑遮挡后，等警戒降低再取证。','The warden is watching this spot. Use building cover and wait for alert to fall.');
   if(c.mobile)brief=brief.replace(/按 Q 展翼/g,'点按「展翼」').replace(/按住 [A-Za-z]+/g,'长按屏幕交互按钮').replace(/按 F8 打开相机/g,'点按「摄影」打开相机').replace(/按 F10 拍下实际画面/g,'点按快门拍下实际画面').replace(/Press Q to unfold your wings/g,'Tap Flight to unfold your wings').replace(/hold [A-Z][A-Za-z]*/g,'hold the interaction button').replace(/Press F8 to open the camera/g,'Tap Photo to open the camera').replace(/press F10 to capture this view/g,'tap the shutter to capture this view');
-  return {brief,why,detail,success,level:this.level,prompt:this.settings.hints==='adaptive'&&(this.stall>25||this.failures>=2),showDetail:this.level>0};
+  return {brief,why,detail,success,level:this.level,prompt:this.settings.hints==='adaptive'&&(this.stall>18||this.failures>=2),showDetail:this.level>0};
  }
 }

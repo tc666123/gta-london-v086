@@ -1,3 +1,9 @@
+# GTA London 0.9.3.2
+
+[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0932&lang=zh)
+
+Responsive camera-relative flight and directional dive; mouse-only orbit preserved. F2 / Hint offers three levels of local story help and pausable free roam. [Validation](docs/RELEASE-0932.md) · [完整剧情与操作](docs/STORY-GUIDE-0932.md). Approved assets and 0.9.3.1 interior performance fixes retained.
+
 # GTA London 0.9.3.1
 
 [Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0931&lang=zh)
