@@ -72,7 +72,7 @@ export class LivingLondon{
     el('original-ui').onchange=()=>document.body.classList.toggle('ll-immersive',!el('original-ui').checked);
   }
   installInput(){
-    const photoControl=target=>!!target?.closest?.('.pm-ui,.pm-live,.pm-stage,.pm-album,.pm-download,#ll-photo-strip');
+    const photoControl=target=>!!target?.closest?.('.pm-ui,.pm-live,.pm-stage,.pm-album,.pm-download,#ll-photo-strip,#cp-framing,#ce-workbench');
     // Capture before original bubble listeners. Text inputs cannot drive cars.
     for(const type of ['keydown','keyup'])addEventListener(type,e=>{
       if(e.code==='F8'&&type==='keydown'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();this.togglePhoto();return}

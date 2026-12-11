@@ -71,7 +71,7 @@ export class SacredScore{
     if(!this.zone)this.zone=raw;else if(raw!==this.zone){if(raw!==this.pendZone){this.pendZone=raw;this.pendSince=t}else if(t-this.pendSince>4&&t-(this.zoneSince||0)>24){this.zone=raw;this.zoneSince=t}}else this.pendZone=null }
   if(mood!==this.profile||force){this.profile=mood;this.layers?.forEach((l,i)=>l.gain.gain.setTargetAtTime(this.trackFailed?(LAYER_GAIN[mood]||LAYER_GAIN.day)[i]:0,t,1.8))}
   const live=this.enabled&&!this.radioActive&&!document.hidden;
-  const target=live?(this.trackFailed?.30:1):0;if(force||this.lastMaster!==target){this.lastMaster=target;this.master.gain.setTargetAtTime(target,t,1);}
+  const dialogue=!!L?.campaign?.isTalking||!!L?.campaign?.continuity?.workbench?.dialog.open;const target=live?(this.trackFailed?.30:1)*(dialogue?.48:1):0;if(force||this.lastMaster!==target){this.lastMaster=target;this.master.gain.setTargetAtTime(target,t,1);}
   if(!live)return;
   if(!this.trackFailed){this.applyTrack(mood,t);return}
   if(this.next<t-1)this.next=t+.1; // never replay a backlog after the tab was hidden

@@ -1,7 +1,7 @@
 {
-  "version": "0.9.1",
+  "version": "0.9.2",
   "date": "2026-12-11",
-  "base": "75fee03",
+  "base": "e547576",
   "changes": [
     "arc-light-sword-trail-organic",
     "blade-ribbon-catmull-rom",
@@ -32,6 +32,12 @@
     "actual-window-apertures-and-cached-city-view",
     "CC0-Maya-story-NPC-with-locomotion",
     "sacred-typography-dialogue-journal-mobile-input",
-    "capture-time-photo-pose-metadata"
+    "capture-time-photo-pose-metadata",
+    "observed-film-and-real-photo-overlay-workbench",
+    "rescue-aftercare-and-staged-narrative-reveals",
+    "adaptive-guidance-and-accessible-story-settings",
+    "speaker-aware-occlusion-tested-camera",
+    "visible-warden-scan-and-distinct-finale-actions",
+    "v4-bounded-story-save-and-v3-migration"
   ]
 }

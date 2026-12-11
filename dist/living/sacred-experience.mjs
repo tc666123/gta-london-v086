@@ -9,7 +9,7 @@ export const uiText=(zh,en)=>language==='en'?en:zh;
 export function applyTranslations(root=document){for(const el of root.querySelectorAll('[data-ui-zh]'))el.textContent=el.dataset[language==='en'?'uiEn':'uiZh']||el.dataset.uiZh;}
 export function setUiLanguage(next){language=next==='en'?'en':'zh';try{localStorage.setItem('kclCityLang',language)}catch{}document.documentElement.lang=language==='en'?'en':'zh-CN';applyTranslations();window.dispatchEvent(new CustomEvent('gta-ui-language',{detail:language}));window.dispatchEvent(new CustomEvent('gta-languagechange',{detail:language}));}
 
-import {SacredScore} from './sacred-score.mjs?v=089p4';
+import {SacredScore} from './sacred-score.mjs?v=0920';
 const music=new SacredScore({onUpdate:ensurePauseControls});
 window.GtaPresentation={get language(){return language},setLanguage:setUiLanguage,music};
 const controls=document.createElement('div');controls.className='presentation-controls';controls.innerHTML='<button id="edition-language" type="button" aria-label="Language / 语言">中文 / EN</button><button id="edition-sound" type="button"></button>';

@@ -1,6 +1,6 @@
 import {installCityWindowView} from './interior-window-view.mjs?v=0910';
 import {finishRoomArchitecture,batchRoomStatic} from './interior-architecture.mjs?v=0910';
-import {createStoryPerson} from './story-characters.mjs?v=0910';
+import {createStoryPerson} from './story-characters.mjs?v=0920';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';

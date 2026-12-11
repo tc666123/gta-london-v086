@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {CovenantCampaign} from '../dist/living/covenant-campaign.mjs';
 import {SPOTS,PHASES,ENDINGS} from '../dist/living/covenant-script.mjs';
 
-function choose(s,id){assert(s.apply('choose',{id,space:s.space}),s.phase+': '+id);}
-function hold(s,extra={}){const o=s.objective;for(let i=0;i<Math.ceil(o.holdSeconds);i++)s.tick(1,{position:o.target,holding:true,grounded:true,hidden:true,space:o.space,...extra});}
+function choose(s,id){if(s.phase==='nora')s.apply('inspect-film',{detail:'wristband-revision',space:s.space});assert(s.apply('choose',{id,space:s.space}),s.phase+': '+id);}
+function hold(s,extra={}){const o=s.objective;for(let i=0;i<Math.ceil(o.holdSeconds);i++)s.tick(1,{position:o.target,holding:true,grounded:true,hidden:true,space:o.space,...extra});if(s.phase==='carry'&&s.step===1)s.apply('care',{id:'triage',position:s.objective.target,space:'world'});}
 function photo(s,id){const p=SPOTS.photographs.find(p=>p.id===id),direction=p.lookAt.map((v,i)=>v-p.position[i]);assert(s.apply('photo',{camera:p.position,direction,solarAltitude:-20}));}
-function evidence(s,ids){return s.apply('combine',{ids,space:s.space});}
+function evidence(s,ids){if(s.phase==='archive')s.apply('observe-comparison',{ids,hotspot:'wristband-revision',opacity:.5,space:s.space});return s.apply('combine',{ids,space:s.space});}
 function act1({lead='protect',rescue=true}={}){
  const s=new CovenantCampaign();assert(s.apply('start'));
- if(rescue){hold(s);assert.equal(s.phase,'carry');hold(s);}else for(let i=0;i<90;i++)s.tick(1,{space:'world'});
+ if(rescue){hold(s);assert.equal(s.phase,'carry');hold(s);}else {s.tick(1,{space:'world',position:s.objective.target,holding:true});for(let i=0;i<90;i++)s.tick(1,{space:'world'});}
  assert.equal(s.phase,'nora');choose(s,lead);photo(s,'court-photo');photo(s,'gate-photo');
  assert.equal(s.phase,'archive');assert(evidence(s,['film','court-photo']));assert(evidence(s,['palimpsest','gate-photo']));
  assert.equal(s.phase,'witness');hold(s);assert.equal(s.step,1);
@@ -28,7 +28,7 @@ function act3(s,priority='rescue'){
  if(priority==='trace'){assert.equal(s.phase,'recovery');hold(s);}
  assert.equal(s.phase,'memory');assert(evidence(s,['keeper-record','witness-statement']));assert.equal(s.phase,'verdict');return s;
 }
-function finish(s,id){choose(s,id);for(let i=0;i<3;i++)hold(s);assert.equal(s.phase,'complete');assert.equal(s.flags.ending,id);return s;}
+function finish(s,id){choose(s,id);for(let i=0;i<3;i++){const o=s.objective;if(o.mechanic==='cut')s.apply('finale-action',{kind:'cut',position:o.target,space:o.space,weapon:'knife'});else if(o.mechanic==='consent')s.apply('finale-action',{kind:'release',position:o.target,space:o.space});else hold(s);}assert.equal(s.phase,'complete');assert.equal(s.flags.ending,id);return s;}
 
 test('authored four-act campaign is actually completable with each of three earned endings',()=>{
  for(const ending of ['oath','break','guardian']){
@@ -93,13 +93,13 @@ test('river rescue and pursuit timeouts never leave an unwinnable timer or missi
  for(const priority of ['rescue','trace']){const s=act2(act1());choose(s,priority);for(let i=0;i<100;i++)s.tick(1,{space:'world'});assert.equal(s.phase,'recovery');hold(s);assert.equal(s.phase,'memory');assert(evidence(s,['keeper-record','witness-statement']));finish(s,'oath');}
 });
 test('save/load preserves an in-progress physical ritual and rewards cannot be farmed by retry',()=>{
- const s=act3(act2(act1()));const reward=s.pendingRewards()[0];assert(s.claimReward(reward.id));assert.equal(s.claimReward(reward.id),false);choose(s,'guardian');hold(s);
- const saved=JSON.parse(JSON.stringify(s.snapshot())),loaded=new CovenantCampaign(saved);assert.equal(loaded.phase,'ritual');assert.equal(loaded.step,1);hold(loaded);hold(loaded);assert.equal(loaded.phase,'complete');
- for(const r of loaded.pendingRewards())assert(loaded.claimReward(r.id));assert.equal(loaded.pendingRewards().length,0);assert(loaded.retry());assert.equal(loaded.phase,'ritual');for(let i=0;i<3;i++)hold(loaded);assert.equal(loaded.pendingRewards().length,0);
+ const s=act3(act2(act1()));const reward=s.pendingRewards()[0];assert(s.claimReward(reward.id));assert.equal(s.claimReward(reward.id),false);choose(s,'guardian');s.apply('finale-action',{kind:'release',position:s.objective.target,space:s.space});
+ const saved=JSON.parse(JSON.stringify(s.snapshot())),loaded=new CovenantCampaign(saved);assert.equal(loaded.phase,'ritual');assert.equal(loaded.step,1);for(let i=0;i<2;i++)loaded.apply('finale-action',{kind:'release',position:loaded.objective.target,space:loaded.space});assert.equal(loaded.phase,'complete');
+ for(const r of loaded.pendingRewards())assert(loaded.claimReward(r.id));assert.equal(loaded.pendingRewards().length,0);assert(loaded.retry());assert.equal(loaded.phase,'ritual');for(let i=0;i<3;i++)loaded.apply('finale-action',{kind:'release',position:loaded.objective.target,space:loaded.space});assert.equal(loaded.pendingRewards().length,0);
  assert.equal(JSON.stringify(loaded.snapshot()).length<8000,true);
 });
 test('latest rescue checkpoint survives failure and reload so players can retry without losing economy reward claims',()=>{
- const s=new CovenantCampaign();s.apply('start');for(let i=0;i<90;i++)s.tick(1,{});assert.equal(s.phase,'nora');const loaded=new CovenantCampaign(s.snapshot());assert(loaded.retry());assert.equal(loaded.phase,'rescue');assert.equal(loaded.remaining,90);assert.equal(loaded.flags.injured,false);
+ const s=new CovenantCampaign();s.apply('start');s.tick(1,{position:s.objective.target,holding:true});for(let i=0;i<90;i++)s.tick(1,{});assert.equal(s.phase,'nora');const loaded=new CovenantCampaign(s.snapshot());assert(loaded.retry());assert.equal(loaded.phase,'rescue');assert.equal(loaded.remaining,90);assert.equal(loaded.flags.injured,false);
 });
 test('legacy v2 completion migrates into continuation, preserving evidence and already issued reward',()=>{
  const s=new CovenantCampaign({storyVersion:2,phase:'complete',flags:{rescued:true,lead:'protect',ending:'guardian',rewarded:true},evidence:['film','courtyard-photo','archive-record','witness-statement'],relationships:{nora:2,mara:2},side:{status:'complete'}});
