@@ -100,16 +100,17 @@ export async function createWestminsterHall({renderer,quality='desktop'}={}){
  }
  // End gables: apertures for great windows, a visible north entry and south dais.
  for(const end of [-1,1]){
-  const sh=new T.Shape();sh.moveTo(-10.35,0);sh.lineTo(10.35,0);sh.lineTo(10.35,14.8);sh.lineTo(0,27.7);sh.lineTo(-10.35,14.8);sh.closePath();sh.holes.push(path(7.7,12.6,0,9.0));
+  const sh=new T.Shape();sh.moveTo(-10.35,0);sh.lineTo(10.35,0);sh.lineTo(10.35,14.8);sh.lineTo(0,27.7);sh.lineTo(-10.35,14.8);sh.closePath();sh.holes.push(end===1?path(7.7,12.6,0,9.0):path(8.2,10.2,0,.95));
   if(end===1)sh.holes.push(path(3.4,4.7,0,.005));
   extrude(sh,1.1,masonry,[-0,0,end*36.6],end===1?0:Math.PI);
-  ring(8.3,13,.23,.35,0,8.85,end*36.5,end===1?Math.PI:0);
+  if(end===1){ring(8.3,13,.23,.35,0,8.85,end*36.5,Math.PI);
   const pane=new T.Shape(path(7.7,12.6).getPoints(40));extrude(pane,.02,glass,[0,9.0,end*37.05],0);
   for(const x of [-2.56,-1.28,0,1.28,2.56]){const h=10.8-Math.abs(x)*.4;box(.14,h,.24,x,9+h/2,end*36.48,dressed);}
   for(const y of [11.5,14,16.5])box(7.2,.11,.24,0,y,end*36.48,dressed);
   for(let i=0;i<6;i++){const x=-3.21+i*1.284;ring(1.17,3.55-Math.abs(x)*.55,.07,.13,x,17.0,end*36.42,0,dressed);}
   // Small leaded panes catch daylight without looking like a self-lit blue sign.
   for(let j=0;j<16;j++)for(let i=0;i<12;i++)box(.012,.018,.08,-3.5+i*.636,9.4+j*.55,end*36.35,iron);
+  }else{ring(8.9,10.8,.28,.48,0,.84,-36.5,0);ring(8.4,10.45,.13,.65,0,.95,-36.3,0);box(8.5,11,.18,0,6,-41.5,joint);for(const x of [-4.65,4.65]){box(.68,10.5,.88,x,6.2,-36.2,dressed);box(.9,.35,1.1,x,1.25,-36,dressed);}box(9.5,.4,1.1,0,11.8,-36.2,dressed);}
  }
  // South steps are deliberately collision-blocked; the walkable hall is level.
  for(let step=0;step<6;step++)box(19.8,.16,3.8-step*.42,0,.08+step*.16,-34.6-step*.21,dressed);

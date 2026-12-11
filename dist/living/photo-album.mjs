@@ -4,7 +4,7 @@ import {installAlbumManagement} from './album-management.mjs?v=0900';
 import {installPhotoActor} from './photo-actor.mjs?v=0900';
 // Photo mode 2.0: camera HUD, colour-graded stills, short clips, and collectible "GTA LONDON" cards kept in an album.
 // Everything is stored on the player's device (IndexedDB); nothing is uploaded.
-import {PhotoCamera} from './photo-camera.mjs?v=0892';
+import {PhotoCamera} from './photo-camera.mjs?v=0930';
 const L10=s=>window.GtaI18n?.lang==='en'?window.GtaI18n.translate(String(s)):s;
 const CSS=new URL('./photo-album.css?v=0892',import.meta.url).href;
 const WEATHER={cloudy:'多云',lightRain:'小雨',clearing:'雨后放晴',clear:'晴天',overcast:'阴天',drizzle:'毛毛雨',rain:'降雨',storm:'暴雨',fog:'大雾'};

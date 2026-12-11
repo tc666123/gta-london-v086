@@ -42,7 +42,7 @@ export class PhotoCamera{
  }
  enter(){const c=this.controls;this.before=Object.fromEntries(savedKeys.map(key=>[key,c[key]]));this.beforeUp=this.camera.up.clone();this.settle();this.on=true;this.configure();this.preset('back');}
  exit(){this.on=false;this.settle();Object.assign(this.controls,this.before);this.camera.up.copy(this.beforeUp);this.panel.open=false;}
- heroFocus(){const hero=globalThis.game?.player?.pos||this.W.living.avatar?.root?.position||this.controls.target;this.anchor.copy(hero);this.anchor.y+=1.15;return this.anchor;}
+ heroFocus(){if(this.W.living.interiors?.active){this.anchor.copy(this.W.living.interiors.p);this.anchor.y=1.25;return this.anchor;}const hero=globalThis.game?.player?.pos||this.W.living.avatar?.root?.position||this.controls.target;this.anchor.copy(hero);this.anchor.y+=1.15;return this.anchor;}
  preset(name){this.settle();this.controls.target.copy(this.heroFocus());const hero=this.W.living.avatar?.root;const yaw=hero?Math.atan2(hero.getWorldDirection(this.direction).x,this.direction.z):(globalThis.game?.player?.yaw||0);
   const presets={front:[yaw,8,5.8],back:[yaw+Math.PI,10,6.2],portrait:[yaw,4,2.5],wide:[yaw+Math.PI*.65,48,24]};const [angle,elevation,distance]=presets[name]||presets.back;
   this.spherical.set(distance,T.MathUtils.degToRad(90-elevation),angle);this.camera.position.copy(this.controls.target).add(this.offset.setFromSpherical(this.spherical));this.update(0);this.sync();

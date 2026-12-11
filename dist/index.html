@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><link rel="icon" href="data:,">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GTA London</title>
 <link rel="stylesheet" href="living/living.css">
 <link rel="stylesheet" href="living/experience.css">
@@ -281,8 +281,10 @@ import {applyGeometryPlan,minimumHeight,installBlackfriars,installGeometryInspec
 import {installRiverFlow} from './living/river-flow.mjs?v=0900';
 import {VehicleAvatar} from './living/vehicle-avatar.mjs?v=0900';
 import {installFloatingStructures} from './living/floating-structures.mjs?v=0900';
-import {CampaignDirector} from './living/campaign-director.mjs?v=0921';
-import {registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0910';
+import {installInteriorView} from './living/interior-view.mjs?v=0930';
+import {installJourneyHUD} from './living/journey-hud.mjs?v=0930';
+import {CampaignDirector} from './living/campaign-director.mjs?v=0930';
+import {registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0930';
 import {CovenantJournal} from './living/covenant-journal.mjs?v=0900';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
@@ -294,7 +296,7 @@ import {createLocationBanner} from './living/location-banner.mjs';
 import {installNearCivilians} from './living/near-civilians.mjs?v=0910';
 import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs?v=0900';
-import {installMobileControls} from './living/mobile-controls.mjs?v=0900';
+import {installMobileControls} from './living/mobile-controls.mjs?v=0930';
 import {partitionMergedCity} from './living/render-budget.mjs';
 import {pointInRing} from './living/polygon-query.mjs?v=089p1';
 import {warmScene} from './living/scene-warmup.mjs?v=089p1';
@@ -304,7 +306,7 @@ import {createRouteValidator} from './living/route-feasibility.mjs?v=0892';
 import {createFrameCapture} from './living/frame-capture.mjs?v=089p1';
 import {axisFor,bindTrafficControls,clearPedestrianCrossing,crossingHasTraffic,followingSpeed,lightAt,pedestrianLightAt,signalLampMask,speedAtStop,stepTrafficSpeed,stoppingGap,updatePedestrianCrossing} from './living/traffic-signals.mjs?v=0892';
 import {FootRoutes} from './living/foot-route.mjs';
-import {StreetNavigation} from './living/navigation.mjs?v=0895';
+import {StreetNavigation} from './living/navigation.mjs?v=0930';
 import { IntroSwoop } from './game/intro.js';
 import { playBoot } from './game/boot.js';
 import { PLAY_RADIUS, createPlayAreaRing } from './game/playArea.js';
@@ -334,7 +336,7 @@ import { loadSettings, applyToSource } from './js/settings.js';
 import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs';
 import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
 import {Progress} from './living/progress.mjs?v=0920';
-import {Interiors} from './living/interiors.mjs?v=0920';
+import {Interiors} from './living/interiors.mjs?v=0930';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
 import {MeleeContactQueue} from './living/melee-contact.mjs?v=0894';
 import {GameEffects} from './living/effects.mjs?v=089p4';
@@ -3156,7 +3158,7 @@ async function init(){
   await upgradeCar(window.CityWorld,car).catch(e=>{living.assetStatus={car:'failed',error:e.message};console.error(e)});
   // Keep the measured experiment opt-in until it improves frame time on this device.
   if(QS.has('partitionCity'))living.cityPartitions=partitionMergedCity(scene);
-  registerWestminsterHall(living.interiors);registerStPauls(living.interiors);living.campaign=new CampaignDirector(window.CityWorld);if(QS.has('legacyCovenant'))living.covenant=new CovenantJournal(window.CityWorld);
+  registerWestminsterHall(living.interiors);registerStPauls(living.interiors);installInteriorView(living.interiors);living.campaign=new CampaignDirector(window.CityWorld);installJourneyHUD(window.CityWorld);if(QS.has('legacyCovenant'))living.covenant=new CovenantJournal(window.CityWorld);
   setLoad('正在准备驾驶与街景材质…',.97);await nextFrame();
   living.visibility=new StaticVisibility(scene,camera,sun);living.visibilityAllowed=!QS.has('noCull');
   setLoad(i18n('done'),1);await nextFrame();
@@ -3182,6 +3184,7 @@ async function init(){
 }
 // 给赛车 / 游戏模组用的公开接口（见 README 的 Modding 一节）
 function exposeAPI(){window.CityWorld={THREE,scene,camera,renderer,captureFrame:read=>frameCapture.capture(read),get effects(){return effects},
+  navigationMap:{range:RH,roads:ROADS,buildings:BLD,background:()=>mapBg},
   mapAudit:{sourceRecords:CITY.b.length,repairPolygons:buildingRepairs.length,repairArea:buildingRepairs.reduce((n,p)=>n+p.area,0)},
   collideCircle:(x,z,r)=>{const o=collideCircle(x,z,r,{});return {x:o.x,z:o.z,hit:o.hit,nx:o.nx,nz:o.nz,depth:o.depth};},raycast,addCircle,addSegment,
   isWater:(x,z)=>isWater(x,z),isBuilding:(x,z)=>isBld(x,z),latLonToWorld:(lat,lon)=>{const [x,z]=proj(lat,lon);return {x,z};},

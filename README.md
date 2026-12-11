@@ -1,3 +1,9 @@
+# GTA London 0.9.3
+
+[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0930&lang=zh)
+
+Unified local navigation with real bearings and altitude, facade-bound venue entries, same-hero third-person interiors, compact landscape touch UI and working touch-look. [Validation, architectural sources and remaining limitations](docs/RELEASE-0930.md).
+
 # GTA London 0.9.2.1
 
 [Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0921&lang=zh)

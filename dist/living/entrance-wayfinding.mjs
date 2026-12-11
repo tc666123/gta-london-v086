@@ -20,7 +20,7 @@ export class EntranceWayfinding{
  update(dt){const I=this.I,L=I.W.living;this.age+=dt;const sync=this.age>=.2;if(sync)this.age=0;
   const active=!!I.active;this.exit.hidden=!active||L.photo||I.dialog.open;
   this.shortcut.hidden=active||!this.items.length||!!document.getElementById('loading')||L.photo||L.paused||document.body.classList.contains('ex-map-open')||document.body.classList.contains('hidden-ui');
-  if(active){if(sync)this.exit.textContent='↩ '+text('返回街道','Return to street')+' · '+entryInfo(I.active,lang()).name;for(const it of this.items)it.button.hidden=true;return;}
+  if(active){if(sync)this.exit.textContent=this.exit.hasAttribute('data-compact')?text('返回街道','Exit venue'):'↩ '+text('返回街道','Return to street')+' · '+entryInfo(I.active,lang()).name;for(const it of this.items)it.button.hidden=true;return;}
   const p=I.bridge.position(),cam=I.W.camera,blocked=!!document.getElementById('loading')||L.photo||L.paused||document.body.classList.contains('ex-map-open')||document.body.classList.contains('hidden-ui');
   cam.getWorldDirection(this.forward);
   for(const item of this.items){const {room,button}=item,d=Math.hypot(p.x-room.door.x,p.z-room.door.z),visible=!blocked&&d<65;
