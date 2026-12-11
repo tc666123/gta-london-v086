@@ -1,0 +1,22 @@
+{
+  "status": "standalone-preview-only",
+  "cityInstalled": false,
+  "accepted": false,
+  "provider": "Tencent Hunyuan V3.6",
+  "date": "2026-12-11",
+  "freeGenerationsUsed": 1,
+  "moneySpent": 0,
+  "sourceTriangles": 1987186,
+  "previewTriangles": 240000,
+  "sourceBytes": 118646648,
+  "previewBytes": 20637428,
+  "uniformLengthCalibrationMetres": 169.2,
+  "actualPreviewHeightMetres": 80.7003,
+  "referenceHeightMetres": 111.6,
+  "knownGaps": [
+    "compressed height-to-length ratio",
+    "roofing too pale",
+    "fine ornament softened"
+  ],
+  "previewSha256": "90a31051c513340ac95071cebd70878b6a4800ad549c66886de161d8dec020c4"
+}
