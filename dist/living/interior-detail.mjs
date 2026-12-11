@@ -1,3 +1,6 @@
+import {installCityWindowView} from './interior-window-view.mjs?v=0910';
+import {finishRoomArchitecture,batchRoomStatic} from './interior-architecture.mjs?v=0910';
+import {createStoryPerson} from './story-characters.mjs?v=0910';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -60,5 +63,5 @@ export async function refineInterior(room,renderer,camera){
  }
  // A sign inside the room must not tell the player to enter the same room again.
  for(const mesh of room.scene.children){if(mesh.isMesh&&mesh.geometry.type==='PlaneGeometry'&&mesh.geometry.parameters.width===4&&mesh.position.z< -5.8)mesh.removeFromParent();}
- room.scene.add(group);await renderer.compileAsync(room.scene,camera);room.detailState='ready';return group;
+ room.scene.add(group);finishRoomArchitecture(room,{wood,plaster});if(room.id===0){try{const host=await createStoryPerson('nora');host.root.position.copy(room.npc.position);room.npc.removeFromParent();room.scene.add(host.root);room.npc=host.root;room.host=host;}catch(error){room.actorError=error.message;}}installCityWindowView(room,room.world);batchRoomStatic(room);await renderer.compileAsync(room.scene,camera);room.detailState='ready';return group;
 }

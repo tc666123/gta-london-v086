@@ -1,5 +1,5 @@
 import {pointAhead} from '../game/route.js';
-import {entryInfo,interiorDestination} from './entrance-catalog.mjs?v=0895';
+import {entryInfo,interiorDestination} from './entrance-catalog.mjs?v=0910';
 const language=()=>globalThis.GtaPresentation?.language==='en'?'en':'zh';
 const words=(zh,en)=>language()==='en'?en:zh;
 const metric=n=>n>=1000?(n/1000).toFixed(2)+' km':Math.ceil(n)+' m';

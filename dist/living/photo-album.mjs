@@ -106,15 +106,15 @@ export class PhotoAlbum{
   if(this.busy||!this.W.renderer)return;this.busy=true;
   try{
    this.shutterSound();this.flash();
-   const ctxInfo=this.context(),canvas=await this.W.captureFrame(()=>this.snapshotCanvas()),blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.9)),th=document.createElement('canvas'),ts=Math.min(1,520/canvas.width);th.width=Math.round(canvas.width*ts);th.height=Math.round(canvas.height*ts);th.getContext('2d').drawImage(canvas,0,0,th.width,th.height);
-   const item=await this.save({type:'photo',blob,thumb:th.toDataURL('image/jpeg',.82),filter:this.on?this.filter:'natural',...ctxInfo});
+   let capturePose;const ctxInfo=this.context(),canvas=await this.W.captureFrame(()=>{capturePose={camera:this.W.camera.position.toArray(),direction:this.W.camera.getWorldDirection(new this.W.THREE.Vector3()).toArray()};return this.snapshotCanvas();}),blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.9)),th=document.createElement('canvas'),ts=Math.min(1,520/canvas.width);th.width=Math.round(canvas.width*ts);th.height=Math.round(canvas.height*ts);th.getContext('2d').drawImage(canvas,0,0,th.width,th.height);
+   const item=await this.save({type:'photo',capturePose,blob,thumb:th.toDataURL('image/jpeg',.82),filter:this.on?this.filter:'natural',...ctxInfo});
    if(item?.saved!==false)this.reveal(item);
   }catch(e){console.warn('photo failed',e)}finally{setTimeout(()=>this.busy=false,450)}
  }
  async save(item){
   const serial=(this.items.reduce((m,i)=>Math.max(m,i.serial||0),0))+1;item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),serial,fav:false,...item};
-  window.dispatchEvent(new CustomEvent('gta-photo-captured',{detail:{type:item.type,camera:this.W.camera.position.toArray(),direction:this.W.camera.getWorldDirection(new this.W.THREE.Vector3()).toArray()}}));
-  try{const result=await this.store.put(item);item=result.item;if(!result.duplicate)this.items.unshift(item);this.refreshBadge();if(!result.persistent)this.toast('当前相册仅保存在内存，请及时导出原件。');window.dispatchEvent(new CustomEvent('gta-photo-saved',{detail:{item,position:globalThis.game?.player?.pos?.toArray(),camera:this.W.camera.position.toArray(),target:this.W.living.bridge.controls.target.toArray()}}));return item;}
+  window.dispatchEvent(new CustomEvent('gta-photo-captured',{detail:{id:item.id,type:item.type,camera:item.capturePose?.camera||this.W.camera.position.toArray(),direction:item.capturePose?.direction||this.W.camera.getWorldDirection(new this.W.THREE.Vector3()).toArray()}}));
+  const captureId=item.id;try{const result=await this.store.put(item);item=result.item;if(!result.duplicate)this.items.unshift(item);this.refreshBadge();if(!result.persistent)this.toast('当前相册仅保存在内存，请及时导出原件。');window.dispatchEvent(new CustomEvent('gta-photo-saved',{detail:{item,captureId,position:globalThis.game?.player?.pos?.toArray(),camera:this.W.camera.position.toArray(),target:this.W.living.bridge.controls.target.toArray()}}));return item;}
   catch(error){this.lastSaveError=error.message;this.toast(error instanceof AlbumBudgetError?'相册预算已满，本次原件将下载；请在相册导出/清理或调整预算。':'相册保存失败，本次原件将下载，请检查存储空间。');this.download(item.blob,'gta-london-unsaved-'+item.id+(item.type==='clip'?(item.blob.type.includes('mp4')?'.mp4':'.webm'):'.jpg'));return {...item,saved:false};}
  }
  // ---------- clips ----------

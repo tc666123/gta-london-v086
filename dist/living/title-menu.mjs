@@ -5,8 +5,8 @@ export function titleMenu({study,quality,setQuality}){
  const play=document.getElementById('edition-play');
  let saved=false;try{saved=!!localStorage.getItem('strand-progress-v1')}catch{}
  play.dataset.uiZh=saved?'继续游戏 ↗':'进入伦敦 ↗';play.dataset.uiEn=saved?'Continue ↗':'Enter London ↗';
- actions.insertAdjacentHTML('beforeend','<button id="edition-new">新游戏</button><button id="edition-explore">自由探索</button><button id="edition-settings">设置</button>');
- for(const [id,zh,en]of [['edition-view','角色图鉴','Character gallery'],['edition-new','新游戏','New journey'],['edition-explore','自由探索','Free roam'],['edition-settings','设置','Settings']]){const b=document.getElementById(id);b.dataset.uiZh=zh;b.dataset.uiEn=en;}
+ actions.insertAdjacentHTML('beforeend','<button id="edition-campaign">河潮之誓 · 剧情</button><button id="edition-new">新游戏</button><button id="edition-explore">自由探索</button><button id="edition-settings">设置</button>');
+ for(const [id,zh,en]of [['edition-campaign','河潮之誓 · 剧情','The Thames Covenant'],['edition-view','角色图鉴','Character gallery'],['edition-new','新游戏','New journey'],['edition-explore','自由探索','Free roam'],['edition-settings','设置','Settings']]){const b=document.getElementById(id);b.dataset.uiZh=zh;b.dataset.uiEn=en;}
  applyTranslations(actions);
  document.getElementById('edition-view').onclick=study;
  const modal=document.createElement('dialog');modal.className='edition-dialog';loading.append(modal);
@@ -23,6 +23,6 @@ export function titleMenu({study,quality,setQuality}){
  loading.addEventListener('keydown',keys);
  return new Promise(resolve=>{
   const finish=mode=>{loading.removeEventListener('keydown',keys);modal.remove();resolve(mode)};
-  play.onclick=()=>finish(saved?'continue':'story');document.getElementById('edition-explore').onclick=()=>finish('explore');play.focus({preventScroll:true});
+  play.onclick=()=>finish(saved?'continue':'story');document.getElementById('edition-campaign').onclick=()=>finish('campaign');document.getElementById('edition-explore').onclick=()=>finish('explore');play.focus({preventScroll:true});
  });
 }

@@ -1,0 +1,93 @@
+{
+  "license": "CC0-1.0",
+  "license_url": "https://polyhaven.com/license",
+  "downloaded": "2026-12-10",
+  "assets": [
+    {
+      "id": "large_floor_tiles_02",
+      "page": "https://polyhaven.com/a/large_floor_tiles_02"
+    },
+    {
+      "id": "white_sandstone_blocks_02",
+      "page": "https://polyhaven.com/a/white_sandstone_blocks_02"
+    },
+    {
+      "id": "dark_wooden_planks",
+      "page": "https://polyhaven.com/a/dark_wooden_planks"
+    }
+  ],
+  "files": [
+    {
+      "asset": "large_floor_tiles_02",
+      "map": "diff",
+      "file": "large_floor_tiles_02/diff.jpg",
+      "bytes": 557814,
+      "sha256": "3865ed2510bad61c7c62fe9f854d5af57f1bc37e4b6d8931f03b12d033f9e17c",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_floor_tiles_02/large_floor_tiles_02_diff_1k.jpg"
+    },
+    {
+      "asset": "large_floor_tiles_02",
+      "map": "normal",
+      "file": "large_floor_tiles_02/normal.jpg",
+      "bytes": 228980,
+      "sha256": "80eed7cdd3eedaf0e348f0388eb47bed183b025165433ba0eef2bf2bd2546e47",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_floor_tiles_02/large_floor_tiles_02_nor_gl_1k.jpg"
+    },
+    {
+      "asset": "large_floor_tiles_02",
+      "map": "rough",
+      "file": "large_floor_tiles_02/rough.jpg",
+      "bytes": 435217,
+      "sha256": "b1b6f5ebdf29610065ad69f75df37b84da3b384ddd3d394547ddcbb95f4cea33",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_floor_tiles_02/large_floor_tiles_02_rough_1k.jpg"
+    },
+    {
+      "asset": "white_sandstone_blocks_02",
+      "map": "diff",
+      "file": "white_sandstone_blocks_02/diff.jpg",
+      "bytes": 910262,
+      "sha256": "0a43c8bc80581408f9c700ad98d2de64280e694148e37626d6648fdddf47a777",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_blocks_02/white_sandstone_blocks_02_diff_1k.jpg"
+    },
+    {
+      "asset": "white_sandstone_blocks_02",
+      "map": "normal",
+      "file": "white_sandstone_blocks_02/normal.jpg",
+      "bytes": 826220,
+      "sha256": "14eb23e29a347b97394c65a6f1fe2c7c107da55b18fb95b912c7280c5a43b72d",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_blocks_02/white_sandstone_blocks_02_nor_gl_1k.jpg"
+    },
+    {
+      "asset": "white_sandstone_blocks_02",
+      "map": "rough",
+      "file": "white_sandstone_blocks_02/rough.jpg",
+      "bytes": 635846,
+      "sha256": "f30c3c460130ac867d398cacf8041d86eaa760f134f00c84cc1a30348751d3f5",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_blocks_02/white_sandstone_blocks_02_rough_1k.jpg"
+    },
+    {
+      "asset": "dark_wooden_planks",
+      "map": "diff",
+      "file": "dark_wooden_planks/diff.jpg",
+      "bytes": 701221,
+      "sha256": "e8216baa6b2d701b5523fcb904d45570acf7b96d160ef815e96e2dbfa82bdd9b",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wooden_planks/dark_wooden_planks_diff_1k.jpg"
+    },
+    {
+      "asset": "dark_wooden_planks",
+      "map": "normal",
+      "file": "dark_wooden_planks/normal.jpg",
+      "bytes": 658444,
+      "sha256": "87a7b26bc674477865d4589c6589200bfa649a6461422bf56f5600c05a470206",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wooden_planks/dark_wooden_planks_nor_gl_1k.jpg"
+    },
+    {
+      "asset": "dark_wooden_planks",
+      "map": "rough",
+      "file": "dark_wooden_planks/rough.jpg",
+      "bytes": 673968,
+      "sha256": "a10ea0b52fe395a7ad205cacfd28bd1aea48ef8545d171209f528dcf58d0a8d3",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wooden_planks/dark_wooden_planks_rough_1k.jpg"
+    }
+  ]
+}

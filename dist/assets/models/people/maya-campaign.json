@@ -1,0 +1,22 @@
+{
+  "name": "Maya locomotion collection",
+  "role": "Nora and Mara character base",
+  "source": "https://www.innerscene.com/tools/library/3d-parts/locomotion-collection-maya-3d-person-animated-1499b2fd",
+  "download": "https://www.innerscene.com/api/library/locomotion-collection-maya-3d-person-animated-1499b2fd/download",
+  "license": "CC0-1.0",
+  "author": "Innerscene, adapted from MakeHuman/MPFB CC0 assets",
+  "sourceSHA256": "fabac991096e806f87ac71013865d4e4fac38d041dd64337c0173859b8249b15",
+  "sha256": "a4048c877143ffceffc339e2e85eed6ea2dbd0dc4fbaaa997ffd65d57ee0b098",
+  "bytes": 8278816,
+  "triangles": 102036,
+  "clips": [
+    "Idle_Standing",
+    "Walk_Relaxed",
+    "Walk_Brisk",
+    "Jog",
+    "Run",
+    "Walk_Carry",
+    "Sit_Stand"
+  ],
+  "processing": "Only embedded texture sizes/formats changed; geometry, UV, weights, skeleton and animation accessors retained. Anatomical authored model, not a photogrammetry scan."
+}

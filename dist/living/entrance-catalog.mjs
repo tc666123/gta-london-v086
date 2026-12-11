@@ -4,7 +4,7 @@ const INFO=[
  ['Strand Civic Hall','Strand 社区大厅','档案线索 · 剧情交付','Archive clues · Story handover','archive']
 ];
 export function entryInfo(room,language='zh'){
- const item=INFO[room.id]||[room.name,room.name,'室内体验','Interior','room'];
+ const item=room.id===4?["St Paul's Cathedral",'圣保罗大教堂','穹顶 · 中殿 · 唱诗席 · 参考重建','Dome · Nave · Quire · Authored interpretation','landmark']:room.id===3?['Westminster Hall','威斯敏斯特大厅','锤梁屋架 · 建筑观览 · 誓约剧情','Hammerbeam roof · Heritage visit · Covenant story','landmark']:INFO[room.id]||[room.name,room.name,'室内体验','Interior','room'];
  return {name:item[language==='en'?0:1],description:item[language==='en'?3:2],kind:item[4],enterable:true};
 }
 export function interiorDestination(room,language='zh'){

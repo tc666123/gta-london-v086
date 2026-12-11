@@ -1,3 +1,9 @@
+# GTA London 0.9.1
+
+[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0910&lang=zh)
+
+Adds the four-act Thames Covenant with evidence-based endings, physical rescue/photography/escort/puzzles, an optional taxi investigation, five enterable interiors and redesigned sacred typography/dialogue/journal. Preserves the approved Hunyuan hero and existing landmark exteriors. Desktop and touch checks, sources and remaining visual limitations: [release report](docs/RELEASE-0910.md). The separate St Paul's Hunyuan trial is not automatically accepted or installed.
+
 # GTA London 0.8.9.9
 
 [Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0899&lang=zh)
