@@ -1,5 +1,5 @@
 {
-  "version": "0.9.2",
+  "version": "0.9.2.1",
   "date": "2026-12-11",
   "base": "e547576",
   "changes": [
@@ -38,6 +38,7 @@
     "adaptive-guidance-and-accessible-story-settings",
     "speaker-aware-occlusion-tested-camera",
     "visible-warden-scan-and-distinct-finale-actions",
-    "v4-bounded-story-save-and-v3-migration"
+    "v4-bounded-story-save-and-v3-migration",
+    "branch-specific-aftercare-and-finale-guidance"
   ]
 }
