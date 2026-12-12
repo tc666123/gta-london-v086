@@ -1,4 +1,4 @@
-import {PHASES,EVIDENCE,SPOTS,BEATS,DIALOGUE,PEOPLE,ENDINGS,CHOICES,RITUALS,text} from './covenant-script.mjs?v=0920';
+import {PHASES,EVIDENCE,SPOTS,BEATS,DIALOGUE,PEOPLE,ENDINGS,CHOICES,RITUALS,text} from './covenant-script.mjs?v=0933';
 
 // Runtime contract: tick(dt,{position,space,holding,grounded,hidden,paused,
 // witnessPosition}); space defaults to 'world'. Decisions are apply('choose',
@@ -186,7 +186,7 @@ export class CovenantCampaign{
    if(o.mechanic==='stealth'&&quietOK&&this.feedback==='scanned')this.feedback=null;
    if(isNear&&context.holding===true&&groundedOK&&quietOK)this.hold+=seconds;else this.hold=Math.max(0,this.hold-seconds*2);
    if(o.mechanic==='stealth'&&isNear&&context.holding&&!quietOK)this.feedback='scanned';
-   if(this.hold+1e-6>=o.holdSeconds){this.hold=0;
+   if(this.hold+1e-6>=o.holdSeconds){if(p==='riverRescue'&&context.evacuationClear===false){this.hold=o.holdSeconds;return false;}this.hold=0;
     if(p==='rescue')return this._go('carry');
     if(p==='carry'){if(this.step===2){this.trust('mara',1);return this._go('nora');}this.flags.rescued=true;this.trust('mara',1);this.trust('nora',1);this.step=1;this.checkpoint=this.snapshot(false);return true;}
     if(p==='witness'){this.step=1;return true;}

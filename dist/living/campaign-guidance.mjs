@@ -1,4 +1,4 @@
-import {BEAT_GUIDANCE} from './covenant-script.mjs?v=0920';
+import {BEAT_GUIDANCE} from './covenant-script.mjs?v=0933';
 import {normalizeBindings} from './bindings.mjs';
 export const STORY_BINDINGS=Object.freeze({flight:'Q',interact:'E',photo:'F8',shutter:'F10'});
 export function currentStoryBindings(storage=globalThis.localStorage){let value={};try{value=normalizeBindings(JSON.parse(storage?.getItem('strand-keys-v07')||'{}'));}catch{}const code=value.KeyE||'KeyE';return {...STORY_BINDINGS,interact:code.startsWith('Key')?code.slice(3):code};}

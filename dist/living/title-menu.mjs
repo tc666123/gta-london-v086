@@ -3,10 +3,10 @@ import {uiText,applyTranslations} from './sacred-experience.mjs?v=089p4';
 export function titleMenu({study,quality,setQuality}){
  const loading=document.getElementById('loading'),actions=document.getElementById('edition-actions');
  const play=document.getElementById('edition-play');
- let saved=false;try{saved=!!localStorage.getItem('strand-progress-v1')}catch{}
- play.dataset.uiZh=saved?'继续游戏 ↗':'进入伦敦 ↗';play.dataset.uiEn=saved?'Continue ↗':'Enter London ↗';
- actions.insertAdjacentHTML('beforeend','<button id="edition-campaign">河潮之誓 · 剧情</button><button id="edition-new">新游戏</button><button id="edition-explore">自由探索</button><button id="edition-settings">设置</button>');
- for(const [id,zh,en]of [['edition-campaign','河潮之誓 · 剧情','The Thames Covenant'],['edition-view','角色图鉴','Character gallery'],['edition-new','新游戏','New journey'],['edition-explore','自由探索','Free roam'],['edition-settings','设置','Settings']]){const b=document.getElementById(id);b.dataset.uiZh=zh;b.dataset.uiEn=en;}
+ let saved=false,storySaved=false;try{const raw=localStorage.getItem('strand-progress-v1');saved=!!raw;storySaved=!!JSON.parse(raw||'{}').campaign?.phase&&JSON.parse(raw||'{}').campaign.phase!=='dormant';}catch{}
+ play.dataset.uiZh=saved?'继续上次模式 ↗':'自由体验伦敦 ↗';play.dataset.uiEn=saved?'Continue last mode ↗':'Explore London ↗';
+ actions.insertAdjacentHTML('beforeend','<button id="edition-campaign">剧情模式 · 河潮之誓</button><button id="edition-new">新游戏</button><button id="edition-explore">自由探索</button><button id="edition-settings">设置</button>');
+ for(const [id,zh,en]of [['edition-campaign','剧情模式 · 河潮之誓','Story · The Thames Covenant'],['edition-view','角色图鉴','Character gallery'],['edition-new','新游戏','New journey'],['edition-explore','自由体验 · 无剧情干扰','Explore · no story interruptions'],['edition-settings','设置','Settings']]){const b=document.getElementById(id);b.dataset.uiZh=zh;b.dataset.uiEn=en;}
  applyTranslations(actions);
  document.getElementById('edition-view').onclick=study;
  const modal=document.createElement('dialog');modal.className='edition-dialog';loading.append(modal);
@@ -23,6 +23,6 @@ export function titleMenu({study,quality,setQuality}){
  loading.addEventListener('keydown',keys);
  return new Promise(resolve=>{
   const finish=mode=>{loading.removeEventListener('keydown',keys);modal.remove();resolve(mode)};
-  play.onclick=()=>finish(saved?'continue':'story');document.getElementById('edition-campaign').onclick=()=>finish('campaign');document.getElementById('edition-explore').onclick=()=>finish('explore');play.focus({preventScroll:true});
+  play.onclick=()=>finish(saved?'continue':'explore');document.getElementById('edition-campaign').onclick=()=>{if(!storySaved){finish('campaign');return;}show(uiText('<small>THE THAMES COVENANT</small><h2>选择剧情旅程</h2><p>可以继续原进度，也可以从序章重新体验。重新体验只替换剧情与证据进度，保留现金、收藏和自由体验位置；章节报酬不重复发放。</p><div><button data-story-continue>继续剧情</button><button data-story-new>从序章重新体验</button><button data-cancel>返回</button></div>','<small>THE THAMES COVENANT</small><h2>Your story journey</h2><p>Continue your story or restart at the prologue. Restart replaces story and evidence progress, retaining cash, collections and your Explore position. Chapter rewards cannot be claimed twice.</p><div><button data-story-continue>Continue story</button><button data-story-new>Restart at prologue</button><button data-cancel>Back</button></div>'));modal.querySelector('[data-story-continue]').onclick=()=>finish('campaign');modal.querySelector('[data-story-new]').onclick=()=>finish('campaign-new');modal.querySelector('[data-cancel]').onclick=()=>modal.close();};document.getElementById('edition-explore').onclick=()=>finish('explore');play.focus({preventScroll:true});
  });
 }

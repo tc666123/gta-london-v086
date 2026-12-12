@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {pointAhead} from '../game/route.js';
 import {journeyTarget,journeyMetrics,edgeAnchor,wrapAngle,formatMetres,clearMarkerAnchor} from './journey-model.mjs?v=0930';
-import {currentStoryBindings} from './campaign-guidance.mjs?v=0932';
+import {currentStoryBindings} from './campaign-guidance.mjs?v=0933';
 const text=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
 const icon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 5 11 9 3-9 3-5 11-5-11-9-3 9-3Z"/><path d="m16 8 2 8-2 8-2-8Z"/></svg>';
 const seal='<svg viewBox="0 0 60 24" aria-hidden="true"><path d="m30 3 4 8 21-7-7 7-11 5 10-1-12 5-5-4-5 4-12-5 10 1-11-5-7-7 21 7Z"/></svg>';
@@ -9,7 +9,7 @@ export function installJourneyHUD(W){return W.living.journey=new JourneyHUD(W);}
 class JourneyHUD{
  constructor(W){
   this.W=W;this.L=W.living;this.D=this.L.campaign;this.language=()=>globalThis.GtaPresentation?.language==='en'?'en':'zh';this.tr=(zh,en)=>this.language()==='en'?en:zh;this.age=0;this.angle=0;this.lastTime=0;this.lastKey='';this.visible=false;this.mapAge=0;this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./journey-hud.css?v=0932',import.meta.url).href;document.head.append(css);
+  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./journey-hud.css?v=0933',import.meta.url).href;document.head.append(css);
   this.root=document.createElement('aside');this.root.id='journey-panel';this.root.dataset.noI18n='';this.root.innerHTML=`<header>${seal}<small data-owner></small><span data-money></span></header><div class="jh-story"></div><section class="jh-route"><div class="jh-arrow">${icon}</div><div class="jh-destination"><small data-kind></small><strong data-destination></strong><div class="jh-measures"><b data-distance></b><span data-altitude></span></div></div></section><p class="jh-instruction" data-instruction></p><div class="jh-commands"><button data-enter hidden></button><button data-map></button><button data-resume hidden></button></div><footer></footer>`;document.body.append(this.root);
   this.root.querySelector('.jh-story').append(this.D.hud);this.root.querySelector('footer').append(this.D.button);this.els=Object.fromEntries(['owner','money','kind','destination','distance','altitude','instruction','enter','map','resume'].map(k=>[k,this.root.querySelector('[data-'+k+']')]));
   this.root.querySelector('footer').append(this.els.map,this.L.interiors.viewController.button,this.L.interiors.wayfinding.exit);this.L.interiors.wayfinding.exit.dataset.compact='';this.els.map.onclick=()=>this.L.experience.map(true);this.els.resume.onclick=()=>{this.L.gps.clear?.();if(this.D.cabTracking)this.D.navigateCab();else{this.D.tracking=true;this.D.navigate();}this.update(0,true);};

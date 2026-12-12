@@ -41,10 +41,10 @@ export const BEATS={
   }
  ],
  "rescue": [
-  1,
+  0,
   {
-   "zh": "序幕 · 屋顶上的手电",
-   "en": "Prelude · A Light on the Roof"
+   "zh": "序章 · 坠落的守誓者",
+   "en": "Prologue · The Fallen Keeper"
   },
   {
    "zh": "屋顶有人被困。接近求救的 Mara，展开保护，让她离开破损边缘。",
@@ -52,10 +52,10 @@ export const BEATS={
   }
  ],
  "carry": [
-  1,
+  0,
   {
-   "zh": "序幕 · 先到安全路面",
-   "en": "Prelude · Get Her to Safety"
+   "zh": "序章 · 先到安全路面",
+   "en": "Prologue · Get Her to Safety"
   },
   {
    "zh": "带 Mara 到标记的安全街道。落地后解除保护，确认她站稳，再听听她要找什么。",
@@ -63,10 +63,10 @@ export const BEATS={
   }
  ],
  "aftercare": [
-  1,
+  0,
   {
-   "zh": "序幕 · 她还在回头看",
-   "en": "Prelude · She Is Still Looking Back"
+   "zh": "序章 · 她还在回头看",
+   "en": "Prologue · She Is Still Looking Back"
   },
   {
    "zh": "Mara 的急救包留在屋顶。先检查她的伤，或替她回去取包；两种做法都能继续调查。",
@@ -76,8 +76,8 @@ export const BEATS={
  "nora": [
   1,
   {
-   "zh": "第一幕 · Nora 的底片",
-   "en": "Act I · Nora’s Film"
+   "zh": "第一幕 · 底片中的失落之城",
+   "en": "Act I · The City Beneath the Film"
   },
   {
    "zh": "Mara 说 Nora 留着昨夜的照片。到 Ember Café，亲自查看底片上的登记编号。",
@@ -153,8 +153,8 @@ export const BEATS={
  "riverChoice": [
   3,
   {
-   "zh": "第三幕 · 河岸有人被困",
-   "en": "Act III · People at the Riverbank"
+   "zh": "第三幕 · 泰晤士河的回声",
+   "en": "Act III · Echoes of the Thames"
   },
   {
    "zh": "河岸出口正在失稳，携带索引的回声正在远离。先看清人群与追踪目标，再听 Mara 的安排。",
@@ -197,8 +197,8 @@ export const BEATS={
  "memory": [
   4,
   {
-   "zh": "第四幕 · 那份没有签完的原件",
-   "en": "Act IV · The Unfinished Original"
+   "zh": "第四幕 · 审判与自由",
+   "en": "Act IV · Judgement and Freedom"
   },
   {
    "zh": "原件上有你的圣剑印记。把它与 Mara 的证词对照，找出被划去的签认条件。",
@@ -314,8 +314,8 @@ export const DIALOGUE={
   [
    "mara",
    {
-    "zh": "我的急救包还在上面。里面有昨晚的签到名单，不只是绷带。",
-    "en": "My first-aid bag is still up there. It has last night’s sign-in list, not just bandages."
+    "zh": "我的急救包还在屋顶。昨晚名单有十二个人，今天只剩十一个名字。那个人还和我说过话，可我想不起她叫什么。Nora 可能留着照片。",
+    "en": "My first-aid bag is still up there. Twelve people last night; eleven names today. One of them spoke to me, but I can’t remember her name. Nora may have photographs."
    }
   ]
  ],
@@ -406,8 +406,8 @@ export const DIALOGUE={
   [
    "mara",
    {
-    "zh": "昨晚我把人带到这个路口，回头数了一遍，名单就少了一个名字。不是少了一个人，是名字不见了。",
-    "en": "Last night I brought people to this junction. When I counted again, one name was missing. Not a person. The name."
+    "zh": "昨晚就在这个路口。那个穿蓝色外套的女人还问，救援结束后能不能给家里打电话。我记得她的声音，可签到簿里没有她的名字。",
+    "en": "It was at this junction. The woman in a blue coat asked if she could call home after the rescue. I remember her voice, but her name is not in the book."
    }
   ],
   [
@@ -563,7 +563,7 @@ export const DIALOGUE={
    "sam",
    {
     "zh": "停电那晚，救护车过不来。你让我把人先安置在封印里，说等安全以后再问他们。",
-    "en": "The ambulances couldn’t get through that night. You told me to shelter people inside the registration plaque and ask them when it was safe."
+    "en": "The ambulances couldn’t get through that night. You told me to shelter people inside the seal and ask them when it was safe."
    }
   ],
   [

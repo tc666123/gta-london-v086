@@ -1,7 +1,7 @@
 {
-  "version": "0.9.3.2",
-  "date": "2026-12-11",
-  "base": "408f1b7",
+  "version": "0.9.3.3",
+  "date": "2026-12-12",
+  "base": "f71c3fa",
   "changes": [
     "arc-light-sword-trail-organic",
     "blade-ribbon-catmull-rom",
@@ -56,7 +56,15 @@
     "camera-relative-responsive-flight-steering",
     "directional-dive-and-smooth-hover-braking",
     "layered-local-story-help-and-pausable-free-roam",
-    "landscape-touch-help-and-photo-return"
+    "landscape-touch-help-and-photo-return",
+    "isolated-story-and-neutral-exploration-modes",
+    "independent-mode-checkpoints-and-reward-safe-story-restart",
+    "canonical-prologue-and-four-act-chapter-titles",
+    "skippable-bilingual-background-and-in-engine-arrival",
+    "contextual-desktop-touch-flight-tutorial",
+    "returnable-character-questions-and-choice-risks",
+    "skippable-recorded-memory-beats",
+    "wait-for-actual-river-evacuation"
   ],
-  "build": "0932"
+  "build": "0933"
 }

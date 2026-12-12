@@ -282,8 +282,8 @@ import {installRiverFlow} from './living/river-flow.mjs?v=0900';
 import {VehicleAvatar} from './living/vehicle-avatar.mjs?v=0900';
 import {installFloatingStructures} from './living/floating-structures.mjs?v=0900';
 import {installInteriorView} from './living/interior-view.mjs?v=0931';
-import {installJourneyHUD} from './living/journey-hud.mjs?v=0932';
-import {CampaignDirector} from './living/campaign-director.mjs?v=0932';
+import {installJourneyHUD} from './living/journey-hud.mjs?v=0933';
+import {CampaignDirector} from './living/campaign-director.mjs?v=0933';
 import {registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0931';
 import {CovenantJournal} from './living/covenant-journal.mjs?v=0900';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
@@ -291,7 +291,7 @@ import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs';
 import {loadArchangel} from './living/archangel.mjs?v=089p4';
 import {arrivalStage} from './living/arrival-stage.mjs';
-import {titleMenu} from './living/title-menu.mjs?v=0910';
+import {titleMenu} from './living/title-menu.mjs?v=0933';
 import {createLocationBanner} from './living/location-banner.mjs';
 import {installNearCivilians} from './living/near-civilians.mjs?v=0910';
 import {installBindings} from './living/bindings.mjs';
@@ -335,8 +335,8 @@ import * as Hud from './js/hud.js?v=0900';
 import { loadSettings, applyToSource } from './js/settings.js';
 import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs';
 import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
-import {Progress} from './living/progress.mjs?v=0920';
-import {Interiors} from './living/interiors.mjs?v=0931';
+import {Progress} from './living/progress.mjs?v=0933';
+import {Interiors} from './living/interiors.mjs?v=0933';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
 import {MeleeContactQueue} from './living/melee-contact.mjs?v=0894';
 import {GameEffects} from './living/effects.mjs?v=089p4';
@@ -346,7 +346,7 @@ import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs';
 import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=0932';
+import { LivingLondon } from './living/living.mjs?v=0933';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -2482,7 +2482,7 @@ function renderViews(dt){
     if(v.sharedMap){renderSharedMap(v);continue;}
     const p=v.player;if(!p||!v.camera)continue;
     if(!p.view)p.view=ChaseCam.createViewState(v.camera);p.view.camera=v.camera;
-    ChaseCam.updateChaseCam(p,dt,blockedAt);
+    ChaseCam.updateChaseCam(p,dt,blockedAt);if(!living?.interiors?.active)living?.storyPresentation?.applyCamera();
     focusShadow(p,shadowBoxSide);
     const gl=Views.toWebGL(v,innerHeight);
     renderer.setViewport(gl.x,gl.y,gl.w,gl.h);
@@ -2563,7 +2563,7 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
     if(!multi&&(LOOK==='london'||dof.enabled||(bloomOn&&night>0.08))){
       const p=Players.players[0];
       if(p.view)p.view.camera=camera;
-      ChaseCam.updateChaseCam(p,dt,blockedAt);
+      ChaseCam.updateChaseCam(p,dt,blockedAt);if(!living?.interiors?.active)living?.storyPresentation?.applyCamera();
       focusShadow(p,shadowBoxSide);
       updateWeatherView(camera);
       prepareVisibility(camera,realDt);composer.render();
@@ -3004,8 +3004,8 @@ function startIntro(skip=false){
     // Start beside the player's car with an unobstructed chase camera looking along Strand.
     const side=freeSpot(car.position.x+Math.cos(car.heading)*2.8,car.position.z-Math.sin(car.heading)*2.8);
     player.pos.copy(side);player.yaw=car.heading;player.pitch=-.11;
-    if(living?.pendingCheckpoint){const c=living.pendingCheckpoint,spot=freeSpot(c.x,c.z);player.pos.set(spot.x,0,spot.z);player.yaw=Number.isFinite(c.yaw)?c.yaw:0;living.pendingCheckpoint=null;}
-    for(let i=0;i<12;i++){const yaw=car.heading+i*Math.PI/6;
+    if(living?.pendingCheckpoint){const c=living.pendingCheckpoint,spot=c.airborne?{x:c.x,z:c.z}:freeSpot(c.x,c.z);player.pos.set(spot.x,c.airborne?c.y:0,spot.z);if(c.airborne){player.flight={state:'hover',age:1,phase:0};player.grounded=false;}player.yaw=Number.isFinite(c.yaw)?c.yaw:0;player.bodyYaw=player.yaw;living.pendingCheckpoint=null;}
+    for(let i=0;!living?.campaign?.enabled&&!living?.progress.modeCheckpoints[living.progress.experienceMode]&&i<12;i++){const yaw=car.heading+i*Math.PI/6;
       if(raycast(side.x,side.z,side.x+Math.sin(yaw)*6,side.z+Math.cos(yaw)*6)>5.8){player.yaw=yaw;break;}}
     ChaseCam.snapChase(player);
     if(phone.phones)phone.onPhonesChange(phone.phones);
@@ -3076,7 +3076,7 @@ async function init(){
 
   living.progress=new Progress(savedProgress);inventory.restore(savedProgress.inventory);missions.money=living.progress.money;missions.refreshMoney();
   let checkpoint=savedProgress.checkpoint;
-  living.saveProgress=()=>{living.progress.money=missions.money;if(mode==='walk'&&player&&!player.flight&&!living.interiors?.active&&!isWater(player.pos.x,player.pos.z)&&!isBld(player.pos.x,player.pos.z)){checkpoint={x:player.pos.x,z:player.pos.z,yaw:player.yaw};}try{localStorage.setItem('strand-progress-v1',JSON.stringify({...living.progress.snapshot(),inventory:inventory.snapshot(),checkpoint,freeRoam:!!living.freeRoam}))}catch{}};
+  living.saveProgress=()=>{living.progress.money=missions.money;if(mode==='walk'&&player&&!player.flight&&!living.interiors?.active&&!isWater(player.pos.x,player.pos.z)&&!isBld(player.pos.x,player.pos.z)){checkpoint={x:player.pos.x,z:player.pos.z,yaw:player.yaw};}if(mode==='walk'&&player&&!living.interiors?.active&&!document.getElementById('loading')&&Math.hypot(player.pos.x,player.pos.z)<PLAY_RADIUS&&(player.flight||!isWater(player.pos.x,player.pos.z)&&!isBld(player.pos.x,player.pos.z))){living.progress.modeCheckpoints[living.progress.experienceMode]={x:player.pos.x,y:player.flight?player.pos.y:0,z:player.pos.z,yaw:player.yaw,airborne:!!player.flight};}try{localStorage.setItem('strand-progress-v1',JSON.stringify({...living.progress.snapshot(),inventory:inventory.snapshot(),checkpoint,freeRoam:!!living.freeRoam}))}catch{}};
   let saveAge=0;window.CityWorld.onUpdate(dt=>{if(!document.getElementById('loading')&&(saveAge+=dt)>10){saveAge=0;living.saveProgress()}});addEventListener('beforeunload',()=>{if(!document.getElementById('loading'))living.saveProgress()});
   living.interiors=new Interiors(window.CityWorld,{buildings:BLD,pbr:PBR,getMode:()=>mode,key,look:()=>{kbSource.poll(player.input);return player.input},position:()=>player.pos,npcGeometry:()=>cityModels.pedestrianGeometry(true,'man'),inventory,clearInput:()=>kbSource.reset(),money:()=>missions.money,pay:n=>{missions.money-=n;missions.refreshMoney()},save:living.saveProgress,crime:commitCrime},living.progress);await living.interiors.ready;
   if(living.progress.stage===0&&!QS.has('legacy')){
@@ -3168,8 +3168,8 @@ async function init(){
     ld.classList.add('ready');document.querySelector('#edition-actions').hidden=false;
     const choice=await titleMenu({study:closeArrival.study,quality:()=>document.getElementById('quality').value,setQuality:applyQuality});
     if(choice==='continue'&&savedProgress.checkpoint&&[savedProgress.checkpoint.x,savedProgress.checkpoint.z].every(Number.isFinite)&&Math.hypot(savedProgress.checkpoint.x,savedProgress.checkpoint.z)<PLAY_RADIUS)living.pendingCheckpoint=savedProgress.checkpoint;
-    living.freeRoam=choice==='explore'||choice==='campaign'||choice==='continue'&&savedProgress.freeRoam;if(choice==='campaign')living.campaign.startFromMenu();
-    if(living.freeRoam){missions.state='free';missions.pickupBeam.visible=missions.dropoffBeam.visible=false;showToast('自由探索 · N 选择目的地 · F1 查看操作');}
+    living.freeRoam=true;living.campaign.presentation.setMode(choice);if(living.progress.experienceMode==='explore'&&!living.pendingCheckpoint&&choice==='continue')living.pendingCheckpoint=savedProgress.checkpoint;
+    if(living.freeRoam){missions.state='free';missions.pickupBeam.visible=missions.dropoffBeam.visible=false;showToast(living.campaign.enabled?'剧情模式 · 河潮之誓 · F2 提示':'自由体验 · N 选择目的地 · F1 查看操作');}
     closeArrival();
     ld.classList.remove('ready');document.querySelector('#edition-actions').hidden=true;
     startIntro(living.freeRoam);

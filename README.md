@@ -1,3 +1,9 @@
+# GTA London 0.9.3.3
+
+[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0933&lang=zh)
+
+Separate Story and Explore modes with independent positions, a skippable bilingual Covenant background, The Fallen Keeper opening and flight tutorial, canonical chapters, optional character questions, memory beats and actual river evacuation checks. Approved assets and previous performance/flight fixes retained. [Validation and limits](docs/RELEASE-0933.md) · [剧情玩法](docs/STORY-GUIDE-0933.md) · [原设计逐项状态](docs/COVENANT-0933-REQUIREMENTS.md).
+
 # GTA London 0.9.3.2
 
 [Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0932&lang=zh)
