@@ -1,3 +1,4 @@
+import {applyPortraitLook} from './portrait-look.mjs?v=0934';
 import {applyCivilianIdentity} from './civilian-identity.mjs?v=0900';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -214,10 +215,10 @@ async function loadCivilianAssets(){
  if(!sharedAssets){const loader=new GLTFLoader();sharedAssets=Promise.all(modelPaths.map(async url=>{const gltf=await loader.loadAsync(url);const walk=gltf.animations.find(clip=>clip.name==='Walk_Relaxed');if(!walk||[...reactionJoints,...Object.keys(supportRadii)].some(name=>!gltf.scene.getObjectByName(name)))throw new Error('Civilian pose joints missing');return {scene:gltf.scene,walk,idle:idleFromWalk(walk)}})).catch(error=>{sharedAssets=null;throw error});}
  return sharedAssets;
 }
-export async function createCivilianHost({identity=1}={}){
+export async function createCivilianHost({identity=1,role='civilian'}={}){
  const assets=await loadCivilianAssets(),v=createVariant(assets[0]);applyCivilianIdentity(v,identity*9973);v.model.visible=true;v.walk.setEffectiveWeight(0);v.idle.setEffectiveWeight(1);v.model.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(v.model),scale=1.77/(bounds.max.y-bounds.min.y);const root=new THREE.Group();root.add(v.model);v.model.scale.setScalar(scale);v.model.position.y=-bounds.min.y*scale;
- let locomotion=0;return {root,update(dt,{speed=0}={}){dt=Math.min(dt,.08);locomotion+=(Math.min(1,speed/.8)-locomotion)*(1-Math.exp(-dt*10));v.walk.setEffectiveWeight(locomotion);v.walk.timeScale=Math.max(.1,speed/1.3);v.idle.setEffectiveWeight(1-locomotion);v.mixer.update(dt);const chest=v.joints.spine_03;if(chest)chest.rotation.x+=Math.sin(performance.now()*.0015)*.008*(1-locomotion);}};
+ await applyPortraitLook(v.model,{profile:'sam',role,detail:role==='sam'||role==='guide'});let locomotion=0,sampled=false;const chest=v.joints.spine_03,head=v.joints.head,chestBase=chest?.quaternion.clone(),headBase=head?.quaternion.clone();return {root,update(dt,{speed=0,talking=false,look=0}={}){dt=Math.min(dt,.08);locomotion+=(Math.min(1,speed/.8)-locomotion)*(1-Math.exp(-dt*10));v.walk.setEffectiveWeight(locomotion);v.walk.timeScale=Math.max(.1,speed/1.3);v.idle.setEffectiveWeight(1-locomotion);if(sampled){if(chest)chest.quaternion.copy(chestBase);if(head)head.quaternion.copy(headBase);}v.mixer.update(dt);if(chest)chestBase.copy(chest.quaternion);if(head)headBase.copy(head.quaternion);sampled=true;if(chest)chest.rotation.x+=Math.sin(v.mixer.time*1.5)*.008*(1-locomotion);if(head){head.rotation.y+=THREE.MathUtils.clamp(look,-.3,.3);head.rotation.x+=(talking?.018:0)*Math.sin(v.mixer.time*1.9);}}};
 }
 export async function installNearCivilians(scene,{quality=()=> 'mid',getPeds=()=>[],blocked=()=>false}={}){
  const loader=new GLTFLoader();

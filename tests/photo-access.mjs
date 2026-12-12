@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {CovenantCampaign} from '../dist/living/covenant-campaign.mjs';
+import {journeyMetrics} from '../dist/living/journey-model.mjs';
+import {connectedStaging} from '../dist/living/connected-staging.mjs';
+import {FootRoutes} from '../dist/living/foot-route.mjs';
+test('photo arrival uses the valid camera-position radius, not the sixteen-metre search area',()=>{const s=new CovenantCampaign({campaignVersion:4,phase:'photograph',evidence:['film']});assert.equal(s.objective.radius,4.4);const t={position:s.objective.target,radius:s.objective.radius};const p=[t.position[0]+12,0,t.position[2]];assert.equal(journeyMetrics({position:p,target:t}).near,false);assert(journeyMetrics({position:[t.position[0],0,t.position[2]],target:t}).near);});
+test('a nearby goal behind a wall retains the detour bearing and never reports arrival',()=>{const m=journeyMetrics({position:[0,0,0],target:{position:[0,0,-12],radius:16},heading:0,pathAim:{x:5,z:0},pathRemaining:48});assert.equal(m.near,false);assert(Math.abs(m.routeRelative-Math.PI/2)<.001);assert.equal(m.routeDistance,48);});
+test('sequential staging moves a clear but sealed-court goal to a connected distinct position',()=>{const segment=(a,b)=>{for(let i=1;i<=50;i++){const x=a[0]+(b[0]-a[0])*i/50,z=a[1]+(b[1]-a[1])*i/50;if(Math.abs(x)<2&&Math.abs(z)<7)return false;}return true;},points=connectedStaging([[-15,0,0],[5,0,0]],{clear:()=>true,segment});assert(segment([points[0][0],points[0][2]],[points[1][0],points[1][2]]));assert(Math.hypot(points[0][0]-points[1][0],points[0][2]-points[1][2])>=12);});
+test('independent concurrent plans do not share mutable edge caches',async()=>{const g=new FootRoutes((x,z)=>!(Math.abs(x)<2&&Math.abs(z)<3),()=>true);const routes=await Promise.all([g.route({x:-8,z:0},{x:8,z:0}),g.route({x:-8,z:8},{x:8,z:-8})]);for(const path of routes){assert(path);assert(path.slice(1).every((p,i)=>g.segment(path[i],p)));}});

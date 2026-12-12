@@ -1,3 +1,9 @@
+# GTA London 0.9.3.4
+
+[Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0934&lang=zh)
+
+Fixed photo arrival, wall detours, explicit camera actions, next-camera navigation and disconnected stealth staging. Refined architectural entrances and restored licensed portrait textures. [Validation and remaining limits](docs/RELEASE-0934.md).
+
 # GTA London 0.9.3.3
 
 [Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0933&lang=zh)

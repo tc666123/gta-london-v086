@@ -1,7 +1,7 @@
 {
-  "version": "0.9.3.3",
+  "version": "0.9.3.4",
   "date": "2026-12-12",
-  "base": "f71c3fa",
+  "base": "6f9e9d6",
   "changes": [
     "arc-light-sword-trail-organic",
     "blade-ribbon-catmull-rom",
@@ -64,7 +64,14 @@
     "contextual-desktop-touch-flight-tutorial",
     "returnable-character-questions-and-choice-risks",
     "skippable-recorded-memory-beats",
-    "wait-for-actual-river-evacuation"
+    "wait-for-actual-river-evacuation",
+    "reachable-photo-positions-and-explicit-camera-action",
+    "route-bearing-retained-around-nearby-obstacles",
+    "connected-stealth-staging",
+    "independent-foot-plan-edge-caches",
+    "architectural-entrance-inlays-and-proximity-motes",
+    "restored-CC0-portrait-textures-and-stable-additive-motion",
+    "preserve-hero-visibility-during-dialogue-camera"
   ],
-  "build": "0933"
+  "build": "0934"
 }

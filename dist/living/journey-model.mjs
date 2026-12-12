@@ -22,9 +22,10 @@ export function journeyTarget({story,cab,goal,room,rooms=[],language='zh'}){
 }
 export function journeyMetrics({position,target,heading=0,airborne=false,room=false,pathAim=null,pathRemaining=null}){
  if(!target?.position||!position)return null;const p=point(position),t=target.position,dx=t[0]-p[0],dz=t[2]-p[2],horizontal=Math.hypot(dx,dz),height=t[1]-(p[1]-(room?1.65:0));
- const aim=!airborne&&pathAim&&horizontal>target.radius?[pathAim.x,0,pathAim.z]:t;
+ const alongRoute=!airborne&&Number.isFinite(pathRemaining),needsRoute=alongRoute&&pathRemaining>target.radius+1.5;
+ const aim=!airborne&&pathAim&&(horizontal>target.radius||needsRoute)?[pathAim.x,0,pathAim.z]:t;
  const nextBearing=Math.atan2(aim[0]-p[0],-(aim[2]-p[2])),bearing=Math.atan2(dx,-dz),relative=wrapAngle(bearing-heading),routeRelative=wrapAngle(nextBearing-heading);
- const near=horizontal<=target.radius&&Math.abs(height)<3.6;
+ const near=horizontal<=target.radius&&Math.abs(height)<3.6&&!needsRoute;
  return {horizontal,height,distance:Math.hypot(horizontal,height),bearing,relative,routeRelative,near,airborne,routeDistance:!airborne&&Number.isFinite(pathRemaining)?Math.max(horizontal,pathRemaining):null};
 }
 export function edgeAnchor(angle,width,height,insets={left:60,right:60,top:140,bottom:130}){

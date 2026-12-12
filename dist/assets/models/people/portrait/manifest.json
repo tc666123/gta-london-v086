@@ -1,0 +1,52 @@
+[
+  {
+    "file": "maya-cloth-normal.webp",
+    "sourceImage": "female_casualsuit01_normal",
+    "size": [
+      2048,
+      2048
+    ],
+    "bytes": 1496710,
+    "sha256": "814741caae16d5197446f64b53e83e95e1da1eb81be08b496ec126d91c304fa0",
+    "license": "CC0-1.0",
+    "source": "maya original GLB, existing recorded licence; no new geometry",
+    "encoding": "lossless WebP; decoded pixels byte-identical"
+  },
+  {
+    "file": "maya-skin.jpg",
+    "sourceImage": "young_lightskinned_female_diffuse3",
+    "size": [
+      2048,
+      2048
+    ],
+    "bytes": 671985,
+    "sha256": "b74e68f724b5c85e14e9731d3201394d992e8fc548bb82005fcc174676b719fc",
+    "license": "CC0-1.0",
+    "source": "maya original GLB, existing recorded licence; no new geometry"
+  },
+  {
+    "file": "maya-hair.webp",
+    "sourceImage": "ponytail01_diffuse",
+    "size": [
+      2048,
+      2048
+    ],
+    "bytes": 2681800,
+    "sha256": "63f9adb2e8b2ddf99acf7e9cf7d9f957b49d0c927b23d573a11909c7cddcfbfb",
+    "license": "CC0-1.0",
+    "source": "maya original GLB, existing recorded licence; no new geometry",
+    "encoding": "lossless WebP; decoded pixels byte-identical"
+  },
+  {
+    "file": "sam-skin.jpg",
+    "sourceImage": "middleage_lightskinned_male_diffuse2",
+    "size": [
+      2048,
+      2048
+    ],
+    "bytes": 744880,
+    "sha256": "75fecad1637831add440dc1e2812cc8cdfe16e1d3bcf02146992a14c2f8a5526",
+    "license": "CC0-1.0",
+    "source": "sam original GLB, existing recorded licence; no new geometry"
+  }
+]

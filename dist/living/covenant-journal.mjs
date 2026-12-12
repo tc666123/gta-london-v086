@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createCivilianHost} from './near-civilians.mjs?v=0910';
+import {createCivilianHost} from './near-civilians.mjs?v=0934';
 const words=(a,b)=>globalThis.GtaPresentation?.language==='en'?b:a;
 export class CovenantJournal{
  constructor(W){this.W=W;this.L=W.living;this.state=this.L.progress.covenant;this.age=0;this.actorSpeed=0;this.hadFlight=false;

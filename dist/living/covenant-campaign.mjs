@@ -98,7 +98,7 @@ export class CovenantCampaign{
   if(p==='rescue'){mechanic='hold';target=this.spot('rescue');holdSeconds=3;action='shield';radius=5;}
   if(p==='carry'){target=this.spot('safe');radius=6;if(this.step===1){mechanic='choice';customHint=text('她站稳了，却还在找急救包。先问她哪里受伤，或让她留下、回屋顶确认。','She is steady, but looking for her first-aid bag. Check her injuries, or leave her here and return to the roof.');}else{mechanic='hold';holdSeconds=2;action=this.step===2?'recover-bag':'release';if(this.step===2){target=this.spot('rescue');customHint=text('Mara 在安全处等你。回屋顶取急救包；靠近包后按住交互键。','Mara is waiting safely. Return to the rooftop and hold interact beside the first-aid bag.');}}}
   if(p==='nora')target=this.spot('nora');
-  if(p==='photograph'){mechanic='photo';targets=this.photographs.filter(t=>!this.has(t.id)).map(clone);target=targets[0]?.position;radius=16;action='photo';}
+  if(p==='photograph'){mechanic='photo';targets=this.photographs.filter(t=>!this.has(t.id)).map(clone);target=targets[0]?.position;radius=targets[0]?.radius||4.4;action='photo';}
   if(p==='archive'){mechanic='evidence';target=[0,0,0];action='combine';}
   if(p==='witness'){mechanic=this.step===0?'hold':'escort';target=this.step===0?[...this.witnessPosition]:this.spot('nora');holdSeconds=3;action=this.step===0?'listen':'escort';radius=this.step===0?5:7;}
   if(p==='bell'){mechanic='tones';targets=clone(hallBells);target=targets[this.step].position;action='tone';radius=2.5;}

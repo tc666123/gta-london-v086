@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {createCivilianHost} from './near-civilians.mjs?v=0910';
+import {createCivilianHost} from './near-civilians.mjs?v=0934';
 const gold=new T.MeshStandardMaterial({color:0xa98c4d,metalness:.75,roughness:.47});
 const ink=new T.MeshStandardMaterial({color:0x263d41,roughness:.86,metalness:.12});
 function seal(){const g=new T.Group();for(const [r,t]of [[.6,.018],[.48,.012],[.25,.012]])g.add(new T.Mesh(new T.TorusGeometry(r,t,5,56),gold));for(let i=0;i<8;i++){const m=new T.Mesh(new T.BoxGeometry(.08,.015,.015),gold),a=i*Math.PI/4;m.position.set(Math.cos(a)*.55,Math.sin(a)*.55,0);m.rotation.z=a;g.add(m);}const page=new T.Mesh(new T.BoxGeometry(.3,.39,.018),new T.MeshStandardMaterial({color:0xc7c5ad,roughness:.96}));page.position.z=.02;g.add(page);return g;}

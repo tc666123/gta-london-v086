@@ -1,5 +1,5 @@
 import {cleanModeCheckpoint} from './story-canon.mjs?v=0933';
-import {CovenantCampaign} from './covenant-campaign.mjs?v=0933';
+import {CovenantCampaign} from './covenant-campaign.mjs?v=0934';
 import {CabMystery} from './night-cab.mjs?v=0920';
 import {CovenantState} from './covenant-state.mjs?v=0900';
 export class Progress{

@@ -1,0 +1,6 @@
+import * as T from 'three';
+// Small, depth-tested camera-position brackets: guidance, not an opaque floor disc.
+const points=[];for(const x of [-1,1])for(const z of [-1,1])points.push(x*.65,.025,z*.65,x*.65,.025,z*.38,x*.65,.025,z*.65,x*.38,.025,z*.65);
+points.push(-.2,.028,-.15,.2,.028,-.15,.2,.028,-.15,.2,.028,.14,.2,.028,.14,-.2,.028,.14,-.2,.028,.14,-.2,.028,-.15,-.1,.028,.14,.15,.028,.14,.15,.028,.14,.1,.028,.24,.1,.028,.24,-.1,.028,.24);
+const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
+export function createEvidenceStand(scene){const root=new T.Group();root.name='Evidence / accessible camera positions';scene.add(root);const marks=[0,1].map(()=>{const material=new T.LineBasicMaterial({color:0xe6c88f,transparent:true,opacity:.7,depthWrite:false}),mesh=new T.LineSegments(geometry,material);root.add(mesh);return mesh;});return{root,update(D){const active=D.enabled&&D.tracking&&D.S.phase==='photograph'&&!D.L.photo&&!D.room;root.visible=active;if(!active)return;const spots=D.S.photographs;for(let i=0;i<2;i++){const q=spots[i],m=marks[i];m.visible=!!q&&!D.S.has(q.id);if(!m.visible)continue;m.position.set(q.position[0],.035,q.position[2]);m.rotation.y=Math.atan2(q.lookAt[0]-q.position[0],q.lookAt[2]-q.position[2]);m.material.opacity=(i===(D.S.has('court-photo')?1:0))?.9:.35;}}};}

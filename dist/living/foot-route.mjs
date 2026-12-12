@@ -19,7 +19,7 @@ export class FootRoutes {
  async route(start,goal,cancel=()=>false) {
    // Vehicles can move between trips. Never carry their blocked edge results
    // into a later plan after a car has parked or been driven away.
-   this.cache.clear();
+   const cache=new Map();this.cache=cache;
    this.refresh();
    const from=[start.x,start.z],to=[goal.x,goal.z],distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
    if(this.segment(from,to))return [from,to];
@@ -51,7 +51,7 @@ export class FootRoutes {
          if((best.get(k)??Infinity)<=g)continue;
          // An undirected edge has one walkability result for every trip.
          const edge=step+'/'+Math.min(k,node.k)+'/'+Math.max(k,node.k);
-         let ok=this.cache.get(edge);if(ok===undefined){ok=this.segment(node.p,p);if(this.cache.size>450000)this.cache.clear();this.cache.set(edge,ok);}
+         let ok=cache.get(edge);if(ok===undefined){ok=this.segment(node.p,p);if(cache.size>450000)cache.clear();cache.set(edge,ok);}
          if(ok)visit(i,j,g,node);
        }
      }
