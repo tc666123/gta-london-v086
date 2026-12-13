@@ -4,9 +4,9 @@ import {bladeRibbonMaterial} from './vfx-pro.mjs?v=089p4';
 import {fitHunyuanRig} from './hunyuan-rig.mjs?v=0896b';
 import {installCapeWind} from './cape-wind.mjs?v=0896';
 import {angelVfx} from './angel-vfx.mjs';
-import {archangelLook} from './archangel-look.mjs';
+import {archangelLook} from './archangel-look.mjs?v=0940';
 import {firearm} from './hero-equipment.mjs?v=0892';
-import {celestialSigil} from './celestial-sigil.mjs';
+import {celestialSigil} from './celestial-sigil.mjs?v=0940';
 import {sampleFlightMotion,FLIGHT_PROFILES} from './flight-motion.mjs';
 
 export async function loadArchangel(renderer){
@@ -61,7 +61,10 @@ export async function loadArchangel(renderer){
   halo.visible=!dead&&!compact&&(!flight||['hover','takeoff','landing','climb','descent'].includes(flight));
   halo.userData.time.value=reducedMotion?0:time;
   const launch=flight==='takeoff'?Math.min(1,flightAge/.7):0,landFlash=Math.exp(-landingPulse*5);
-  halo.scale.setScalar(1.04+.012*Math.sin(time*1.2)+launch*.18+landFlash*.25);hMat.opacity=.40+.035*Math.sin(time*1.5)+launch*.23+landFlash*.24+.12*Math.exp(-haloAge*1.8);contact.visible=grounded;
+  const rite=reducedMotion?0:Math.min(1,launch+landFlash+chargeBlend*.78+Math.exp(-haloAge*2.3)+(strike?.type==='knife'?Math.max(0,1-Math.abs(strike.age-.27)*4):0));
+  halo.userData.pulse.value=rite;
+  halo.scale.setScalar(1.085+(reducedMotion?0:.014*Math.sin(time*1.2))+.19*rite);
+  hMat.opacity=.61+(reducedMotion?0:.032*Math.sin(time*1.5))+.30*rite;contact.visible=grounded;
   const ready=aim||charge>0||(strike&&strike.age<.70);
   fold=THREE.MathUtils.damp(fold,Math.max(wingTuck,showcase||flight?0:compact?.96:ready?.94:Math.min(.67,.25+speed*.075)),9,dt);
   joints.Chest.position.y=root.userData.chestHeight+.004*Math.sin(time*2);

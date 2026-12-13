@@ -179,7 +179,7 @@
 <link rel="stylesheet" href="living/edition.css">
 <link rel="stylesheet" href="living/entrance-wayfinding.css?v=0896">
 <link rel="stylesheet" href="living/divine-ui.css?v=0899">
-<link rel="stylesheet" href="living/location-banner.css">
+<link rel="stylesheet" href="./living/location-banner.css?v=0940">
 <link rel="stylesheet" href="living/royal-hud.css?v=1">
 </head>
 <body>
@@ -246,9 +246,9 @@ window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本
   <div id="toast"></div>
 </div>
 <script src="city-data.js"></script>
-<script src="city-models.js?v=0895"></script>
+<script src="city-models.js?v=0940"></script>
 <script src="city-traffic.js"></script>
-<script src="city-landmarks.js"></script>
+<script src="city-landmarks.js?v=0940"></script>
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/build/three.module.js",
@@ -266,7 +266,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { DrivableCar } from './game/car.js';
+import { DrivableCar } from './game/car.js?v=0940';
 import { DriveCamera, cameraPoseFor } from './game/driveCamera.js';
 import {PatrolUnits} from './living/patrol-units.mjs';
 import {VehicleCombat} from './living/vehicle-combat.mjs?v=0883';
@@ -279,21 +279,22 @@ import {palaceRoofHeight} from './living/palace-roof.mjs?v=0897';
 let hunyuanTower=null,hunyuanPalace=null,palaceSite=null,palaceLegacy=null;
 import {applyGeometryPlan,minimumHeight,installBlackfriars,installGeometryInspector} from './living/geometry-consistency.mjs?v=0900';
 import {installRiverFlow} from './living/river-flow.mjs?v=0900';
-import {VehicleAvatar} from './living/vehicle-avatar.mjs?v=0900';
+import {VehicleAvatar} from './living/vehicle-avatar.mjs?v=0940';
 import {installFloatingStructures} from './living/floating-structures.mjs?v=0900';
 import {installInteriorView} from './living/interior-view.mjs?v=0934';
-import {installJourneyHUD} from './living/journey-hud.mjs?v=0934';
-import {CampaignDirector} from './living/campaign-director.mjs?v=0934';
-import {registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0934';
-import {CovenantJournal} from './living/covenant-journal.mjs?v=0934';
+import {installJourneyHUD} from './living/journey-hud.mjs?v=0940';
+import {CampaignDirector} from './living/campaign-director.mjs?v=0940';
+import {registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0940';
+import {CovenantJournal} from './living/covenant-journal.mjs?v=0940';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
-import {installPavilion} from './living/pavilion.mjs';
-import {loadArchangel} from './living/archangel.mjs?v=089p4';
+import {installPavilion} from './living/pavilion.mjs?v=0940';
+import {loadArchangel} from './living/archangel.mjs?v=0940';
 import {arrivalStage} from './living/arrival-stage.mjs';
 import {titleMenu} from './living/title-menu.mjs?v=0933';
-import {createLocationBanner} from './living/location-banner.mjs';
-import {installNearCivilians} from './living/near-civilians.mjs?v=0934';
+import {updateDrivenVehicle} from './living/vehicle-motion.mjs?v=0940';
+import {createLocationBanner} from './living/location-banner.mjs?v=0940';
+import {installNearCivilians} from './living/near-civilians.mjs?v=0940';
 import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs?v=0900';
 import {installMobileControls} from './living/mobile-controls.mjs?v=0930';
@@ -305,38 +306,38 @@ import {junctionTurn,sampleJunctionTurn} from './living/junction-turn.mjs?v=0892
 import {createRouteValidator} from './living/route-feasibility.mjs?v=0892';
 import {createFrameCapture} from './living/frame-capture.mjs?v=089p1';
 import {axisFor,bindTrafficControls,clearPedestrianCrossing,crossingHasTraffic,followingSpeed,lightAt,pedestrianLightAt,signalLampMask,speedAtStop,stepTrafficSpeed,stoppingGap,updatePedestrianCrossing} from './living/traffic-signals.mjs?v=0892';
-import {FootRoutes} from './living/foot-route.mjs?v=0934';
+import {FootRoutes} from './living/foot-route.mjs?v=0940';
 import {StreetNavigation} from './living/navigation.mjs?v=0934';
 import { IntroSwoop } from './game/intro.js';
 import { playBoot } from './game/boot.js';
 import { PLAY_RADIUS, createPlayAreaRing } from './game/playArea.js';
 import { MissionManager } from './game/missions.js';
 import { buildPatrolRoads } from './game/police.js';
-import { TimeWarp } from './game/timewarp.js';
+import { TimeWarp } from './game/timewarp.js?v=0940';
 import { Music } from './game/music.js';
 import { PigeonMan } from './game/pigeonMan.js';
 import { Router, pointAhead } from './game/route.js';
 import { Eras } from './game/eras.js';
-import { PhoneController, HAPTICS } from './game/phoneController.js';
-import { SplitScreen } from './game/splitScreen.js';
+import { PhoneController, HAPTICS } from './game/phoneController.js?v=0940';
+import { SplitScreen } from './game/splitScreen.js?v=0940';
 import { PoliceReport } from './game/report.js';
 import { toCutout, funnyName, holdInHand, swayHeld } from './game/scanItem.js';
 import { holdModelOnCar, Roadblocks } from './game/scanModel.js';
-import { PoliceCar } from './game/policeCar.js';
+import { PoliceCar } from './game/policeCar.js?v=0940';
 import { sfx,prepareAudio } from './game/audio.js';
 import { Dispatch } from './game/dispatch.js';
 import { WantedLevel } from './game/wanted.js';
 
 import { InputState, KeyboardMouseSource, BotSource, pollGamepadJoins, GamepadSource } from './js/input.js?v=0900';
 import * as Players from './js/players.js?v=0932';
-import * as ChaseCam from './js/chaseCam.js';
+import * as ChaseCam from './js/chaseCam.js?v=0940';
 import * as Views from './js/views.js';
 import * as Hud from './js/hud.js?v=0900';
 import { loadSettings, applyToSource } from './js/settings.js';
-import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs';
-import {StaticVisibility} from './living/static-visibility.mjs?v=089p1';
-import {Progress} from './living/progress.mjs?v=0934';
-import {Interiors} from './living/interiors.mjs?v=0934';
+import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs?v=0940';
+import {StaticVisibility} from './living/static-visibility.mjs?v=0940';
+import {Progress} from './living/progress.mjs?v=0940';
+import {Interiors} from './living/interiors.mjs?v=0940';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
 import {MeleeContactQueue} from './living/melee-contact.mjs?v=0894';
 import {GameEffects} from './living/effects.mjs?v=089p4';
@@ -344,9 +345,9 @@ import {characterHit} from './living/ballistics.mjs';
 import {Inventory,WEAPONS} from './living/inventory.mjs';
 import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
-import {upgradeCar} from './living/high-assets.mjs';
+import {upgradeCar} from './living/high-assets.mjs?v=0940';
 import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=0933';
+import { LivingLondon } from './living/living.mjs?v=0940';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -444,7 +445,7 @@ for(const patch of buildingRepairs){
 }
 const geometryPlan=await fetch('./assets/map-audit/geometry-plan.json?v=0901').then(r=>r.json());applyGeometryPlan(BLD,geometryPlan);
 const riverFlowBytes=new Uint8Array(await fetch('./assets/map-audit/river-flow.rgba').then(r=>r.arrayBuffer()));
-const WATER=CITY.water.map(dec),WHOLES=(CITY.waterHoles||[]).map(dec);
+const WATER=CITY.water.map(dec).filter(ring=>!isFountainCourt(ring)),WHOLES=(CITY.waterHoles||[]).map(dec);
 const GREEN=CITY.green.map(g=>({k:g.k,ring:dec(g.p)}));
 const PTS={};for(const k in CITY.pts){const a=CITY.pts[k],st=k==='cross'||k==='bus'||k==='tube'?3:2;PTS[k]=[];for(let i=0;i<a.length;i+=st)PTS[k].push([a[i]/10,a[i+1]/10,st===3?a[i+2]:0]);}
 const CAR=new Set(['motorway','trunk','primary','secondary','tertiary','unclassified','residential','living_street','service','trunk_link','primary_link','secondary_link','tertiary_link']);
@@ -566,16 +567,18 @@ const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidt
 composer.addPass(new RenderPass(scene,camera));const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.6,0.45,0.9);composer.addPass(bloom);const dof=new BokehPass(scene,camera,{focus:25,aperture:0.00008,maxblur:0.006});dof.enabled=false;composer.addPass(dof);composer.addPass(new OutputPass());
 // “伦敦情绪”调色（色调映射之后的显示空间）：阴天的银灰冷调、略微去饱和但保留红色（巴士/电话亭/邮筒），
 // 抬升的哑光暗部、温暖的钠灯高光、轻柔漫射、暗角与细颗粒
-const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uRes:{value:new THREE.Vector2(innerWidth,innerHeight)},uTime:{value:0},uNight:{value:0}},
+const gradePass=new ShaderPass({uniforms:{tDiffuse:{value:null},uRes:{value:new THREE.Vector2(innerWidth,innerHeight)},uTime:{value:0},uNight:{value:0},uTwilight:{value:0},uRain:{value:0}},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-  fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 uRes;uniform float uTime;uniform float uNight;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float uTwilight;uniform float uRain;uniform vec2 uRes;uniform float uTime;uniform float uNight;varying vec2 vUv;
   float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   void main(){vec2 px=1.0/uRes;vec2 dc=vUv-0.5;float r2=dot(dc,dc);vec3 c=texture2D(tDiffuse,vUv).rgb;
     float l=dot(c,vec3(0.299,0.587,0.114));float red=smoothstep(0.08,0.3,c.r-max(c.g,c.b));
-    c=mix(vec3(l),c,mix(0.78,1.12,red));
-    vec3 shT=mix(vec3(0.16,0.2,0.24),vec3(0.06,0.08,0.13),uNight);c=mix(c,c*0.8+shT*0.5,(1.0-smoothstep(0.0,0.45,l))*0.55);
+    c=mix(vec3(l),c,mix(0.93,1.04,red));
+    vec3 shT=mix(vec3(0.16,0.2,0.24),vec3(0.06,0.08,0.13),uNight);float shade=1.0-smoothstep(.04,.55,l);
+    c=mix(c,c*vec3(.81,.89,.98)+shT*.175,shade*(.55+.28*uRain));
+    c*=mix(vec3(1.),vec3(1.07,.984,.90),uTwilight*smoothstep(.28,.89,l));
     vec3 hiT=mix(vec3(1.0,0.97,0.92),vec3(1.0,0.82,0.58),uNight);c=mix(c,c*hiT*1.06,smoothstep(0.55,1.0,l)*0.45);
-    c=c*0.94+0.035;c=clamp(c,0.0,1.0);c=mix(c,c*c*(3.0-2.0*c),0.18);
+    c=clamp(c*.975+.009,0.,1.);c=mix(c,c*c*(3.0-2.0*c),.235-.10*uNight);
     c*=1.0-r2*0.75;c+=(hh(vUv*uRes+fract(uTime)*91.7)-0.5)*0.006;gl_FragColor=vec4(c,1.0);}`});
 composer.addPass(gradePass);
 const sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -598,7 +601,7 @@ const domeMat=new THREE.ShaderMaterial({uniforms:domeU,side:THREE.BackSide,depth
     float s=max(dot(d,normalize(uSun)),0.0);c+=uSunCol*(pow(s,700.0)*3.0+pow(s,28.0)*0.35+pow(s,5.0)*0.18);
     if(h>-0.02){vec2 uv=d.xz/(max(h,0.0)+0.06)*1.1+vec2(uTime*0.006,uTime*0.002);float n=vn(uv)*0.5+vn(uv*2.1)*0.3+vn(uv*4.7)*0.2;
       float cov=smoothstep(uCov.x,uCov.y,n)*smoothstep(-0.02,0.12,h);vec3 cc=uCloud*(0.82+0.3*vn(uv*3.3));cc=mix(cc,uSunCol*1.1,pow(s,4.0)*0.5);
-      cc=mix(cc,cc*0.8,smoothstep(0.55,0.95,n));c=mix(c,cc,cov*0.92);}
+      cc=mix(cc,cc*0.74,smoothstep(0.55,0.95,n));c=mix(c,cc,cov*0.92);}
     // Only the photographic sky above the landscape enters the London skyline.
     // The source sun was measured at UV (.5996,.7656) in the radiance map.
     if(h>0.0){
@@ -608,6 +611,10 @@ const domeMat=new THREE.ShaderMaterial({uniforms:domeU,side:THREE.BackSide,depth
       float l=dot(skyRadiance,vec3(.2126,.7152,.0722));
       vec3 daylight=mix(skyRadiance,vec3(l*.91+.06,l*.96+.06,l+.06),coverage*.78);
       daylight*=mix(vec3(1.06,1.12,1.20),vec3(1.34,.89,.62),twilight);
+      // Preserve the photograph's cloud structure across the warm/cool split.
+      float veil=smoothstep(.16,.94,coverage);
+      daylight*=mix(vec3(1.),vec3(.66,.76,.93),veil*(1.-smoothstep(.41,1.63,l)));
+      daylight+=vec3(1.,.50,.19)*twilight*pow(s,11.)*(.38+.42*min(1.,l));
       vec3 cloudNight=uHor*(.47+.62*min(1.4,l));
       float a=smoothstep(.0,.13,h)*smoothstep(.085,.25,sampleDir.y)*mix(.92,.66,uNight);
       c=mix(c,mix(daylight,cloudNight,uNight),a);
@@ -639,11 +646,13 @@ function buildGround(){
       vec3 base=diffuseColor.rgb;float grass=clamp((base.g-base.r)*7.0,0.0,1.0);vec2 p=vWP.xz;float aa=fwidth(p.x)+0.001;float far=smoothstep(0.008,0.04,aa);
       vec2 s=p/vec2(0.9,0.6);s.x+=floor(s.y)*0.5;vec2 id=floor(s),f=fract(s);float gx=min(f.x,1.0-f.x)*0.9,gy=min(f.y,1.0-f.y)*0.6;float gr=smoothstep(0.0,0.02+aa,min(gx,gy));
       float n=texture2D(noiseMap,p/9.0).r*0.6+texture2D(noiseMap,p/61.0).r*0.4;
-      vec3 pav=texture2D(llPaving,p/2.0).rgb*(.92+.12*n);
+      vec3 pav=texture2D(llPaving,p/2.0).rgb*(.81+.19*n);
+      float slab=gh(id);
+      pav*=mix(.84+.19*slab,.94,far)*mix(.71,1.,mix(gr,1.,far));
       vec3 gc=base*(0.72+0.55*texture2D(noiseMap,p/2.3).r)*(0.85+0.3*n);
-      float puddle=smoothstep(0.6,0.7,texture2D(noiseMap,p/13.0).r)*(1.0-grass);
+      float puddle=smoothstep(.42,.66,n*.43+texture2D(noiseMap,p/13.0).r*.57+.045*(1.-gr)*(1.-far))*(1.-grass);
       diffuseColor.rgb=mix(pav,gc,grass)*mix(1.0,mix(0.78,0.6,puddle),uWet*(1.0-grass*0.6));`)
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(texture2D(llPavingRough,vWP.xz/2.0).r,roughnessFactor,grass);roughnessFactor=mix(roughnessFactor,0.46,uWet*(1.0-grass));roughnessFactor=mix(roughnessFactor,0.06,puddle*uPuddles*(1.0-grass));');};
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(texture2D(llPavingRough,vWP.xz/2.0).r,roughnessFactor,grass);roughnessFactor=mix(roughnessFactor,0.295,uWet*(1.0-grass));roughnessFactor=mix(roughnessFactor,0.06,puddle*uPuddles*(1.0-grass));');};
   ENVMATS.push(m);
   const geo=new THREE.PlaneGeometry(2*RH,2*RH);geo.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(geo,m);mesh.receiveShadow=true;scene.add(mesh);
   const outer=new THREE.Mesh(new THREE.RingGeometry(RH*1.0,40000,64,1),std({color:0x7e7a72,roughness:1}));outer.rotation.x=-Math.PI/2;outer.position.y=-0.2;scene.add(outer);
@@ -716,7 +725,7 @@ function buildRoads(){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aRU;attribute vec3 aRP;varying vec2 vRU;varying vec3 vRP;varying vec3 vWP;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvRU=aRU;vRP=aRP;vWP=(modelMatrix*vec4(position,1.0)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vRU;varying vec3 vRP;varying vec3 vWP;uniform sampler2D noiseMap;uniform float uNight;uniform float uWet;uniform float uPuddles;')
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat pud=smoothstep(0.58,0.68,texture2D(noiseMap,vWP.xz/11.0).r);roughnessFactor=texture2D(llRoadRough,vWP.xz/4.0).r;roughnessFactor=mix(roughnessFactor,0.38,uWet);roughnessFactor=mix(roughnessFactor,0.04,pud*uPuddles);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat pud=smoothstep(0.58,0.68,texture2D(noiseMap,vWP.xz/11.0).r);roughnessFactor=texture2D(llRoadRough,vWP.xz/4.0).r;roughnessFactor=mix(roughnessFactor,0.255,uWet);roughnessFactor=mix(roughnessFactor,0.04,pud*uPuddles);')
       .replace('#include <map_fragment>',`
       float w=vRP.x,fl=vRP.y,fade=vRP.z,a=vRU.x,s=vRU.y;bool one=mod(fl,2.0)>0.5;bool ped=mod(floor(fl/4.0),2.0)>0.5;float lanes=floor(fl/8.0);
       float aa=fwidth(a)+0.003;float far=smoothstep(0.05,0.25,aa);
@@ -733,7 +742,7 @@ function buildRoads(){
           float lw=w/max(lanes,1.0);if(lanes>2.5||(one&&lanes>1.5)){for(int k=1;k<7;k++){float x=lw*float(k);if(x>w-0.5)break;if(!one&&abs(x-w*0.5)<0.2)continue;L=max(L,(1.0-smoothstep(0.06,0.06+aa,abs(a-x)))*step(fract(s/9.0+0.3),0.33));}}
           if(mod(floor(fl/2.0),2.0)>0.5){float bl=step(e,3.2)*step(0.7,e);col=mix(col,vec3(0.45,0.1,0.08)*(0.8+0.3*n),bl*0.85);}}
         col=mix(col,lc*(0.85+0.15*n),L*(1.0-far*0.7));}
-      diffuseColor.rgb=col*mix(1.0,0.72,uWet);`)
+      diffuseColor.rgb=col*mix(1.0,0.57,uWet);`)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uNight*0.05;');};
   ENVMATS.push(m);const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;scene.add(mesh);
   const kg=new THREE.BufferGeometry();kg.setAttribute('position',new THREE.BufferAttribute(K.out(),3));kg.setAttribute('normal',new THREE.BufferAttribute(KN.out(),3));kg.setIndex(new THREE.BufferAttribute(KI.out(),1));
@@ -1814,7 +1823,7 @@ function updateLighting(){
   world.setClock(world.date,hours);
   const elev=world.solar.altitude,theta=THREE.MathUtils.degToRad(180-world.solar.azimuth);
   sunDir.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-elev),theta);moonDir.set(-sunDir.x,Math.abs(sunDir.y)*0.8+0.25,-sunDir.z).normalize();
-  const dayF=smooth(-6,8,elev);night=1-smooth(-8,2,elev);const setF=(1-smooth(2,24,elev))*smooth(-8,0,elev);uNight.value=night;gradePass.uniforms.uNight.value=night;
+  const dayF=smooth(-6,8,elev);night=1-smooth(-8,2,elev);const setF=(1-smooth(2,24,elev))*smooth(-8,0,elev);uNight.value=night;gradePass.uniforms.uNight.value=night;gradePass.uniforms.uTwilight.value=setF*(1-.54*world.cloud);gradePass.uniforms.uRain.value=world.rain;
   const london=LOOK==='london';uWet.value=world.wetness;uPuddles.value=world.puddles;
   if(london){
     domeU.coverage.value=world.cloud;domeU.twilight.value=setF;
@@ -1826,9 +1835,9 @@ function updateLighting(){
     const cb=Math.cos(beta),sb=Math.sin(beta),cd=Math.cos(delta),sd=Math.sin(delta);
     domeU.cloudBasis.value.set(cd*cb,-sd,cd*sb,sd*cb,cd,sd*sb,-sb,0,cb);
     // 阴天：阳光弱、天光强，阴影柔和；傍晚云缝里透出琥珀色斜阳
-    const sunI=lerp(2.65,3.12,setF)*smooth(-2,10,elev),moonI=0.25*night;
+    const sunI=lerp(2.92,3.72,setF)*smooth(-2,10,elev),moonI=0.25*night;
     if(sunI>=moonI){sun.userData.dir=sunDir;sun.intensity=sunI;sun.color.setRGB(1,lerp(0.95,0.7,setF),lerp(0.88,0.5,setF));}else{sun.userData.dir=moonDir;sun.intensity=moonI;sun.color.setRGB(0.62,0.68,0.85);}
-    hemi.intensity=lerp(0.36,.74+world.cloud*.30,dayF);hemi.color.setRGB(lerp(0.24,0.74,dayF),lerp(0.27,0.77,dayF),lerp(0.36,0.83,dayF));hemi.groundColor.setRGB(lerp(0.2,0.42,dayF),lerp(0.16,0.4,dayF),lerp(0.12,0.38,dayF));
+    hemi.intensity=lerp(0.35,.62+world.cloud*.22,dayF);hemi.color.setRGB(lerp(0.24,0.74,dayF),lerp(0.27,0.77,dayF),lerp(0.36,0.83,dayF));hemi.groundColor.setRGB(lerp(0.2,0.42,dayF),lerp(0.16,0.4,dayF),lerp(0.12,0.38,dayF));
     fog.color.copy(domeU.uHor.value).lerp(domeU.uMid.value,0.4).multiplyScalar(lerp(0.95,0.8,night));fog.density=lerp(0.00055,0.0008,night);
     renderer.toneMappingExposure=lerp(0.86,1.25,night);bloom.strength=lerp(0.18,0.85,night);bloom.radius=0.6;bloom.threshold=lerp(0.95,0.62,night);
   }else{
@@ -1842,7 +1851,8 @@ function updateLighting(){
   sun.intensity*=1-world.cloud*0.78;
   fog.density*=1+world.rain*1.8+(world.weather==='fog'?5:0);
   bloom.strength=Math.min(bloom.strength,0.35);bloom.enabled=bloomOn&&night>.08;
-  if(LAMP_MAT){LAMP_MAT.emissiveIntensity=0.2+night*5;POOL_MAT.opacity=night*(london?0.75:0.55);}
+  const lamps=Math.max(night,1-smooth(-2,9,elev),world.rain*.36);
+  if(LAMP_MAT){LAMP_MAT.emissiveIntensity=.14+lamps*5;POOL_MAT.opacity=lamps*(london?.75:.55);}
   if(EYE)EYE.capMat.emissiveIntensity=night*0.8;
   // 环境贴图每 15 游戏分钟重建一次；只在首次赋值时触发材质重编译，避免卡顿
   const key=world.date+":"+Math.round(hours*4)+":"+Math.round(world.cloud*5);if(key!==lastEnvKey){lastEnvKey=key;const old=envRT;envRT=pmrem.fromScene(envScene,0,0.1,1000);scene.environment=envRT.texture;
@@ -1861,6 +1871,8 @@ const playerInput=new InputState();
 let player=null;
 let flySpeed=30,orbitAnim=null,labelsOn=true,fogOn=true,bloomOn=true;
 const key=c=>kbSource.key(c);
+// A lens can look across water, even though a walker cannot cross it.
+const cameraWall=(x,z)=>isBld(x,z)||Math.hypot(x,z)>RH-30;
 const blockedAt=(x,z)=>isBld(x,z)||isWater(x,z)||Math.hypot(x,z)>RH-30;
 function moveWalk(p,dx,dz){
   function step(x,z){
@@ -2281,15 +2293,17 @@ function updateDrive(dt){
   animateVehicle(mesh,DRIVE.travel,DRIVE.steer,DRIVE.camMode===0);
   DRIVE.ground=lerp(DRIVE.ground,driveGround(DRIVE.x,DRIVE.z),1-Math.exp(-dt*16));
   DRIVE.group.position.set(DRIVE.x,DRIVE.ground,DRIVE.z);
-  DRIVE.group.rotation.set(isBike?0:-clamp((thr*C.acc-vF*0.02)*0.003,-0.025,0.025),DRIVE.yaw,DRIVE.lean,'YXZ');
+  if(isBike)DRIVE.group.rotation.set(0,DRIVE.yaw,DRIVE.lean,'YXZ');else updateDrivenVehicle(DRIVE,dt,world,uTime.value,brake||thr*vF<0);
   // 镜头：追尾 / 车内（巴士为上层第一排）
   const fx=Math.sin(DRIVE.yaw),fz=Math.cos(DRIVE.yaw);
   const sh=(Math.random()-0.5)*DRIVE.bump*0.28*(living?.comfort?0:1);
-  if(DRIVE.camMode===0){const back=C.cam[0]+Math.min(4,Math.abs(vF)*0.08);_cv.set(DRIVE.x-fx*back,C.cam[1]+Math.abs(vF)*0.02,DRIVE.z-fz*back);
+  if(DRIVE.camMode===0){const back=C.cam[0]+Math.min(4,Math.abs(vF)*0.08);_cv.set(DRIVE.x-fx*back,DRIVE.ground+C.cam[1]+Math.abs(vF)*0.02,DRIVE.z-fz*back);
     keepCameraClear(_cv);
     DRIVE.camPos.lerp(_cv,1-Math.exp(-dt*7));keepCameraClear(DRIVE.camPos);
-    camera.position.copy(DRIVE.camPos);camera.position.y+=sh;DRIVE.look.set(DRIVE.x+fx*5,C.look,DRIVE.z+fz*5);camera.lookAt(DRIVE.look);}
-  else{camera.position.set(DRIVE.x+fx*C.hood[0],C.hood[1]+sh,DRIVE.z+fz*C.hood[0]);DRIVE.look.set(DRIVE.x+fx*30,C.hood[1]-0.4,DRIVE.z+fz*30);camera.lookAt(DRIVE.look);}
+    camera.position.copy(DRIVE.camPos);camera.position.y+=sh;DRIVE.look.set(DRIVE.x+fx*5,DRIVE.ground+C.look,DRIVE.z+fz*5);camera.lookAt(DRIVE.look);}
+  else{const seat=isBike?0:DRIVE.kind==='van'?.46:['bus','routemaster'].includes(DRIVE.kind)?.56:.4;
+    camera.position.set(DRIVE.x+fx*C.hood[0]-fz*seat,DRIVE.ground+C.hood[1]+sh,DRIVE.z+fz*C.hood[0]+fx*seat);
+    DRIVE.look.set(DRIVE.x+fx*30-fz*seat,DRIVE.ground+C.hood[1]-.4,DRIVE.z+fz*30+fx*seat);camera.lookAt(DRIVE.look);}
   document.getElementById('dhSpeed').textContent=Math.round(Math.hypot(DRIVE.vx,DRIVE.vz)*3.6); }
 function handleJoins(){
   const claimed=new Set();
@@ -2482,7 +2496,7 @@ function renderViews(dt){
     if(v.sharedMap){renderSharedMap(v);continue;}
     const p=v.player;if(!p||!v.camera)continue;
     if(!p.view)p.view=ChaseCam.createViewState(v.camera);p.view.camera=v.camera;
-    ChaseCam.updateChaseCam(p,dt,blockedAt);if(!living?.interiors?.active)living?.storyPresentation?.applyCamera();
+    ChaseCam.updateChaseCam(p,dt,cameraWall);if(!living?.interiors?.active)living?.storyPresentation?.applyCamera();
     focusShadow(p,shadowBoxSide);
     const gl=Views.toWebGL(v,innerHeight);
     renderer.setViewport(gl.x,gl.y,gl.w,gl.h);
@@ -2541,7 +2555,8 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
   living?.vehicleAvatar?.update(dt,{mode,vehicle:mode==='drive'?DRIVE.group:mode==='strand'?car.mesh:null,kind:mode==='drive'?DRIVE.kind:'car',firstPerson:mode==='drive'?DRIVE.camMode===1:mode==='strand'&&driveCam.view==='cabin',speed:mode==='drive'?Math.hypot(DRIVE.vx,DRIVE.vz):mode==='strand'?car.speed:0});
   fitNear();if((split.on||mode==='walk'&&Players.players.length>1)&&living?.visibility?.enabled)living.visibility.setEnabled(false);
   if(!living?.interiors?.active)updateCourt?.(camera,world,living?.avatar?.root,uTime.value);
-  living?.locationBanner?.update(living.gps.position(),realDt,!intro&&inventory.alive&&!living.photo&&!living.paused&&!living.interiors?.active?(mode==='walk'&&player?.flight?'flight':mode):null);
+  living?.locationBanner?.update(living.gps.position(),realDt,!intro&&inventory.alive&&!living.photo&&!living.paused?(mode==='walk'&&player?.flight?'flight':mode):null,
+    living.interiors?.active||null, living.aiming||living.triggerHeld||living.strike?.age<.72||living.campaign?.dialog?.open||living.interiors?.loading||document.body.matches('.cp-conversation,.cp-journal,.ex-map-open,.story-arrival,.hidden-ui,.jh-action,.ll-clean,.ll-hide-tools,.pm-on,.terrain-inspect')||!!document.getElementById('loading'));
   // Keep the shadow map between frames. A changed light, teleported camera or
   // split view forces a fresh pass, while nearby moving shadows update at 18 Hz.
   const stamp=performance.now(),keyShadow=Math.floor(camera.position.x/8)+','+Math.floor(camera.position.z/8)+','+Math.round(hours*12)+','+sun.shadow.mapSize.x;
@@ -2563,7 +2578,7 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
     if(!multi&&(LOOK==='london'||dof.enabled||(bloomOn&&night>0.08))){
       const p=Players.players[0];
       if(p.view)p.view.camera=camera;
-      ChaseCam.updateChaseCam(p,dt,blockedAt);if(!living?.interiors?.active)living?.storyPresentation?.applyCamera();
+      ChaseCam.updateChaseCam(p,dt,cameraWall);if(!living?.interiors?.active)living?.storyPresentation?.applyCamera();
       focusShadow(p,shadowBoxSide);
       updateWeatherView(camera);
       prepareVisibility(camera,realDt);composer.render();

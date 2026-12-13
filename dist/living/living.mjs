@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import {updateSaloon,saloons} from './vehicle.mjs?v=0895';
-import {CityAudio} from './audio.mjs?v=0894';
+import {updateSaloon,saloons} from './vehicle.mjs?v=0940';
+import {CityAudio} from './audio.mjs?v=0940';
 
 import {addStreetDetails} from './details.mjs';
 import {WeatherSchedule} from './world-state.mjs';
 import {ExperienceUI} from './experience-ui.mjs?v=0933';
-import {buildFacadeRelief} from './architecture.mjs';
+import {buildFacadeRelief} from './architecture.mjs?v=0940';
 export const PHOTO_PLACES=[
   {name:'Strand · 国王学院',lat:51.5115,lon:-0.1160,offset:[70,55,90]},
   {name:'Somerset House · 萨默塞特宫',lat:51.5110775,lon:-0.1171475,offset:[-28,60,-68]},

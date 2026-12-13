@@ -85,14 +85,24 @@ function createCityModels(THREE, mergeGeometries, time) {
   }
 
   function insetPanel(batches, corners, windows, wipers = []) {
-    batches.paint.add(surface(corners, [0, 1, 2, 0, 2, 3]));
+
     const [a, b, c, d] = corners.map(p => new THREE.Vector3(...p));
     const offset = b.clone().sub(a).cross(d.clone().sub(a)).normalize().multiplyScalar(0.008);
     const point = (u, v) => a.clone().lerp(b, u).lerp(d.clone().lerp(c, u), v).add(offset);
-    for (const [left, right, bottom, top] of windows) {
+    // A real opening behind each pane lets the driven car use clear glass.
+    // Traffic keeps its inexpensive opaque reflective material.
+    const panel=(l,r,lo,hi)=>{
+      if(r<=l||hi<=lo)return;
+      const v=[[l,lo],[r,lo],[r,hi],[l,hi]].map(([u,t])=>point(u,t).sub(offset).toArray());
+      batches.paint.add(surface(v,[0,1,2,0,2,3]));
+    };
+    let from=0;
+    for (const [left, right, bottom, top] of windows.slice().sort((a,b)=>a[0]-b[0])) {
+      panel(from,left,0,1);panel(left,right,0,bottom);panel(left,right,top,1);from=right;
       const pane = [point(left, bottom), point(right, bottom), point(right, top), point(left, top)];
       batches.glass.add(surface(pane.map(p => p.toArray()), [0, 1, 2, 0, 2, 3]));
     }
+    panel(from,1,0,1);
     for (const [start, end, rise] of wipers) {
       const from = point(start, 0.13).add(offset), to = point(end, 0.13 + rise).add(offset);
       const axis = to.clone().sub(from), centre = from.lerp(to, 0.5);
@@ -110,7 +120,7 @@ function createCityModels(THREE, mergeGeometries, time) {
     const [rr, fr, ftr, rtr] = side(1);
     insetPanel(batches, [rl, fl, ftl, rtl], sideWindows);
     insetPanel(batches, [fr, rr, rtr, ftr], sideWindows.map(([a, b, c, d]) => [1 - b, 1 - a, c, d]));
-    insetPanel(batches, [fl, fr, ftr, ftl], [[0.047, 0.953, 0.08, 0.93]], [[0.38, 0.12, 0.10], [0.73, 0.46, 0.09]]);
+    insetPanel(batches, [fl, fr, ftr, ftl], [[0.047, 0.953, 0.08, 0.93]]);
     insetPanel(batches, [rr, rl, rtl, rtr], [[0.09, 0.91, 0.13, 0.89]], [[0.49, 0.19, 0.14]]);
     bodyShell(batches.paint, [[rtz - 0.05, rtw * 0.92, h + 0.025], [rtz + 0.09, rtw + 0.04, h + 0.075],
       [ftz - 0.10, ftw + 0.04, h + 0.075], [ftz + 0.05, ftw * 0.92, h + 0.025]], h - 0.028, [], 0, white, 0.04);
@@ -140,11 +150,19 @@ function createCityModels(THREE, mergeGeometries, time) {
     const profile = [[rim, -h], [radius * 0.86, -h], [radius * 0.965, -h * 0.82],
       [radius, -h * 0.53], [radius, h * 0.53], [radius * 0.965, h * 0.82], [radius * 0.86, h], [rim, h]];
     const points = detail ? profile : profile.filter((_, i) => i !== 2 && i !== 5);
-    const segments = detail ? 12 : 10;
+    const segments = detail ? 36 : 12;
     batch.add(new THREE.LatheGeometry(points.map(p => new THREE.Vector2(...p)), segments).rotateZ(-Math.PI / 2), rubber);
     batch.add(new THREE.CylinderGeometry(rim, rim, width + 0.008, segments).rotateZ(-Math.PI / 2), chrome);
     if (!detail) return batch.finish();
     batch.add(new THREE.CylinderGeometry(rim * 0.82, rim * 0.82, width + 0.014, 12).rotateZ(-Math.PI / 2), black);
+    for(const side of [-1,1]){
+      batch.add(new THREE.TorusGeometry(rim*.95,.009,6,32).rotateY(Math.PI/2).translate(side*(h+.013),0,0),chrome);
+      for(let i=0;i<5;i++){
+        const a=i*Math.PI*2/5;
+        batch.add(new THREE.CylinderGeometry(.011,.011,.014,6).rotateZ(Math.PI/2)
+          .translate(side*(h+.019),rim*.245*Math.cos(a),rim*.245*Math.sin(a)),black);
+      }
+    }
     const hub = heavy ? 0x7b8388 : 0xb9c1cb;
     batch.add(new THREE.CylinderGeometry(rim * 0.37, rim * 0.37, width + 0.029, 10).rotateZ(-Math.PI / 2), hub);
     for (let i = 0; i < 5; i++) {
@@ -174,6 +192,16 @@ function createCityModels(THREE, mergeGeometries, time) {
     carCabin(b, sill, roof, panes);
 
     for (const side of [-1, 1]) {
+      const length=van?2.48:cab?2.05:1.96;
+      box(b.trim,[.017,.045,length],[side*(w+.001),radius+.067,0],black);
+      for(const z of van?[-1.12,.5,1.08]:[-.995,-.37,.945]){
+        const high=top-.15,low=radius+.105;
+        box(b.trim,[.009,high-low,.011],[side*w,(high+low)*.5,z],0x2a2c2d);
+      }
+      if(cab){
+        box(b.trim,[.025,.034,3.36],[side*(w+.002),top-.19,0],chrome);
+        box(b.trim,[.084,.069,1.94],[side*(w+.016),.33,0],black);
+      }
       const mx = side * (w + 0.045);
       const my = top + (cab ? 0.17 : 0.12);
       const mz = van ? 1.52 : cab ? 0.91 : 0.74;
@@ -197,15 +225,28 @@ function createCityModels(THREE, mergeGeometries, time) {
     }
     box(b.trim, [cab ? 0.59 : 0.65, cab ? 0.28 : 0.15, 0.032], [0, top - 0.39, end + 0.01], black);
     for (let i = 0; i < 4; i++) {
-      box(b.trim, [0.51, 0.011, 0.012], [0, top - 0.445 + i * 0.027, end + 0.029], cab ? chrome : 0x384147);
+      box(b.trim, [0.51, 0.011, 0.012], [0, top - 0.445 + i * 0.027, end + 0.029], 0x384147);
     }
     for (const dir of [-1, 1]) {
       box(b.trim, [w * 1.62, 0.096, 0.097], [0, radius + 0.08, dir * (end - 0.012)], rubber);
       plate(b.trim, dir * (end + 0.045), top - 0.46 - (dir > 0 ? 0.15 : 0), 0.43);
     }
     if (cab) {
-      box(b.trim, [0.51, 0.11, 0.25], [0, 2.03, 0.29], black);
-      box(b.lights, [0.43, 0.075, 0.245], [0, 2.053, 0.29], 0xe5a039);
+      for(let i=-6;i<=6;i++)box(b.trim,[.013,.244,.012],[i*.041,.75,2.336],chrome);
+      for(const sign of [-1,1]){
+        box(b.trim,[.02,.28,.016],[sign*.282,.75,2.334],chrome);
+        box(b.trim,[.57,.017,.016],[0,.75+sign*.134,2.334],chrome);
+        b.trim.add(new THREE.TorusGeometry(.136,.012,6,24).translate(sign*.658,.77,2.352),chrome);
+      }
+      box(b.trim,[.524,.143,.219],[0,2.061,.29],black);
+      box(b.lights,[.468,.106,.225],[0,2.065,.29],0xf6bc53);
+      // TAXI in front-facing raised black lettering.
+      for(const [dx,dy,width,height,angle]of [
+        [-.145,.033,.075,.012,0],[-.145,-.003,.012,.079,0],
+        [-.063,0,.012,.081,-.35],[-.036,0,.012,.081,.35],[-.05,-.008,.045,.012,0],
+        [.05,0,.012,.092,.63],[.05,0,.012,.092,-.63],[.143,0,.014,.08,0],
+        [.143,.034,.048,.012,0],[.143,-.034,.048,.012,0]
+      ])box(b.trim,[width,height,.005],[dx,2.065+dy,.404],black,angle);
     }
   }
 
@@ -223,6 +264,13 @@ function createCityModels(THREE, mergeGeometries, time) {
     const upperFront = classic ? 3.92 : nose;
     const lowerRear = classic ? -3.31 : rear;
     const w = classic ? 1.22 : 1.26;
+    // Numbered destination blind, with classic warm paper and modern amber LEDs.
+    const route=classic?'15':'11',glyphs={'1':[1,2],'5':[0,5,6,2,3]};
+    const bars=[[0,.081],[.042,.042],[.042,-.042],[0,-.081],[-.042,-.042],[-.042,.042],[0,0]];
+    for(let i=0;i<route.length;i++)for(const bar of glyphs[route[i]]){
+      const [dx,dy]=bars[bar];
+      box(b.lights,[dx?.013:.079,dx?.073:.013,.018],[-.54+i*.131+dx,2.81+dy,upperFront+.043],classic?cream:0xffbf5a);
+    }
     const profile = (from, to, h) => [[from, w - 0.16, h - 0.09], [from + 0.30, w, h],
       [to - 0.30, w, h], [to, w - 0.16, h - 0.09]];
     bodyShell(b.paint, profile(lowerRear, classic ? 3.91 : nose, 2.43), 0.43, axles, radius);
@@ -251,7 +299,7 @@ function createCityModels(THREE, mergeGeometries, time) {
     }
     busPane(b.glass, 0, 3.42, rear - 0.014, 1.76, 0.62);
     box(b.trim, [1.34, 0.25, 0.032], [0, 2.81, upperFront + 0.018], black);
-    for (const [x, width] of [[-0.44, 0.27], [-0.08, 0.34], [0.35, 0.36]]) {
+    for (const [x, width] of [[-0.14, 0.26], [0.16, 0.24], [0.46, 0.24]]) {
       box(b.lights, [width, 0.026, 0.016], [x, 2.82, upperFront + 0.04], 0xe1a43b);
       box(b.lights, [width * 0.77, 0.018, 0.016], [x, 2.765, upperFront + 0.04], 0xc3832f);
     }
@@ -303,7 +351,7 @@ function createCityModels(THREE, mergeGeometries, time) {
 
   function vehicleMaterials() {
     return {
-      paint: new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.38, metalness: 0.04, clearcoat: 0.72, clearcoatRoughness: 0.19}),
+      paint: new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.32, metalness: 0.065, clearcoat: 0.82, clearcoatRoughness: 0.155}),
       trim: new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.67, metalness: 0.12}),
       glass: new THREE.MeshStandardMaterial({vertexColors: true, color: 0x3d4f59, roughness: 0.15, metalness: 0, side: THREE.FrontSide}),
       lights: new THREE.MeshBasicMaterial({vertexColors: true}),

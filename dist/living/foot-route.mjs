@@ -23,7 +23,12 @@ export class FootRoutes {
    this.refresh();
    const from=[start.x,start.z],to=[goal.x,goal.z],distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
    if(this.segment(from,to))return [from,to];
-   for(const step of [4,2]){
+   // The broad search is bounded, and every proposed crossing still goes
+   // through the same 65 cm collision sampler. Narrow lanes use the fine grid.
+   const total=distance(from,to);
+   const pause=()=>globalThis.scheduler?.yield?.()??new Promise(r=>setTimeout(r,0));
+   for(const step of total>160?[10,4,2]:[4,2]){
+     const streetCost=new Map(),blocked=new Set();
      const open=new MinHeap(),best=new Map();
      const id=(i,j)=>(i+2048)*4096+j+2048;
      const startI=Math.round(from[0]/step),startJ=Math.round(from[1]/step);
@@ -35,19 +40,32 @@ export class FootRoutes {
        const p=[i*step,j*step];if(this.segment(from,p))visit(i,j,distance(from,p),null);
      }
      let count=0,deadline=performance.now()+5;
-     while(open.size&&count++<180000){
+     while(open.size&&count++<(step===10?3200:180000)){
        if(cancel())return null;
-       if(performance.now()>deadline){await new Promise(r=>setTimeout(r,0));deadline=performance.now()+5;}
+       if(performance.now()>deadline){await pause();deadline=performance.now()+5;}
        const node=open.pop();if(node.g!==best.get(node.k))continue;
        if(distance(node.p,to)<step*2.5&&this.segment(node.p,to)){
          const points=[to];for(let n=node;n;n=n.prev)points.push(n.p);points.push(from);points.reverse();
          const reduced=[points[0]];let a=0;
-         while(a<points.length-1){let b=a+1;while(b+1<points.length&&b-a<12&&this.segment(points[a],points[b+1]))b++;reduced.push(points[b]);a=b;}
+         while(a<points.length-1){
+           if(cancel())return null;
+           if(performance.now()>deadline){await pause();deadline=performance.now()+5;}
+           let b=Math.min(points.length-1,a+12);
+           while(b>a+1&&!this.segment(points[a],points[b]))b--;
+           reduced.push(points[b]);a=b;
+         }
          return reduced;
        }
        for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
          const i=node.i+di,j=node.j+dj,k=id(i,j),p=[i*step,j*step];
-         const g=node.g+step*Math.hypot(di,dj)*(this.street(...p)?1:1.065);
+         const travel=step*(di&&dj?Math.SQRT2:1);
+         if(blocked.has(k)||(best.get(k)??Infinity)<=node.g+travel)continue;
+         let cost=streetCost.get(k);
+         if(cost===undefined){
+           if(!this.clear(...p)){blocked.add(k);continue;}
+           cost=this.street(...p)?1:1.065;streetCost.set(k,cost);
+         }
+         const g=node.g+travel*cost;
          if((best.get(k)??Infinity)<=g)continue;
          // An undirected edge has one walkability result for every trip.
          const edge=step+'/'+Math.min(k,node.k)+'/'+Math.max(k,node.k);

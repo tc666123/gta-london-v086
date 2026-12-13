@@ -13,6 +13,13 @@ export class CityAudio{
     try{
       const c=this.ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});this.master=c.createGain();this.master.gain.value=this.volume;this.limiter=connectCityOutput(c,this.master);
       this.cabin=c.createBiquadFilter();this.cabin.type='lowpass';this.cabin.frequency.value=12000;this.cabin.connect(this.master);
+      // A single room send. Reflections decay rapidly behind hard glass in
+      // the café, more slowly under the long roof and dome. No per-frame nodes.
+      this.roomSend=c.createGain();this.roomSend.gain.value=0;
+      const tail=c.createDelay(.4),absorb=c.createBiquadFilter(),loss=c.createGain();
+      tail.delayTime.value=.083;absorb.frequency.value=2900;loss.gain.value=.32;
+      this.cabin.connect(this.roomSend).connect(tail).connect(absorb).connect(this.master);
+      absorb.connect(loss).connect(tail);this.absorb=absorb;this.loss=loss;
       const buffer=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=buffer.getChannelData(0);let brown=0;
       for(let i=0;i<d.length;i++){brown=(brown+Math.random()*0.04-0.02)/1.02;d[i]=brown*5;}
       const src=c.createBufferSource();src.buffer=buffer;src.loop=true;this.rainGain=c.createGain();this.rainGain.gain.value=0;
@@ -94,8 +101,13 @@ export class CityAudio{
   }
   update(dt,state,cabin){
     if(!this.ctx)return;const c=this.ctx,t=c.currentTime,cam=this.W.camera,p=this.listenerPos.copy(cam.position),l=c.listener;const room=this.W.living?.interiors?.active;if(room){const d=room.door,yaw=d.yaw,x=p.x,z=p.z-4.5;p.set(d.x+x*Math.cos(yaw)+z*Math.sin(yaw),p.y,d.z+z*Math.cos(yaw)-x*Math.sin(yaw));}
-    this.master.gain.setTargetAtTime(this.volume,t,0.15);this.cabin.frequency.setTargetAtTime(cabin?900:14000,t,0.2);
-    this.rainGain.gain.setTargetAtTime((state.rain*0.38+state.wind/300)*(cabin?0.35:1),t,0.2);
+    this.master.gain.setTargetAtTime(this.volume,t,0.15);this.cabin.frequency.setTargetAtTime(room?1600:cabin?900:14000,t,0.2);
+    if(this.lastRoom!==room){this.lastRoom=room;
+      this.roomSend.gain.setTargetAtTime(room?[.075,.036,.11,.21,.28][room.id]??.08:0,t,.3);
+      this.absorb.frequency.setTargetAtTime(room?.id===4?3800:2200,t,.2);
+      this.loss.gain.setTargetAtTime(room?.id===4?.68:room?.id===3?.53:.22,t,.3);
+    }
+    this.rainGain.gain.setTargetAtTime((state.rain*0.38+state.wind/300)*(room?.21:cabin?.35:1),t,0.2);
     if(l.positionX){for(const [key,val] of [['positionX',p.x],['positionY',p.y],['positionZ',p.z]])l[key].value=val;
       cam.getWorldQuaternion(this.rotation);this.forward.set(0,0,-1).applyQuaternion(this.rotation);this.up.set(0,1,0).applyQuaternion(this.rotation);if(room)this.forward.applyAxisAngle(this.axis,room.door.yaw);
       for(const a of ['X','Y','Z']){l['forward'+a].value=this.forward[a.toLowerCase()];l['up'+a].value=this.up[a.toLowerCase()];}}
@@ -109,7 +121,7 @@ export class CityAudio{
     });
     const nearby=this.W.traffic().filter(v=>!v.parked&&v.type!=='bike'&&Math.hypot(v.x-p.x,v.z-p.z)<180).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,8);
     this.voices.forEach((v,i)=>{const car=nearby[i];v.gain.gain.setTargetAtTime(car?(cabin?0.012:0.025):0,t,0.15);if(!car)return;
-      v.osc.frequency.setTargetAtTime(35+Math.abs(car.speed)*6,t,0.12);v.filter.frequency.setTargetAtTime(200+Math.abs(car.speed)*25,t,0.12);
+      v.osc.frequency.setTargetAtTime((/bus|routemaster/.test(car.type)?25:35)+Math.abs(car.speed)*(/bus|routemaster/.test(car.type)?3.9:6),t,0.12);v.filter.frequency.setTargetAtTime(200+Math.abs(car.speed)*25,t,0.12);
       v.panner.positionX.value=car.x;v.panner.positionY.value=1;v.panner.positionZ.value=car.z;
     });
   }

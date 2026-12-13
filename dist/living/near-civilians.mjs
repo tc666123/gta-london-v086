@@ -1,4 +1,5 @@
-import {applyPortraitLook} from './portrait-look.mjs?v=0934';
+import {portraitMotion} from './portrait-motion.mjs?v=0940';
+import {applyPortraitLook} from './portrait-look.mjs?v=0940';
 import {applyCivilianIdentity} from './civilian-identity.mjs?v=0900';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -65,7 +66,9 @@ function release(slot){
 }
 
 function assign(slot,ped,lod){
- slot.ped=ped;const identity=ped.visualIdentity??=(Math.round((ped.phase||ped.x||1)*9973)^Math.round((ped.z||0)*7919))>>>0;for(const variant of slot.variants)applyCivilianIdentity(variant,identity);
+ slot.ped=ped;
+ slot.turnYaw=ped.yaw||0;slot.poseAge=0;
+ const identity=ped.visualIdentity??=(Math.round((ped.phase||ped.x||1)*9973)^Math.round((ped.z||0)*7919))>>>0;for(const variant of slot.variants)applyCivilianIdentity(variant,identity);
  slot.lod=lod;
  slot.walkBlend=ped.walking===false?0:1;
  slot.health=ped.health??100;
@@ -168,7 +171,7 @@ function poseActor(slot,dt,camera,world,time){
  slot.walkBlend=THREE.MathUtils.damp(slot.walkBlend,Number(walk),9,dt);
  const panic=(ped.panicUntil||0)>time?1.8:1;
  variant.walk.setEffectiveWeight(slot.walkBlend).setEffectiveTimeScale(
-  Math.max(0,(ped.v||0)*(1+(world?.rain||0)*.2)*panic/walkMetresPerSecond)
+  Math.max(0,(ped.v||0)*(1+(world?.rain||0)*.2)*panic/(walkMetresPerSecond*(ped.width||1)))
  );
  variant.idle.setEffectiveWeight(1-slot.walkBlend);
  // Remove last frame's rotation offsets before the mixer updates its pose.
@@ -179,14 +182,21 @@ function poseActor(slot,dt,camera,world,time){
  const j=variant.joints;
  const sway=Math.sin(time*1.65+phase)*(1-slot.walkBlend)*(1-fall);
  j.spine_03.rotateZ(sway*.025-slot.flinch*.17*side);
- j.head.rotateY(sway*.05+slot.flinch*.25*side);
+ const delta=(ped.yaw||0)-slot.turnYaw,turn=Math.atan2(Math.sin(delta),Math.cos(delta));
+ slot.turnYaw+=turn*(1-Math.exp(-dt*13));
+ const glance=Math.sin(phase+time*.93);
+ const waiting=ped.state==='waiting-signal'||ped.state==='waiting-gap';
+ const interest=waiting?.52*glance:.13*glance*(.5+.5*Math.cos(phase+time*.42));
+ j.head.rotateY(sway*.05+slot.flinch*.25*side+(1-fall)*(interest+THREE.MathUtils.clamp(turn*.46,-.43,.43)));
+ j.spine_03.rotateY((1-fall)*THREE.MathUtils.clamp(turn*.24,-.25,.25));
+ if(panic>1&&walk){j.spine_03.rotateX(.12);j.head.rotateX(-.065);}
  j.upperarm_l.rotateX(-slot.flinch*.23);
  j.upperarm_r.rotateX(-slot.flinch*.31);
  j.thigh_l.rotateX(fall*.2);j.thigh_r.rotateX(fall*.34);
  j.calf_l.rotateX(-fall*.28);j.calf_r.rotateX(-fall*.54);
  const ground=ped.y||0;
  slot.root.position.set(ped.x,ground,ped.z);
- slot.root.rotation.y=ped.yaw||0;
+ slot.root.rotation.y=slot.turnYaw;
  slot.root.scale.set(ped.width||1,ped.height||1,ped.width||1);
  slot.body.rotation.set(-slot.flinch*.15*(1-fall),0,Math.PI*.5*fall*side);
  // Averaging the authored gait for the idle stance lifts its soles by 2.25 cm.
@@ -218,7 +228,16 @@ async function loadCivilianAssets(){
 export async function createCivilianHost({identity=1,role='civilian'}={}){
  const assets=await loadCivilianAssets(),v=createVariant(assets[0]);applyCivilianIdentity(v,identity*9973);v.model.visible=true;v.walk.setEffectiveWeight(0);v.idle.setEffectiveWeight(1);v.model.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(v.model),scale=1.77/(bounds.max.y-bounds.min.y);const root=new THREE.Group();root.add(v.model);v.model.scale.setScalar(scale);v.model.position.y=-bounds.min.y*scale;
- await applyPortraitLook(v.model,{profile:'sam',role,detail:role==='sam'||role==='guide'});let locomotion=0,sampled=false;const chest=v.joints.spine_03,head=v.joints.head,chestBase=chest?.quaternion.clone(),headBase=head?.quaternion.clone();return {root,update(dt,{speed=0,talking=false,look=0}={}){dt=Math.min(dt,.08);locomotion+=(Math.min(1,speed/.8)-locomotion)*(1-Math.exp(-dt*10));v.walk.setEffectiveWeight(locomotion);v.walk.timeScale=Math.max(.1,speed/1.3);v.idle.setEffectiveWeight(1-locomotion);if(sampled){if(chest)chest.quaternion.copy(chestBase);if(head)head.quaternion.copy(headBase);}v.mixer.update(dt);if(chest)chestBase.copy(chest.quaternion);if(head)headBase.copy(head.quaternion);sampled=true;if(chest)chest.rotation.x+=Math.sin(v.mixer.time*1.5)*.008*(1-locomotion);if(head){head.rotation.y+=THREE.MathUtils.clamp(look,-.3,.3);head.rotation.x+=(talking?.018:0)*Math.sin(v.mixer.time*1.9);}}};
+ await applyPortraitLook(v.model,{profile:'sam',role,detail:role==='sam'||role==='guide'});
+ let locomotion=0;
+ const perform=portraitMotion(v.model,root,role);
+ return {root,update(dt,options={}){
+  const speed=Math.max(0,options.speed||0);dt=Math.min(.08,Math.max(0,dt));
+  locomotion=THREE.MathUtils.damp(locomotion,Math.min(1,speed/.8),10,dt);
+  v.walk.setEffectiveWeight(locomotion);v.walk.timeScale=speed/(walkMetresPerSecond*scale);
+  v.idle.setEffectiveWeight(1-locomotion);perform(v.mixer,dt,locomotion,options);
+ }};
+
 }
 export async function installNearCivilians(scene,{quality=()=> 'mid',getPeds=()=>[],blocked=()=>false}={}){
  const loader=new GLTFLoader();
@@ -248,6 +267,14 @@ export async function installNearCivilians(scene,{quality=()=> 'mid',getPeds=()=
    untilSelection=.18;
   }
   previousBudget=budget;
-  for(const slot of slots)if(slot.ped)poseActor(slot,elapsed,camera,world,time);
+  for(const slot of slots)if(slot.ped){
+   slot.poseAge+=elapsed;
+   // Keep the proxy at the actual contact point between 24 Hz mid-range poses.
+   if(slot.selected&&slot.lod===1&&slot.poseAge<1/24&&distanceSquared(slot.ped,camera)>7**2){
+    slot.root.position.set(slot.ped.x,slot.ped.y||0,slot.ped.z);
+    continue;
+   }
+   poseActor(slot,slot.poseAge,camera,world,time);slot.poseAge=0;
+  }
  }};
 }

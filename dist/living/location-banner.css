@@ -1,91 +1,51 @@
-.location-banner {
-  position: fixed;
-  z-index: 7;
-  inset-inline-start: max(clamp(.95rem, 2vw, 1.75rem), env(safe-area-inset-left));
-  top: max(clamp(7.5rem, 17vh, 9.75rem), calc(var(--location-objective-bottom, 0px) + .7rem));
-  max-width: min(28rem, calc(100vw - 2rem));
-  padding: .75rem clamp(.75rem, 2vw, 1.35rem) .8rem .75rem;
-  pointer-events: none;
-  user-select: none;
-  color: #f8efdc;
-  opacity: 0;
-  background: linear-gradient(90deg, #111919e8, #111919bd 66%, #11191900);
-  text-shadow: 0 1px 8px #080c0a;
+/* One transient title for the world and its interiors. Keep the horizon clear. */
+body .location-banner[role=status] {
+  position:fixed;inset:auto;top:33%;left:50%;transform:translate(-50%,-50%);
+  display:grid;justify-items:center;align-content:center;isolation:isolate;z-index:9;
+  width:min(49vw,850px);max-width:none;min-height:1px;padding:0;
+  pointer-events:none;user-select:none;opacity:0;visibility:hidden;
+  color:#ffe4a3;background:none;text-align:center;
 }
-
-.location-banner[data-active] {
-  animation: location-banner-in .5s cubic-bezier(.2, .7, .2, 1) both,
-    location-banner-out .55s ease-in calc(var(--location-duration) - .55s) forwards;
+body .location-banner[role=status]::before {
+  content:'';position:absolute;inset:-40% -17% -49%;z-index:-1;
+  background:radial-gradient(ellipse at center,#0c1624b8 0,#10182480 39%,transparent 72%);
 }
-
-.location-banner::before {
-  content: '';
-  display: block;
-  height: 1px;
-  width: clamp(2.75rem, 9vw, 5.5rem);
-  margin-bottom: .53rem;
-  background: linear-gradient(90deg, #ebcd8a, #9e8150 68%, #9e815000);
-  transform-origin: left;
+body .location-banner[role=status][data-active] {
+  visibility:visible;animation:place-reveal var(--location-duration) ease both;
 }
-
-.location-banner[data-active]::before {
-  animation: location-banner-line .55s cubic-bezier(.2, .7, .2, 1) both;
+.loc-crest{display:flex;align-items:center;justify-content:center;width:84%;gap:10px;filter:drop-shadow(0 1px 3px #482005)}
+.loc-crest svg{height:clamp(27px,4.8vh,54px);flex:none;color:#ffdd94}
+.loc-crest i{height:1px;flex:1;position:relative;background:linear-gradient(90deg,#c6831d00,#ebb968 68%,#ffffe7);transform-origin:right}
+.loc-crest i:last-child{transform:rotate(180deg)}
+.loc-crest i::after{content:'';position:absolute;right:0;top:-2px;width:5px;height:5px;background:#ffe9b6;transform:rotate(45deg);box-shadow:0 0 7px #ffad38}
+body .location-banner-title {
+  font:500 clamp(19px,min(7.5vh,5.5vw,54vw / var(--letters)),76px)/1.2 SacredCinzel,Georgia,serif;
+  text-transform:uppercase;white-space:nowrap;letter-spacing:.135em;text-indent:.135em;
+  color:#fff3d7;background:linear-gradient(175deg,#fffdf5 14%,#fff0c7 48%,#f0be71 85%,#ffecca);
+  background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 1px #311804) drop-shadow(0 1px 6px #1d0e00a3);
 }
-
-.location-banner-title {
-  font: 400 clamp(1rem, 2.35vw, 1.65rem)/1.15 Georgia, 'Times New Roman', serif;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  text-wrap: balance;
+body .location-banner-description{
+  margin-top:.3em;font:500 clamp(15px,2.25vh,25px)/1.35 'Noto Serif SC','Songti SC',SimSun,serif;
+  letter-spacing:.42em;text-indent:.42em;color:#fff2cc;text-shadow:0 1px 3px #030815,0 0 7px #24130b;
 }
-
-.location-banner-description {
-  margin-top: .24rem;
-  color: #dfc999;
-  font: 500 clamp(.67rem, 1.2vw, .78rem)/1.35 'Segoe UI', sans-serif;
-  letter-spacing: .08em;
+body .location-banner-description:lang(en){font:500 clamp(12px,1.7vh,19px)/1.35 SacredCinzel,serif;letter-spacing:.23em}
+.location-banner[data-active] .loc-crest {animation:place-trace .88s cubic-bezier(.2,.68,.25,1) both}
+.location-banner[data-active] .location-banner-title {animation:place-title 1s cubic-bezier(.2,.65,.25,1) both}
+.location-banner[data-active] .location-banner-description{animation:place-title .75s .25s ease-out both}
+@keyframes place-reveal{0%,100%{opacity:0}17%,75%{opacity:1}}
+@keyframes place-trace{from{clip-path:inset(0 50%)}to{clip-path:inset(-24% -8%)}}
+@keyframes place-title{from{opacity:0;transform:translateY(7px) scale(.95)}to{opacity:1;transform:none}}
+body:is(.hidden-ui,.ll-clean,.ll-hide-tools,.pm-on,.terrain-inspect,.ex-map-open,.cp-conversation,.cp-journal,.story-arrival) .location-banner[role=status],
+body:has(dialog[open]) .location-banner[role=status]{display:none}
+@media (max-height:550px),(max-width:960px) {
+ body .location-banner[role=status]{top:35%;width:43vw}
+ body .location-banner-title{font-size:clamp(12px,min(7vh,5vw,48vw / var(--letters)),36px);letter-spacing:.1em}
+ .loc-crest svg{height:20px}
+ body .location-banner-description{font-size:13px;margin-top:.12em}
 }
-
-.location-banner-description:empty {
-  display: none;
+@media (orientation:portrait) {body .location-banner[role=status]{width:81vw;top:39%}body .location-banner-title{font-size:min(8vw,94vw / var(--letters))}}
+@media (prefers-reduced-motion:reduce) {
+ .location-banner[data-active]>*{animation:none!important}
 }
-
-.ll-clean .location-banner,
-.ll-hide-tools .location-banner,
-.hidden-ui .location-banner,
-.in-interior .location-banner,
-.terrain-inspect .location-banner,
-.ex-map-open .location-banner {
-  visibility: hidden;
-}
-
-@keyframes location-banner-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes location-banner-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes location-banner-line {
-  from { transform: scaleX(.16); }
-  to { transform: scaleX(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .location-banner[data-active] {
-    animation: location-banner-fade .2s linear both,
-      location-banner-out .2s linear calc(var(--location-duration) - .2s) forwards;
-  }
-
-  .location-banner[data-active]::before {
-    animation: none;
-  }
-
-  @keyframes location-banner-fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-}
+@media (forced-colors:active){body .location-banner-title{-webkit-text-fill-color:currentColor}}

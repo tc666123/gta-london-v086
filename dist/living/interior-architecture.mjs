@@ -23,7 +23,8 @@ export function finishRoomArchitecture(room,{wood,plaster}){
   // The unblocked opening is z -2.65..0.65, y .85..3.15.
   for(const z of [-2.67,.67])box(.48,2.48,.11,x-side*.06,2,z,oak);
   for(const y of [.82,3.18])box(.48,.12,3.52,x-side*.06,y,-1,oak);
-  box(.08,2.23,.055,x-side*.13,2,-1,oak,.006);box(.08,.055,3.25,x-side*.13,2,-1,oak,.006);
+  for(const z of [-1.82,-1,-.18])box(.07,2.23,z===-1?.06:.032,x-side*.13,2,z,oak,.006);
+  for(const y of [1.61,2.39])box(.08,.047,3.25,x-side*.13,y,-1,oak,.006);
   const pane=new T.Mesh(new T.PlaneGeometry(3.26,2.23),glass);pane.position.set(x+side*.01,2,-1);pane.rotation.y=-side*Math.PI/2;group.add(pane);
   const outside=new T.Mesh(new T.PlaneGeometry(5,4),daylight);outside.position.set(x+side*2.5,2,-1);outside.rotation.y=-side*Math.PI/2;group.add(outside);
   box(.5,.07,3.65,x-side*.12,.82,-1,trim);box(.12,.18,11.8,x-side*.19,.1,0,oak);
@@ -31,11 +32,23 @@ export function finishRoomArchitecture(room,{wood,plaster}){
  }
  for(const z of [-6,6]){box(10.3,3.7,.22,0,1.85,z,wall);box(9.8,.18,.13,0,.1,z-Math.sign(z)*.17,oak);}
  for(const z of [-4,-1,2,5])box(10,.12,.16,0,3.57,z,oak);
- // Softer task lamps replace the oversized, glowing ceiling square.
- scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;const material=o.material;if(!Array.isArray(material)&&material?.emissiveIntensity>1)material.emissiveIntensity=.45;});
+ // Only adjust the old ceiling panel, never shared actor or imported prop materials.
+ for(const o of scene.children)if(o.geometry?.parameters?.width===1.2&&o.position.y===3.48)o.material.emissiveIntensity=.45;
  if(room.ceiling)room.ceiling.position.set(0,3.25,1);
  room.key.position.set(-9,6,-4);room.key.target.position.set(2,0,1);room.key.shadow.camera.far=32;room.key.shadow.normalBias=.018;
- room.updateLighting=altitude=>{const sun=T.MathUtils.clamp((altitude+8)/50,0,1);room.key.intensity=.65+sun*2.5;room.sky.intensity=.35+sun*.28;room.ceiling.intensity=room.id===0?9:12;daylight.color.setHex(sun>.2?0xc9d4d8:0x263a53);};room.updateLighting(30);
+ // Aim the existing shadow map through the west sash. The sky carries diffuse
+ // illumination in cloud and the warm practicals take over after sunset.
+ const setting=new T.Color(0xffb777),midday=new T.Color(0xfff5df),cool=new T.Color(0xc3daee);
+ room.updateLighting=altitude=>{
+  const cloud=T.MathUtils.clamp(room.world?.living?.state?.cloud??.35,0,1);
+  const sun=T.MathUtils.smoothstep(altitude,-5,29),high=T.MathUtils.smoothstep(altitude,2,28);
+  room.key.color.copy(setting).lerp(midday,high).lerp(cool,cloud*.78);
+  room.key.position.y=4.06+high*1.71;
+  room.key.intensity=.12+sun*(4.45-3.25*cloud);
+  room.sky.intensity=.29+sun*(.51+.22*cloud);
+  room.ceiling.intensity=(room.id===0?10:13)-sun*2;
+  daylight.color.setHex(sun>.2?0xc9d4d8:0x263a53);
+ };room.updateLighting(room.world?.living?.state?.solar?.altitude??30);
  scene.add(group);return group;
 }
 // Merge only static opaque meshes. Keep actors, instancing, glass, portals and future interaction FX independent.

@@ -6,7 +6,7 @@
 // P2 drives with the arrow keys (Right Ctrl = handbrake) or the phone controller.
 
 import * as THREE from 'three';
-import { DrivableCar } from './car.js';
+import { DrivableCar } from './car.js?v=0940';
 import { DriveCamera } from './driveCamera.js';
 
 export class SplitScreen {

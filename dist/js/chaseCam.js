@@ -98,6 +98,9 @@ export function updateChaseCam(p, dt, blockedAt) {
     p.pos.y < 0.02 ? Math.sin(p.bob * 2) * 0.035 * (prefs.shake??1) * Math.min(1, spd / 1.5) : 0;
 
   cam.layers.enableAll();
+  // Layer 7 is the courtyard reflector's secondary membership. It must
+  // never bypass the local player's body mask when a wall pushes in.
+  cam.layers.disable(7);
   cam.layers.disable(9 + p.slot);
 
   if (view.firstPerson) {
@@ -148,6 +151,15 @@ export function updateChaseCam(p, dt, blockedAt) {
   if(!blockedAt(cam.position.x+sideX,cam.position.z+sideZ)){
     cam.position.x+=sideX;cam.position.z+=sideZ;
     _target.x+=sideX*.52;_target.z+=sideZ*.52;
+  }
+  // When the boom collapses, looking from head height at the chest
+  // points almost straight down. Keep the requested yaw/pitch and use the
+  // unobstructed eye point until the chase camera has room again.
+  if(view.pullD < HIDE_BODY_DIST){
+    cam.position.set(p.pos.x,p.pos.y+1.68,p.pos.z);
+    cam.rotation.set(p.pitch,p.yaw,0,'YXZ');
+    cam.layers.disable(1+p.slot);
+    return;
   }
   if(ads){
     cam.rotation.set(p.pitch,p.yaw,0,'YXZ');

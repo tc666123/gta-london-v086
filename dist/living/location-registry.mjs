@@ -1,33 +1,58 @@
 const osm = 'https://www.openstreetmap.org/copyright';
 
 // Margins define gameplay arrival zones in metres around retained map features.
+// Only issue titles for named features in this map. No nearest-name fallback.
+const civic = [
+ ["St Paul's Cathedral",'圣保罗大教堂'],['Royal Courts of Justice','皇家司法院'],
+ ['Royal Festival Hall','皇家节日音乐厅'],['Tate Modern','泰特现代美术馆'],
+ ['Charing Cross Railway Station','查令十字车站'],['St Martin-in-the-Fields','圣马田教堂'],
+ ['St Mary le Strand','河岸圣玛丽教堂']
+];
+const streets = [
+ ['Waterloo Bridge','滑铁卢桥'],['Westminster Bridge','威斯敏斯特桥'],['Millennium Bridge','千禧桥'],
+ ['Blackfriars Bridge','黑衣修士桥'],['Golden Jubilee Bridge','金禧桥'],['Southwark Bridge','南华克桥'],
+ ['Lambeth Bridge','兰贝斯桥'],['London Bridge','伦敦桥'],['Victoria Embankment','维多利亚堤岸'],
+ ['Trafalgar Square','特拉法加广场'],['Covent Garden','考文特花园'],['Whitehall','白厅街'],
+ ['Piccadilly Circus','皮卡迪利广场'],['Fleet Street','舰队街'],['The Mall','林荫路'],
+ ['Regent Street','摄政街'],['Oxford Street','牛津街'],['Aldwych','奥德维奇'],
+ ['Charing Cross Road','查令十字路'],['Holborn','霍尔本'],['Ludgate Hill','卢德盖特山'],
+ ['Southwark Street','南华克街'],['Westminster Bridge Road','威斯敏斯特桥路']
+];
 const mappedPlaces = [
+ ...[...civic,...streets].map(([name,zh],i)=>{
+   const building=i<civic.length, bridge=name.endsWith(' Bridge');
+   return {id:name.toLowerCase().replaceAll("'","").replaceAll(' ','-'), name,zh,
+    type:building?'landmark':bridge?'bridge':'street',collection:building?'b':'roads',
+    margin:building?9:bridge?6:10,maxHeight:building?50:30,priority:building?46:bridge?15:8,
+    ...(name==='Millennium Bridge'?{since:2000}:{}),reference:osm};
+ }),
+
   {
-    id: 'strand', name: 'Strand', type: 'street', collection: 'roads',
+    id: 'strand', zh: '河岸街', name: 'Strand', type: 'street', collection: 'roads',
     margin: 12, maxHeight: 24, priority: 10, reference: osm,
   },
   {
-    id: 'westminster', name: 'Parliament Square', displayName: 'Westminster',
+    id: 'westminster', zh: '威斯敏斯特', name: 'Parliament Square', displayName: 'Westminster',
     description: 'Parliament Square', type: 'vicinity', collection: 'roads',
     margin: 12, maxHeight: 24, priority: 20, reference: osm,
   },
   {
-    id: 'somerset-house', name: 'Somerset House', type: 'landmark', collection: 'b',
+    id: 'somerset-house', zh: '萨默塞特府', name: 'Somerset House', type: 'landmark', collection: 'b',
     margin: 6, maxHeight: 35, priority: 55,
     reference: 'https://historicengland.org.uk/listing/the-list/list-entry/1237041',
   },
   {
-    id: 'palace-of-westminster', name: 'Palace of Westminster', type: 'landmark', collection: 'b',
+    id: 'palace-of-westminster', zh: '威斯敏斯特宫', name: 'Palace of Westminster', type: 'landmark', collection: 'b',
     margin: 9, maxHeight: 42, priority: 50,
     reference: 'https://www.parliament.uk/about/living-heritage/building/palace/architecture/palacestructure/towers-of-parliament/',
   },
   {
-    id: 'westminster-abbey', name: 'Westminster Abbey', type: 'landmark', collection: 'b',
+    id: 'westminster-abbey', zh: '威斯敏斯特教堂', name: 'Westminster Abbey', type: 'landmark', collection: 'b',
     margin: 12, maxHeight: 38, priority: 60,
     reference: 'https://www.westminster-abbey.org/history/explore-our-history/architecture',
   },
   {
-    id: 'elizabeth-tower', name: 'Elizabeth Tower', type: 'landmark', collection: 'b',
+    id: 'elizabeth-tower', zh: '伊丽莎白塔', name: 'Elizabeth Tower', type: 'landmark', collection: 'b',
     margin: 16, maxHeight: 57, priority: 70,
     reference: 'https://www.parliament.uk/about/living-heritage/building/palace/big-ben/facts-figures/',
   },
@@ -113,7 +138,7 @@ export function createLocationRegistry({ city, latLonToWorld }) {
     // The riverside waypoint is the in-game foot-travel check in index.html.
     // The small radius covers the promenade approach to the observation wheel.
     registry.push({
-      id: 'london-eye', name: 'London Eye', displayName: 'London Eye', type: 'vicinity',
+      id: 'london-eye', zh: '伦敦眼', name: 'London Eye', displayName: 'London Eye', type: 'vicinity',
       priority: 45, maxHeight: 38, since: 2000, landOnly: true,
       source: {
         data: 'index.html', feature: 'London Eye riverside foot-travel waypoint',

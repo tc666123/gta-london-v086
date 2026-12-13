@@ -6,7 +6,8 @@
 // It gets stopped by giant roadblocks (your thrown scanned object!).
 
 import * as THREE from 'three';
-import { DrivableCar } from './car.js';
+import {StreetProp} from '../living/street-props.mjs?v=0940';
+import { DrivableCar } from './car.js?v=0940';
 import { nearestPatrolPoint, route } from './police.js';
 
 const CATCH_DISTANCE = 3.6; // metres between car centres = caught
@@ -63,10 +64,10 @@ export class PoliceCar {
    */
   update(dt, target) {
     if (!this.active) return null;
-    // Flashing blue/red lights.
+    // Alternating blue strobes.
     const blink = Math.floor(performance.now() / 180) % 2;
     this.lights[0].material.color.setHex(blink ? 0x1a4dff : 0x111133);
-    this.lights[1].material.color.setHex(blink ? 0x330000 : 0xff1a1a);
+    this.lights[1].material.color.setHex(blink ? 0x111133 : 0x398aff);
     if (this.blocked) { this.car.update(dt, { throttle: 0, brake: 1, steer: 0, handbrake: true }); return null; }
 
     const c = this.car;
@@ -111,14 +112,27 @@ export class PoliceCar {
   }
 }
 
-/** Blue and red light boxes on the roof + POLICE-ish blue stripe. */
+// Battenburg panels hug the side sills, leaving the wheel wells unobstructed.
 function addLightBar(mesh) {
-  const blue = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 0.3), new THREE.MeshBasicMaterial({ color: 0x1a4dff }));
-  const red = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 0.3), new THREE.MeshBasicMaterial({ color: 0xff1a1a }));
-  blue.position.set(-0.35, 1.6, 0.3);
-  red.position.set(0.35, 1.6, 0.3);
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.16, 4.3), new THREE.MeshStandardMaterial({ color: 0x1a3fbf }));
-  stripe.position.y = 0.7;
-  mesh.add(blue, red, stripe);
-  return [blue, red];
+  const panels=new StreetProp();
+  const yellow=0xdde749,blue=0x164991;
+  for(const sign of [-1,1]){
+    for(let i=0;i<5;i++)for(let j=0;j<2;j++){
+      panels.box(.012,.187,.397,.878*sign,.568+j*.191,(i-2)*.4,(i+j)%2?yellow:blue);
+    }
+    panels.box(.017,.038,3.72,.873*sign,.831,0,yellow);
+    panels.box(.064,.08,.178,sign*.44,1.55,.3,0x22252c);
+  }
+  panels.box(1.19,.039,.202,0,1.591,.3,0x232c37,.013);
+  panels.box(.27,.071,.178,0,1.64,.3,0x99a1a4,.018);
+  const lights=[-1,1].map(side=>{
+    const bar=new StreetProp();
+    bar.box(.434,.071,.188,0,0,0,0xffffff,.025);
+    const lamp=bar.finish('Roof strobe',new THREE.MeshBasicMaterial({color:0x225eff}));
+    lamp.position.set(side*.366,1.64,.3);
+    mesh.add(lamp);
+    return lamp;
+  });
+  mesh.add(panels.finish('Patrol / reflective side panels'));
+  return lights;
 }

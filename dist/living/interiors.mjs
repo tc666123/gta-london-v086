@@ -4,9 +4,9 @@ import {warmInteriorHero} from './interior-runtime.mjs?v=0931';
 import {createEntrancePortal} from './entrance-portal.mjs?v=0934';
 import {EntranceWayfinding} from './entrance-wayfinding.mjs?v=0930';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {refineInterior,preloadInteriorAssets} from './interior-detail.mjs?v=0934';
+import {refineInterior,preloadInteriorAssets} from './interior-detail.mjs?v=0940';
 import {roomMove} from './room-physics.mjs?v=0910';
-import {createCivilianHost} from './near-civilians.mjs?v=0934';
+import {createCivilianHost} from './near-civilians.mjs?v=0940';
 export class Interiors{
  constructor(W,bridge,progress){this.W=W;this.bridge=bridge;this.progress=progress;this.active=false;this.rooms=[];this.p=new THREE.Vector3(0,1.65,4);this.yaw=0;this.pitch=0;this.near=null;this.dialog=document.createElement('dialog');this.dialog.id='room-dialog';document.body.append(this.dialog);this.wayfinding=new EntranceWayfinding(this);this.ready=this.load();
   this.dialog.addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(b)this.choose(b.dataset.choice)});

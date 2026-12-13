@@ -1,3 +1,9 @@
+# GTA London 0.9.4
+
+[进入伦敦 · Play](https://tc666123.github.io/gta-london-v086/?v=0940&lang=zh) · [English](https://tc666123.github.io/gta-london-v086/?v=0940&lang=en) · [本次改动与实测](docs/RELEASE-0940.md)
+
+Watch for the new location titles as you travel from the Strand to Fountain Court. In Story mode, open the Covenant journal after the rescue to investigate optional cases. Explore mode stays independent.
+
 # GTA London 0.9.3.4
 
 [Play / 开始游戏](https://tc666123.github.io/gta-london-v086/?v=0934&lang=zh)

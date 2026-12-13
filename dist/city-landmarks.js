@@ -1,3 +1,10 @@
+// The small mapped water feature here is flush with the square. Keep the
+// original survey intact and exclude only this basin from tidal water masks.
+function isFountainCourt(ring) {
+  return ring.length >= 3 && ring.every(([x,z])=>x>=-97 && x<=-62 && z>=25 && z<=68)
+    && ring.some(([x,z])=>x<-93 && z<36) && ring.some(([x,z])=>z>64 && x>-82);
+}
+
 function createCityLandmarks({THREE, mergeGeometries, buildings, names, roofs, project, contains, addCircle}) {
   const TAU = Math.PI * 2;
   const group = new THREE.Group();
@@ -348,13 +355,24 @@ function createCityLandmarks({THREE, mergeGeometries, buildings, names, roofs, p
       face.round(0.12,0.12,0.026,u,0.087,v,0x706d66,metal,10);
       nozzles.push([u,v]);
     }
-    const jets=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.028,0.041,1,7),
-      new THREE.MeshStandardMaterial({color:0xaec4c8,emissive:0x7c9094,emissiveIntensity:0.28,metalness:0.13,roughness:0.31,transparent:true,opacity:0.64,depthWrite:false}),nozzles.length);
+    const jets=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.013,0.034,1,7),
+      new THREE.MeshStandardMaterial({color:0xaec4c8,emissive:0x7c9094,emissiveIntensity:0.28,metalness:0.13,roughness:0.31,transparent:true,opacity:0.47,depthWrite:false}),nozzles.length);
     jets.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     jets.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,0.9,0),10.2);
     jets.name='Fountain Court jets';
     court.root.add(jets);
-    fountain={jets,nozzles,x,z,yaw,width,depth};
+    // No screen-space sprites. Droplets separate near the apex, following
+    // short ballistic paths into the paving. One draw per effect for all jets.
+    const spray=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
+      new THREE.MeshStandardMaterial({color:0xe2f1ff,roughness:.17,transparent:true,opacity:.56,depthWrite:false}),nozzles.length*18);
+    const ripples=new THREE.InstancedMesh(new THREE.RingGeometry(.94,1,36).rotateX(-Math.PI/2),
+      new THREE.MeshBasicMaterial({color:0xc0dce9,transparent:true,opacity:.26,depthWrite:false}),nozzles.length*2);
+    for(const mesh of [spray,ripples]){
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.boundingSphere=jets.boundingSphere;
+      court.root.add(mesh);
+    }
+    fountain={jets,spray,ripples,nozzles,x,z,yaw,width,depth};
     court.finish();
 
     for (const entrance of [
@@ -445,14 +463,34 @@ function createCityLandmarks({THREE, mergeGeometries, buildings, names, roofs, p
     for (const dial of clockFaces) dial.emissiveIntensity=night*0.82;
     windows.emissiveIntensity=night*0.12;
     if (!fountain) return;
-    const {jets,nozzles,x,z}=fountain;
+    const {jets,spray,ripples,nozzles,x,z}=fountain;
     jets.visible=(camera.x-x)**2+(camera.z-z)**2+camera.y**2<260**2;
+    const nearby=jets.visible && (camera.x-x)**2+(camera.z-z)**2+camera.y**2<75**2;
+    spray.visible=ripples.visible=nearby;
     if (!jets.visible) return;
     nozzles.forEach(([u,v],i)=>{
-      const h=0.23+1.48*Math.max(0,Math.sin(time*1.46+i*0.32));
+      const phase=time*1.38-Math.hypot(u,v)*.42;
+      const h=.09+1.54*(.5+.5*Math.sin(phase))**1.65;
       matrix.makeScale(1,h,1).setPosition(u,0.102+h/2,v);
       jets.setMatrixAt(i,matrix);
+      if (!nearby) return;
+      for(let j=0;j<18;j++){
+        const seed=i*18+j, a=seed*2.39996;
+        const t=(time*1.17+seed*.618034)%1, flight=.31+.69*t;
+        const lift=.09+1.54*(.5+.5*Math.sin(phase-1.18*(flight-.5)))**1.65;
+        const r=(.13+.28*lift)*flight*flight;
+        const y=4*lift*flight*(1-flight);
+        const size=.009+.005*Math.sin(seed*3.7);
+        matrix.makeScale(size,size*(1+4*Math.abs(flight-.5)),size)
+          .setPosition(u+Math.cos(a)*r,.102+y,v+Math.sin(a)*r);
+        spray.setMatrixAt(seed,matrix);
+      }
+      for(let j=0;j<2;j++){
+        const r=.09+.46*((time*1.12+i*.12+j*.5)%1);
+        ripples.setMatrixAt(i*2+j,matrix.makeScale(r,1,r).setPosition(u,.094,v));
+      }
     });
+    if(nearby) spray.instanceMatrix.needsUpdate=ripples.instanceMatrix.needsUpdate=true;
     jets.instanceMatrix.needsUpdate=true;
   }
   return {group,omitted,styles,towerFootprint,coversPedestrianWay,update};

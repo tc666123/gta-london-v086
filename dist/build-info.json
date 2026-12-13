@@ -1,7 +1,7 @@
 {
-  "version": "0.9.3.4",
-  "date": "2026-12-12",
-  "base": "6f9e9d6",
+  "version": "0.9.4",
+  "date": "2026-12-13",
+  "base": "d1ff964",
   "changes": [
     "arc-light-sword-trail-organic",
     "blade-ribbon-catmull-rom",
@@ -71,7 +71,18 @@
     "independent-foot-plan-edge-caches",
     "architectural-entrance-inlays-and-proximity-motes",
     "restored-CC0-portrait-textures-and-stable-additive-motion",
-    "preserve-hero-visibility-during-dialogue-camera"
+    "preserve-hero-visibility-during-dialogue-camera",
+    "central-bilingual-arrivals-verified-map-features-and-interiors",
+    "somerset-strand-arcade-and-court-sashes",
+    "ember-cafe-fittings-and-room-acoustics",
+    "animated-ivory-and-gilt-rim-and-celestial-seal",
+    "directional-colour-and-wet-stone",
+    "vehicle-suspension-and-weather-feedback",
+    "story-character-poses-and-props",
+    "four-playable-case-files",
+    "river-triage-and-guardian-restitution",
+    "partition-static-shadow-draws",
+    "adaptive-long-distance-foot-search"
   ],
-  "build": "0934"
+  "build": "0940"
 }

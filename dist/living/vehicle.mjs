@@ -63,14 +63,28 @@ export function buildSaloon(colour){
 }
 export function updateSaloon(car,state,time,steer=0,braking=false){
   const u=car.userData;if(!u.headlights)return;
+  steer=u.steer??steer;braking=braking||u.braking;
   const on=state.solar.altitude<3||state.rain>0.25||state.weather==='fog';
   for(const l of u.headlights)l.intensity=on?65:0;u.headMat.emissiveIntensity=on?2.5:.12;
   u.tailMat.emissiveIntensity=braking?3:on?1:.2;
   for(const p of u.steeringPivots)p.rotation.y=steer*.4;
   u.steering.rotation.z=-steer*1.7;
-  for(const [i,w]of u.wipers.entries())w.rotation.z=state.rain>.05?Math.sin(time*(2+state.rain*4)+i*.15)*.7:-.8;
-  for(const w of u.highFront||[])w.rotation.z=steer*.4;
-  if(u.highWiper)u.highWiper.rotation.y=state.rain>.05?Math.sin(time*(2+state.rain*4))*.4:0;
+  const elapsed=Math.min(.1,Math.max(0,time-(u.lastWeatherTime??time)));u.lastWeatherTime=time;
+  let phase=u.wipePhase||0;
+  if(state.rain>.05||phase>0)phase+=elapsed*(3.5+state.rain*4.5);
+  u.wipePhase=phase>=Math.PI*2?(state.rain>.05?phase%(Math.PI*2):0):phase;
+  const wipe=(1-Math.cos(u.wipePhase))*.5;
+  for(const w of u.wipers)w.rotation.z=-1.22+1.68*wipe;
+  for(const w of u.highFront||[])w.rotation.y=steer*.4;
+  if(u.highColumn)u.highColumn.rotation.y=-steer*1.65;
+  if(u.highAsset){
+   const speed=u.speed||0,accel=elapsed>0?THREE.MathUtils.clamp((speed-(u.prevSpeed??speed))/elapsed,-13,10):0;
+   u.prevSpeed=speed;
+   const r=u.highAsset.rotation;
+   r.x=THREE.MathUtils.damp(r.x,accel*.0019,8,elapsed);
+   r.z=THREE.MathUtils.damp(r.z,THREE.MathUtils.clamp(-steer*speed*speed*.00029,-.032,.032),8,elapsed);
+  }
+  if(u.highWiper)u.highWiper.rotation.y=wipe*.64;
   if(u.highDoor){const progress=Math.max(0,Math.min(1,(time-(u.doorStarted??-10))/1.25));u.highDoor.pivot.quaternion.setFromAxisAngle(u.highDoor.axis,u.highDoor.openSign*Math.sin(progress*Math.PI)*.95);}
   for(const m of u.highTail||[])m.emissiveIntensity=braking?3:on?1:.1;
   for(const m of u.highHead||[])m.emissiveIntensity=on?2:.1;

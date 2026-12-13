@@ -13,7 +13,7 @@
 // Forward = -z in the car's own model (same as the camera's convention).
 
 import * as THREE from '../vendor/three/build/three.module.js';
-import {buildSaloon} from '../living/vehicle.mjs';
+import {buildSaloon} from '../living/vehicle.mjs?v=0940';
 
 // ---- Tuning knobs (play with these!) ---------------------------------------
 const ACCELERATION = 9; // m/s per second with full throttle
@@ -67,6 +67,7 @@ export class DrivableCar {
    */
   update(dt, input) {
     this._lastSteer=input.steer;
+    this.mesh.userData.steer=input.steer;
     const grip = window.CityWorld?.living?.state.grip ?? 1;
     const fwd = this.forward();
     const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
@@ -101,9 +102,11 @@ export class DrivableCar {
     const crashed = this.moveWithCollisions(dt, headingBefore);
 
     // ---- Looks: spin the wheels, glow the brake lights ----
-    this.wheelSpin += (this.speed * dt) / 0.33; // wheel radius 0.33 m
+    this.mesh.userData.speed=this.speed;
+    this.wheelSpin += (this.mesh.userData.speed * dt) / (this.mesh.userData.wheelRadius || .33);
     for (const w of this.mesh.userData.wheels) w.rotation.x = -this.wheelSpin;
     this.braking = input.brake > 0 && this.speed > 0.5;
+    this.mesh.userData.braking=this.braking||!!input.handbrake;
     this.mesh.userData.tailMat.emissiveIntensity = this.braking || input.handbrake ? 4 : 1.2;
     return crashed;
   }

@@ -6,6 +6,7 @@
 // Use the phone box (or R) again to come back to 2026.
 
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 export class TimeWarp {
   /**
@@ -124,26 +125,82 @@ function addDiv(id, html) {
   return d;
 }
 
-/** A classic red London phone box (original simple model) + a glowing beam above it. */
-function buildPhoneBox() {
-  const g = new THREE.Group();
-  const red = new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.5 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0xfff2c8, emissive: 0xffd88a, emissiveIntensity: 1.5 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.5, 1.1), red);
-  body.position.y = 1.25;
-  const windows = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.3, 1.12), glass); // lit windows
-  windows.position.y = 1.3;
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.3, 1.25), red);
-  roof.position.y = 2.65;
-  const sign = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.18, 1.14),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.2 }));
-  sign.position.y = 2.35;
+// The working kiosk at the Strand spawn keeps the original footprint and
+// interaction volume. The opal glass signs and broad centre panes read at distance.
+export function buildPhoneBox() {
+  const g = new THREE.Group(), frame=[], glazing=[], lettering=[];
+  g.name='Strand · enamel telephone kiosk';
+  const red=0x99201e, bright=0xc53123, recess=0x681915, bronze=0xb58950;
+  const add=(geo,tint,x,y,z,angle=0)=>{
+    const color=new THREE.Color(tint),data=new Float32Array(geo.attributes.position.count*3);
+    for(let i=0;i<data.length;i+=3)color.toArray(data,i);
+    geo.setAttribute('color',new THREE.BufferAttribute(data,3));
+    frame.push(geo.translate(x,y,z).rotateY(angle));
+  };
+  const box=(w,h,d,...args)=>add(new THREE.BoxGeometry(w,h,d),...args);
+  box(1.13,.11,1.13,0x302d29,0,.055,0);
+  box(1.09,.045,1.09,recess,0,.135,0);
+  box(1.04,.24,1.04,red,0,.273,0);
+  box(1.075,.045,1.075,bright,0,.415,0);
+  box(1.04,.32,1.04,red,0,2.334,0);
+  box(1.105,.052,1.105,bright,0,2.18,0);
+  box(1.14,.062,1.14,recess,0,2.497,0);
+  box(1.17,.035,1.17,bright,0,2.537,0);
+  const cap=new THREE.PlaneGeometry(1.14,1.14,16,16).rotateX(-Math.PI/2);
+  const points=cap.attributes.position;
+  for(let i=0;i<points.count;i++){
+    const u=points.getX(i)/.57,v=points.getZ(i)/.57;
+    points.setY(i,.176*(1-u*u)*(1-v*v));
+  }
+  cap.computeVertexNormals();
+  add(cap,red,0,2.552,0);
+  for(let side=0;side<4;side++){
+    const yaw=side*Math.PI/2;
+    const trim=(w,h,d,x,y,z,color=red)=>box(w,h,d,color,x,y,z,yaw);
+    trim(.108,2.067,.11,.473,1.25,.473);
+    trim(.882,.07,.042,0,2.144,.503,recess);
+    trim(.97,.208,.04,0,2.34,.521,recess);
+    lettering.push(new THREE.PlaneGeometry(.925,.161).translate(0,2.34,.543).rotateY(yaw));
+    for(const sign of [-1,1]){
+      trim(.041,1.73,.06,sign*.408,1.294,.512,bright);
+      trim(.024,1.7,.035,sign*.224,1.294,.513);
+    }
+    if(side===2)trim(.84,1.73,.059,0,1.294,.474,0x352c24);
+    else glazing.push(new THREE.PlaneGeometry(.82,1.716).translate(0,1.295,.492).rotateY(yaw));
+    for(let i=0;i<=8;i++)trim(.79,.022,.042,0,.447+i*.211,.511);
+    trim(.775,.159,.024,0,.28,.518,recess);
+    trim(.746,.135,.02,0,.28,.532);
+    for(let k=-2;k<=2;k++)trim(.019,.067-.015*(Math.abs(k)%2),.028,.023*k,2.466,.529,bronze);
+    trim(.116,.011,.03,0,2.434,.53,bronze);
+  }
+  // Door furniture, inner shelf and equipment behind the glazing.
+  box(.023,.19,.027,bronze,.365,1.083,.575);
+  for(const y of [.997,1.169])box(.026,.022,.065,bronze,.365,y,.548);
+  box(.84,.045,.35,0x574331,0,1.033,-.272);
+  box(.37,.62,.232,0x232629,0,1.446,-.314);
+  box(.3,.247,.015,0x706e66,0,1.558,-.192);
+  box(.068,.35,.08,0x141515,-.184,1.49,-.162);
+  const iron=new THREE.Mesh(mergeGeometries(frame),new THREE.MeshStandardMaterial({vertexColors:true,metalness:.38,roughness:.43}));
+  iron.castShadow=iron.receiveShadow=true;
+  const panes=new THREE.Mesh(mergeGeometries(glazing),new THREE.MeshStandardMaterial({
+    color:0x43606a,transparent:true,opacity:.53,metalness:.27,roughness:.19,side:THREE.DoubleSide,depthWrite:false}));
+  panes.material.forceSinglePass=true;
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=88;
+  const ink=canvas.getContext('2d');
+  ink.fillStyle='#fff1c2';ink.fillRect(0,0,512,88);
+  ink.fillStyle='#261e17';ink.textAlign='center';ink.font='bold 68px Georgia, serif';
+  ink.fillText('TELEPHONE',256,68,461);
+  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
+  const signs=new THREE.Mesh(mergeGeometries(lettering),new THREE.MeshStandardMaterial({
+    map,emissiveMap:map,emissive:0xffd197,emissiveIntensity:.45,roughness:.39}));
+  g.add(iron,panes,signs);
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(1.6, 1.6, 60, 24, 1, true).translate(0, 30, 0),
     new THREE.MeshBasicMaterial({ color: 0xff2a3a, transparent: true, opacity: 0.3, depthWrite: false,
       side: THREE.DoubleSide, blending: THREE.AdditiveBlending }),
   );
-  g.add(body, windows, roof, sign, beam);
+  g.add(beam);
+  beam.visible=false;
   g.userData.beam = beam;
   return g;
 }

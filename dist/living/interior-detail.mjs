@@ -1,7 +1,8 @@
 import {installCityWindowView} from './interior-window-view.mjs?v=0931';
-import {finishRoomArchitecture,batchRoomStatic} from './interior-architecture.mjs?v=0931';
-import {createStoryPerson} from './story-characters.mjs?v=0934';
+import {finishRoomArchitecture,batchRoomStatic} from './interior-architecture.mjs?v=0940';
+import {createStoryPerson} from './story-characters.mjs?v=0940';
 import * as T from 'three';
+import {fitEmber} from './ember-fittings.mjs?v=0940';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -58,9 +59,28 @@ export async function refineInterior(room,renderer,camera){
   }
   const cupGeo=new T.LatheGeometry([new T.Vector2(.032,0),new T.Vector2(.045,.015),new T.Vector2(.048,.085),new T.Vector2(.043,.088),new T.Vector2(.04,.016),new T.Vector2(.032,.012)],24);
   const handleGeo=new T.TorusGeometry(.025,.006,8,20,Math.PI*1.65);
-  for(let i=0;i<24;i++){const x=-3.3+(i%8)*.92,y=[1.21,1.88,2.55][Math.floor(i/8)],cup=new T.Mesh(cupGeo,ceramic);cup.position.set(x,y,-5.46);cup.castShadow=cup.receiveShadow=true;group.add(cup);const handle=new T.Mesh(handleGeo,ceramic);handle.position.set(x+.049,y+.046,-5.46);group.add(handle);}
+  fitEmber(room,group,{metal,dark,ceramic,cupGeo,handleGeo,joinery});
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#142221';ctx.fillRect(0,0,1024,256);ctx.strokeStyle='#a78c55';ctx.lineWidth=5;ctx.strokeRect(12,12,1000,232);ctx.textAlign='center';ctx.fillStyle='#dfc996';ctx.font='64px Georgia';ctx.fillText('EMBER',512,108);ctx.font='21px Georgia';ctx.fillText('C O F F E E   ·   S T R A N D',512,165);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
-  const sign=new T.Mesh(new T.PlaneGeometry(2.8,.7),new T.MeshStandardMaterial({map:tex,roughness:.7}));sign.position.set(0,3.05,-5.66);group.add(sign);
+  const sign=new T.Mesh(new T.PlaneGeometry(2.8,.7),new T.MeshStandardMaterial({map:tex,roughness:.7}));sign.position.set(0,3.096,-5.32);group.add(sign);
+  rounded(2.84,.735,.11,0,3.096,-5.38,joinery);
+  // Brackets support the sign above the back-bar shelf.
+  for(const x of [-.96,.96])rounded(.042,.042,.47,x,3.11,-5.65,dark,.006);
+ }else if(room.id===2){
+  // Bound registers, packets and rear brass label slots on the archive's
+  // existing reading tables. The central aisle and its collision stay clear.
+  const binding=new T.MeshStandardMaterial({color:0x4d2420,roughness:.79});
+  const ragPaper=new T.MeshStandardMaterial({color:0xd4c5a3,roughness:.88});
+  const file=(x,y,z,mat)=>{
+    rounded(.30,.033,.392,x,y+.022,z,ragPaper,.003);
+    for(const dy of [.003,.041])rounded(.315,.006,.405,x,y+dy,z,mat,.002);
+    rounded(.018,.042,.401,x-.154,y+.022,z,mat,.004);
+    rounded(.112,.002,.061,x,y+.045,z-.075,metal,.0005);
+  };
+  for(const s of [-1,1]){
+    for(let k=0;k<(s<0?3:2);k++)file(s*3.05,.82+.045*k,-.89+k*.012,k%2?binding:dark);
+    file(s*2.39,.82,.372,binding);
+    for(let j=0;j<3;j++)rounded(.266,.009,.172,s*3.01,.825+.009*j,.63+j*.028,ragPaper,.002);
+  }
  }
  // A sign inside the room must not tell the player to enter the same room again.
  for(const mesh of room.scene.children){if(mesh.isMesh&&mesh.geometry.type==='PlaneGeometry'&&mesh.geometry.parameters.width===4&&mesh.position.z< -5.8)mesh.removeFromParent();}

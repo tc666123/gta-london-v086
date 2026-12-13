@@ -1,4 +1,5 @@
-import { createLocationRegistry, locationAt } from './location-registry.mjs';
+import {entryInfo} from './entrance-catalog.mjs';
+import { createLocationRegistry, locationAt } from './location-registry.mjs?v=0940';
 
 const gameplayModes = new Set(['walk', 'drive', 'strand', 'flight']);
 const dwellSeconds = 1.35;
@@ -92,45 +93,51 @@ export function createLocationBanner({
   const doc = root.ownerDocument;
   const element = doc.createElement('div');
   element.className = 'location-banner';
-  element.lang = 'en';
-  element.setAttribute('role', 'status');
-  element.setAttribute('aria-atomic', 'true');
-  element.style.setProperty('--location-duration', `${visibleSeconds}s`);
-
-  const title = doc.createElement('div');
-  title.className = 'location-banner-title';
-  const description = doc.createElement('div');
-  description.className = 'location-banner-description';
-  element.append(title, description);
+  element.dataset.noI18n = '';
+  element.setAttribute('role','status');
+  element.setAttribute('aria-atomic','true');
+  element.style.setProperty('--location-duration',visibleSeconds+'s');
+  element.innerHTML = `<div class="loc-crest" aria-hidden="true">
+    <i></i><svg viewBox="-60 -22 120 44" fill="none" stroke="currentColor" stroke-width="1.1">
+      <g id="loc-feathers"><path d="M-6 6 Q-24 -9 -57 -13 Q-49 -5 -34 -4 L-48 -4 Q-41 2 -26 3 L-36 4 Q-29 9 -16 9 L-23 11 L-9 13"/>
+      <path d="M-49 -10 Q-22 -6 -8 8 M-36 -1 Q-20 1 -10 9 M-26 6 L-12 10"/></g>
+      <use href="#loc-feathers" transform="scale(-1 1)"/>
+      <circle r="12" stroke-opacity=".68"/><circle r="15" stroke-dasharray="1 3"/>
+      <path d="M0 -19 L4 -4 12 0 4 4 0 20 -4 4 -12 0 -4 -4Z" fill="#e2aa60"/><path d="M0 -15 1 0 0 15 -1 0Z" fill="white" stroke="#fff7d7"/>
+    </svg><i></i></div>
+    <div class="location-banner-title" lang="en"></div>
+    <div class="location-banner-description"></div>`;
+  const title=element.children[1],subtitle=element.children[2];
   root.append(element);
-  let displayed = null;
-
-  function show(place) {
-    if (place === displayed) return;
-    displayed = place;
-    if (!place) {
-      element.removeAttribute('data-active');
-      title.textContent = '';
-      description.textContent = '';
-      return;
-    }
-
-    const objectiveBottom = doc.getElementById('mission')?.getBoundingClientRect().bottom ?? 0;
-    element.style.setProperty('--location-objective-bottom', `${objectiveBottom}px`);
-    title.textContent = place.displayName;
-    description.textContent = place.description ?? '';
-    element.setAttribute('data-active', '');
+  let displayed=null, lastRoom=null, roomAge=0;
+  function show(place){
+    if(displayed===place)return;
+    displayed=place;
+    element.removeAttribute('data-active');
+    if (!place){title.textContent=subtitle.textContent='';return;}
+    const name=place.displayName;
+    title.textContent=name;
+    const zh=globalThis.GtaPresentation?.language!=='en';
+    subtitle.textContent=zh?place.zh:place.description||place.zh;
+    subtitle.lang=zh||!place.description?'zh-Hans':'en';
+    element.style.setProperty('--letters',Math.max(9,name.length));
+    element.dataset.kind=place.type;
+    void element.offsetWidth;
+    element.setAttribute('data-active',place.id);
   }
-
   return {
-    update(position, dt, mode) {
-      const place = tracker.update(position, dt, mode);
-      show(place);
-      return place;
+    update(position, dt, mode, room=null, blocked=false) {
+      if(!mode||blocked){show(null);tracker.update(null,0,null);return null;}
+      if(room!==lastRoom){lastRoom=room;roomAge=0;show(null);tracker.update(null,0,null);}
+      if(room){
+        const prev=roomAge;roomAge+=Math.min(.2,Math.max(0,dt));
+        if(prev<.45&&roomAge>=.45)show({id:'interior-'+room.id,type:'interior',displayName:entryInfo(room,'en').name,zh:entryInfo(room,'zh').name,description:'Interior'});
+        if(roomAge>.45+visibleSeconds)show(null);
+        return displayed;
+      }
+      const place=tracker.update(position,dt,mode);
+      show(place);return place;
     },
-    reset() {
-      tracker.reset();
-      show(null);
-    },
+    reset(){tracker.reset();lastRoom=null;roomAge=0;show(null);}
   };
 }

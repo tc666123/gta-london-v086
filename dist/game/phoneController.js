@@ -32,6 +32,12 @@ export class PhoneController {
     this.lastInputTime = 0;
     this.lastAction = 0;
     this.phones = 0;
+    // Pages serves the touch HUD, not the optional LAN controller relay.
+    this.staticHost = globalThis.location?.hostname?.endsWith('.github.io') === true;
+    if (this.staticHost) {
+      this.button = document.createElement('button');
+      return;
+    }
 
     try {
       const events = new EventSource('/api/events?role=game');
@@ -71,6 +77,7 @@ export class PhoneController {
 
   // ---- QR code overlay ------------------------------------------------------
   async toggleQr() {
+    if (this.staticHost) return;
     if (this.overlay) { this.hideQr(); return; }
     const overlay = document.createElement('div');
     this.overlay = overlay;

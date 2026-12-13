@@ -24,11 +24,17 @@ function act2(s,route='stealth'){
 }
 function act3(s,priority='rescue'){
  choose(s,priority);
- for(let i=0;i<3;i++){if(priority==='rescue')hold(s);else s.tick(1,{position:s.objective.target,space:'world'});}
+ for(let i=0;i<3;i++){if(priority==='rescue'){
+   const context={position:s.objective.target,space:s.space,grounded:true};
+   if(i===1){assert(s.apply('river-plan',{...context,id:'support'}));s.tick(1,{...context,evacuationClear:true});}
+   else{if(i===2)assert(s.apply('river-plan',{...context,id:s.flags.route==='pursuit'?'west':'east'}));hold(s);}
+  }else s.tick(1,{position:s.objective.target,space:'world'});}
  if(priority==='trace'){assert.equal(s.phase,'recovery');hold(s);}
  assert.equal(s.phase,'memory');assert(evidence(s,['keeper-record','witness-statement']));assert.equal(s.phase,'verdict');return s;
 }
-function finish(s,id){choose(s,id);for(let i=0;i<3;i++){const o=s.objective;if(o.mechanic==='cut')s.apply('finale-action',{kind:'cut',position:o.target,space:o.space,weapon:'knife'});else if(o.mechanic==='consent')s.apply('finale-action',{kind:'release',position:o.target,space:o.space});else hold(s);}assert.equal(s.phase,'complete');assert.equal(s.flags.ending,id);return s;}
+function finish(s,id){choose(s,id);for(let i=0;i<3;i++){const o=s.objective;if(o.mechanic==='cut')s.apply('finale-action',{kind:'cut',position:o.target,space:o.space,weapon:'knife'});else if(o.mechanic==='consent')s.apply('finale-action',{kind:'release',position:o.target,space:o.space});else hold(s);}
+ if(id==='guardian'){assert.equal(s.objective.mechanic,'surrender');assert(s.apply('finale-action',{kind:'surrender',position:s.objective.target,space:s.space}));}
+ assert.equal(s.phase,'complete');assert.equal(s.flags.ending,id);return s;}
 
 test('authored four-act campaign is actually completable with each of three earned endings',()=>{
  for(const ending of ['oath','break','guardian']){
@@ -94,8 +100,8 @@ test('river rescue and pursuit timeouts never leave an unwinnable timer or missi
 });
 test('save/load preserves an in-progress physical ritual and rewards cannot be farmed by retry',()=>{
  const s=act3(act2(act1()));const reward=s.pendingRewards()[0];assert(s.claimReward(reward.id));assert.equal(s.claimReward(reward.id),false);choose(s,'guardian');s.apply('finale-action',{kind:'release',position:s.objective.target,space:s.space});
- const saved=JSON.parse(JSON.stringify(s.snapshot())),loaded=new CovenantCampaign(saved);assert.equal(loaded.phase,'ritual');assert.equal(loaded.step,1);for(let i=0;i<2;i++)loaded.apply('finale-action',{kind:'release',position:loaded.objective.target,space:loaded.space});assert.equal(loaded.phase,'complete');
- for(const r of loaded.pendingRewards())assert(loaded.claimReward(r.id));assert.equal(loaded.pendingRewards().length,0);assert(loaded.retry());assert.equal(loaded.phase,'ritual');for(let i=0;i<3;i++)loaded.apply('finale-action',{kind:'release',position:loaded.objective.target,space:loaded.space});assert.equal(loaded.pendingRewards().length,0);
+ const saved=JSON.parse(JSON.stringify(s.snapshot())),loaded=new CovenantCampaign(saved);assert.equal(loaded.phase,'ritual');assert.equal(loaded.step,1);for(let i=0;i<2;i++)loaded.apply('finale-action',{kind:'release',position:loaded.objective.target,space:loaded.space});assert.equal(loaded.objective.mechanic,'surrender');assert(loaded.apply('finale-action',{kind:'surrender',position:loaded.objective.target,space:loaded.space}));assert.equal(loaded.phase,'complete');
+ for(const r of loaded.pendingRewards())assert(loaded.claimReward(r.id));assert.equal(loaded.pendingRewards().length,0);assert(loaded.retry());assert.equal(loaded.phase,'ritual');for(let i=0;i<3;i++)loaded.apply('finale-action',{kind:'release',position:loaded.objective.target,space:loaded.space});assert(loaded.apply('finale-action',{kind:'surrender',position:loaded.objective.target,space:loaded.space}));assert.equal(loaded.pendingRewards().length,0);
  assert.equal(JSON.stringify(loaded.snapshot()).length<8000,true);
 });
 test('latest rescue checkpoint survives failure and reload so players can retry without losing economy reward claims',()=>{
