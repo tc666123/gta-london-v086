@@ -128,3 +128,32 @@ localTest('colour and depth passes each retain their complete field, and restore
  visibility.setEnabled(false);
  assert.equal(mesh.count,240);
 });
+
+localTest('seated archangel preserves the rider, camera layers and original scales across mode changes',async()=>{
+ const T=await import('three');
+ const {VehicleAvatar}=await import('../dist/living/vehicle-avatar.mjs');
+ const vehicle=new T.Group(),root=new T.Group(),joints={Chest:new T.Bone()};
+ for(const side of ['L','R'])for(const name of ['Wing','Train','Arm','Elbow','Thigh','Shin']) {
+    const part=joints[name+side]=new T.Bone();
+    root.add(part);part.layers.set(1);
+ }
+ const controller=new VehicleAvatar({root,joints,pose(){}});
+ vehicle.rotation.y=.35;
+ const expected=new T.Vector3(0,0,1).applyQuaternion(vehicle.quaternion);
+ const drive=(mode,kind='car')=>controller.update(1/60,{mode,kind,vehicle});
+ for(let repeat=0;repeat<3;repeat++){
+   drive('drive');
+   assert.equal(root.visible,true);
+   assert.equal(joints.WingL.scale.x,.28);
+   assert(root.getWorldDirection(new T.Vector3()).dot(expected)>.99);
+   drive('strand');
+   assert(root.getWorldDirection(new T.Vector3()).dot(expected)<-.99);
+   for(const k of ['bike','moto']){
+     drive('drive',k);assert(controller.fit.every(({object,rest})=>object.scale.equals(rest)));
+   }
+   drive('drive','cab');drive('walk');
+   assert.equal(root.userData.vehicleActive,false);
+   assert(controller.fit.every(({object,rest})=>object.scale.equals(rest)));
+   assert(!joints.WingL.layers.isEnabled(0));
+ }
+});

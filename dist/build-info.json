@@ -1,6 +1,6 @@
 {
   "version": "0.9.4",
-  "date": "2026-12-13",
+  "date": "2026-12-14",
   "base": "d1ff964",
   "changes": [
     "arc-light-sword-trail-organic",
@@ -82,7 +82,8 @@
     "four-playable-case-files",
     "river-triage-and-guardian-restitution",
     "partition-static-shadow-draws",
-    "adaptive-long-distance-foot-search"
+    "adaptive-long-distance-foot-search",
+    "seated-wing-and-footwell-fit"
   ],
-  "build": "0940"
+  "build": "0940a"
 }
