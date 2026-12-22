@@ -1,0 +1,15 @@
+.git
+.github
+.vercel
+node_modules
+tests
+docs
+*.log
+**/.env
+**/.env.*
+dist/serve.js
+dist/relay.js
+dist/snowflake.js
+dist/README.md
+dist/.gitignore
+dist/.nojekyll
