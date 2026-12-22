@@ -43,7 +43,7 @@ export class StaticVisibility{
    for(let i=0;i<e.count;i++){
      this.sphere.center.fromArray(centres,i*4);this.sphere.radius=centres[i*4+3];
      const lit=mesh.castShadow&&this.shadowFrustum.intersectsSphere(this.sphere);
-     const seen=this.frustum.intersectsSphere(this.sphere);
+     const seen=this.frustum.intersectsSphere(this.sphere)&&!(mesh.userData.streetTree&&this.sight?.hides(centres[i*4],centres[i*4+2],this.sphere.radius,centres[i*4+1]+this.sphere.radius));
      if(!lit&&!seen)continue;
      if(e.partition&&lit!==seen){
        if(lit)e.shadowOnly[shadow++]=i;else e.viewOnly[view++]=i;

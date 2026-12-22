@@ -105,7 +105,10 @@ export function updateDrivenVehicle(drive,dt,world,time,braking=false){
  m.wheel.rotation.z=-drive.steer*4.4;
  const rain=world.rain||0,on=(world.solar?.altitude??10)<3||rain>.25||world.weather==='fog';
  m.stops.material.color.setScalar(braking?2.35:on?.88:.32);
- m.beams.visible=on;
+ // Close coaches use the lamp mesh for both the reflector and the running
+ // lights. Retain the optic in sunlight and brighten it after dark.
+ m.beams.visible=on||!!m.dayRunning;
+ if(m.dayRunning)m.beams.material.color.setScalar(on?1.19:.49);
  if(rain>.05||m.phase>0){
   m.phase+=dt*(rain>.05?3.5+rain*4.5:6);
   if(m.phase>=2*Math.PI)m.phase=rain>.05?m.phase%(2*Math.PI):0;

@@ -1,10 +1,18 @@
-import {outfit} from './portrait-props.mjs?v=0940';
+import {portraitFace} from './portrait-face.mjs?v=0950';
+import {outfit} from './portrait-props.mjs?v=0950';
 import * as T from 'three';
 const textures=new Map();
 const files={maya:{skin:'maya-skin.jpg',hair:'maya-hair.webp',normal:'maya-cloth-normal.webp'},sam:{skin:'sam-skin.jpg'}};
 async function acquire(profile){if(!textures.has(profile)){const loader=new T.TextureLoader();textures.set(profile,Promise.all(Object.entries(files[profile]).map(async([key,file])=>{const map=await loader.loadAsync(new URL('../assets/models/people/portrait/'+file,import.meta.url).href);map.flipY=false;map.colorSpace=key==='normal'?T.NoColorSpace:T.SRGBColorSpace;map.anisotropy=4;return[key,map];})).then(Object.fromEntries).catch(e=>{textures.delete(profile);throw e;}));}return textures.get(profile);}
 // Pattern coordinates are in the rest mesh so bands and seams follow its skin weights.
 const tailoring={
+ ed:`
+  float trim=1.-smoothstep(.002,.004,abs(vCloth.x));
+  float shoulder=smoothstep(1.366,1.37,vCloth.y);
+  float check=step(.78,fract(vCloth.y*35.))*step(.72,fract(vCloth.x*36.));
+  vec3 wool=mix(wardrobeDye,vec3(.022,.036,.062),shoulder);
+  wool*=1.+.18*check;
+  diffuseColor.rgb=mix(wool,vec3(.24,.22,.18),trim)*textileLight;`,
  mara:`
   float hiViz=1.-smoothstep(.022,.026,abs(abs(vCloth.x)-.089));
   hiViz=max(hiViz,1.-smoothstep(.016,.02,abs(vCloth.y-1.022)));
@@ -22,30 +30,90 @@ const tailoring={
  sam:`
   float lapel=abs(vCloth.x)-max(0.,(vCloth.y-1.18)*.34);
   float shirt=(1.-smoothstep(-.003,.0,lapel))*step(.04,vCloth.z);
-  diffuseColor.rgb=mix(wardrobeDye,vec3(.68,.63,.51),shirt)*textileLight;`
+  float edge=1.-smoothstep(.002,.008,abs(lapel-.009));
+  vec3 tweed=mix(wardrobeDye,wardrobeDye*.48,edge*step(.035,vCloth.z));
+  vec3 silk=mix(vec3(.52,.51,.4),vec3(.107,.033,.029),1.-smoothstep(.014,.016,abs(vCloth.x)));
+  diffuseColor.rgb=mix(tweed,silk,shirt)*textileLight;`
 };
 function dye(m,colour,role){
  const value=new T.Color(colour),pattern=tailoring[role];
  m.color.setHex(0xffffff);
  m.onBeforeCompile=shader=>{
   shader.uniforms.wardrobeDye={value};
-  if(pattern)shader.vertexShader='varying vec3 vCloth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloth=position;');
-  shader.fragmentShader='uniform vec3 wardrobeDye;\n'+(pattern?'varying vec3 vCloth;\n':'')+shader.fragmentShader;
+  shader.vertexShader='varying vec3 vCloth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloth=position;transformed+=normal*.0025;');
+  shader.fragmentShader='uniform vec3 wardrobeDye;\n'+'varying vec3 vCloth;\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    float textileLight=.5+clamp(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))*2.,0.,1.3);
+   float crease=sin(113.*vCloth.y+3.5*sin(18.*vCloth.x+vCloth.y*5.)+5.*vCloth.z);
+   float weave=(sin(1050.*vCloth.x)*sin(1100.*vCloth.y))*(1.-smoothstep(.0007,.0028,fwidth(vCloth.y)));
+   textileLight*=1.+.055*weave+.059*crease*(1.-smoothstep(.015,.04,fwidth(vCloth.y)));
    ${pattern||'diffuseColor.rgb=wardrobeDye*textileLight;'}`);
  };
- m.customProgramCacheKey=()=> 'portrait-textile-'+colour+'-'+(role||'base');
- m.roughness=.88;m.metalness=0;
+ m.customProgramCacheKey=()=> 'portrait-textile-'+(role||'base');
+ m.roughness=.82;if(m.sheenColor)m.sheenColor.setHex(0x423938);m.metalness=0;
+ return value;
+}
+
+// The crowd already carries colours for each person. Carry them across the
+// switch to a skinned actor, without recompiling a shader for each outfit.
+export function streetWardrobe(model,profile){
+ const knit=new T.Color(),face=portraitFace(model,profile,'street',knit),materials=new Set();
+ const coats=[],trousers=[],hair=[],skin=[];
+ const reference=new T.Color(0xe6b693);
+ model.traverse(o=>{
+  if(!o.isMesh)return;
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   if(materials.has(m))continue;
+   materials.add(m);
+   const name=m.name.toLowerCase();
+   m.metalness=0;m.roughness=.83;m.envMapIntensity=.47;
+   if(/full-length top|original top/.test(name))coats.push(dye(m,0xffffff));
+   if(/tailored trousers|original bottom/.test(name))trousers.push(dye(m,0xffffff));
+   if(/short01|ponytail|hair roots/.test(name))hair.push(m.color);
+   if(name.endsWith('body.body'))skin.push(m.color);
+   face(m,name);
+  }
+ });
+ return (ped,identity)=>{
+  if(ped.coat)knit.copy(ped.coat);else knit.setHex(identity.coat);
+  for(const c of coats)c.copy(knit);
+  for(const c of trousers)if(ped.trousers)c.copy(ped.trousers);else c.setHex(identity.trousers);
+  for(const c of hair)c.setHex(identity.hair).multiplyScalar(6.5);
+  const tint=ped.skin||reference;
+  for(const c of skin)c.setRGB(tint.r/reference.r,tint.g/reference.g,tint.b/reference.b);
+ };
 }
 export async function applyPortraitLook(model,{profile='maya',role='nora',detail=true}={}){
  let maps={};if(detail)try{maps=await acquire(profile);}catch(error){model.userData.portraitTextureError=error.message;}
+ const face=portraitFace(model,profile,role);
+ const head=model.getObjectByName('head');
+ if(role==='nora')head.scale.multiply(new T.Vector3(1.052,.988,1.003));
+ if(role==='mara')head.scale.multiply(new T.Vector3(.978,1.02,1.013));
+ if(role==='ed')head.scale.multiply(new T.Vector3(1.086,1.022,1.023));
  const done=new Set();model.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(done.has(m))continue;done.add(m);const name=m.name.toLowerCase();
   if(name.endsWith('body.body')){if(maps.skin)m.map=maps.skin;m.metalness=0;m.roughness=.57;m.envMapIntensity=.72;}
   else if(name.endsWith('body.low-poly')){m.metalness=0;m.roughness=.17;m.envMapIntensity=1.05;}
-  else if(/ponytail|short01|hair roots/.test(name)){if(maps.hair&&name.includes('ponytail'))m.map=maps.hair;m.roughness=.68;m.metalness=0;m.envMapIntensity=.55;if(m.alphaTest>0)m.alphaTest=.36;}
-  else if(/full-length top|original top|tailored trousers|original bottom/.test(name)){if(maps.normal)m.normalMap=maps.normal;if(role==='civilian'){m.roughness=.9;m.metalness=0;}else dye(m,/trousers|bottom/.test(name)?0x333b3c:role==='mara'?0x21504b:role==='sam'?0x635342:role==='ellis'?0x475a68:0x9d7453,/top/.test(name)?role:null);}
+  else if(/ponytail|short01|hair roots/.test(name)){if(maps.hair&&name.includes('ponytail'))m.map=maps.hair;m.roughness=.68;m.metalness=0;m.envMapIntensity=.55;if(m.alphaTest>0)m.alphaTest=.29;
+   if(role==='nora'&&name.includes('ponytail')){
+    // Short rolled ponytail. Preserve the hairline and the attachment at the crown.
+    m.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      float tie=(1.-smoothstep(-.065,-.023,position.z))*(1.-smoothstep(1.472,1.561,position.y));
+      transformed.y+=tie*(1.547-position.y)*.84;
+      transformed.x*=1.+.42*tie;
+      transformed.z+=tie*.014;
+    `);};
+    m.customProgramCacheKey=()=>'nora-tied-hair';
+    m.color.setHex(0x694833);
+   }
+   if(role==='mara')m.color.setHex(0xebbb87);
+   if(role==='ed'&&name.includes('short01')){
+    m.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+     transformed.y-=.037*smoothstep(1.67,1.754,position.y);
+     transformed.z-=.016*smoothstep(1.67,1.742,position.y);`);};
+    m.customProgramCacheKey=()=>'ed-compressed-hair';
+   }}
+  else if(/full-length top|original top|tailored trousers|original bottom/.test(name)){if(maps.normal)m.normalMap=maps.normal;if(role==='civilian'){m.roughness=.9;m.metalness=0;}else dye(m,/trousers|bottom/.test(name)?0x333b3c:role==='mara'?0x21504b:role==='sam'?0x594635:role==='ed'?0x344e53:role==='ellis'?0x475a68:0x9d7453,/top/.test(name)?role:null);}
   else if(/shoes|ankle/.test(name)){m.roughness=.65;m.metalness=0;}
-  m.needsUpdate=true;
+  face(m,name);m.needsUpdate=true;
  }});outfit(model,role,profile);model.userData.portraitRole=role;model.userData.portraitDetail=!!maps.skin;
 }

@@ -6,8 +6,9 @@
 // It gets stopped by giant roadblocks (your thrown scanned object!).
 
 import * as THREE from 'three';
-import {StreetProp} from '../living/street-props.mjs?v=0940';
-import { DrivableCar } from './car.js?v=0940';
+import {makeCoach} from '../living/coachwork.mjs?v=0950';
+import {updateDrivenVehicle} from '../living/vehicle-motion.mjs?v=0950';
+import { DrivableCar } from './car.js?v=0950';
 import { nearestPatrolPoint, route } from './police.js';
 
 const CATCH_DISTANCE = 3.6; // metres between car centres = caught
@@ -34,14 +35,18 @@ export class PoliceCar {
     const spawn = this.roads.length ? nearestPatrolPoint(this.roads, behind) : behind;
     const p = freeSpot(spawn.x, spawn.z);
     if (!this.car) {
-      this.car = new DrivableCar(p.x, p.z, target.heading, this.blockedAt, 0xf2f4f8);
-      this.lights = addLightBar(this.car.mesh);
-      for(const l of this.car.mesh.userData.headlights)l.visible=false;
+      this.car = new DrivableCar(p.x, p.z, target.heading, this.blockedAt, 0xf2f4f8, patrolMesh);
+      const coach=this.car.mesh.userData.coach;
+      this.lights=coach.userData.strobes;
+      this.motion={kind:'car',meshes:{car:coach},group:coach,yaw:Math.PI,vx:0,vz:0,steer:0};
       this.scene.add(this.car.mesh);
     }
     this.car.position.set(p.x, 0, p.z);
     this.car.mesh.rotation.y = target.heading;
     this.car.velocity.set(0, 0, 0);
+    this.car.mesh.userData.braking=false;
+    this.car.mesh.userData.steer=0;
+    this.motion.meshes.car.userData.suspension.time=null;
     this.car.mesh.visible = true;
     this.active = true;
     this.hp = undefined;
@@ -58,16 +63,26 @@ export class PoliceCar {
     if (this.car) this.car.mesh.visible = false;
   }
 
+  // Runs even after the officer leaves. The driving simulation faces -Z,
+  // so each coach faces +Z in its own half-turned frame.
+  updateCoach(dt,world,time) {
+    if(!this.active)return;
+    const m=this.motion,car=this.car,info=car.mesh.userData;
+    m.vz=-car.speed;
+    m.steer=(info.steer||0)*.4;
+    for(const {pivot,front} of info.coach.userData.wheels)if(front)pivot.rotation.y=m.steer;
+    updateDrivenVehicle(m,dt,world,time,info.braking);
+    const blink=Math.floor(time/.18)%2;
+    this.lights[0].material.color.setHex(blink?0x1a4dff:0x111133);
+    this.lights[1].material.color.setHex(blink?0x111133:0x398aff);
+  }
+
   /**
    * One frame of chasing. target = the car to chase.
    * Returns 'caught' when it touches the target, otherwise null.
    */
   update(dt, target) {
     if (!this.active) return null;
-    // Alternating blue strobes.
-    const blink = Math.floor(performance.now() / 180) % 2;
-    this.lights[0].material.color.setHex(blink ? 0x1a4dff : 0x111133);
-    this.lights[1].material.color.setHex(blink ? 0x111133 : 0x398aff);
     if (this.blocked) { this.car.update(dt, { throttle: 0, brake: 1, steer: 0, handbrake: true }); return null; }
 
     const c = this.car;
@@ -112,27 +127,14 @@ export class PoliceCar {
   }
 }
 
-// Battenburg panels hug the side sills, leaving the wheel wells unobstructed.
-function addLightBar(mesh) {
-  const panels=new StreetProp();
-  const yellow=0xdde749,blue=0x164991;
-  for(const sign of [-1,1]){
-    for(let i=0;i<5;i++)for(let j=0;j<2;j++){
-      panels.box(.012,.187,.397,.878*sign,.568+j*.191,(i-2)*.4,(i+j)%2?yellow:blue);
-    }
-    panels.box(.017,.038,3.72,.873*sign,.831,0,yellow);
-    panels.box(.064,.08,.178,sign*.44,1.55,.3,0x22252c);
-  }
-  panels.box(1.19,.039,.202,0,1.591,.3,0x232c37,.013);
-  panels.box(.27,.071,.178,0,1.64,.3,0x99a1a4,.018);
-  const lights=[-1,1].map(side=>{
-    const bar=new StreetProp();
-    bar.box(.434,.071,.188,0,0,0,0xffffff,.025);
-    const lamp=bar.finish('Roof strobe',new THREE.MeshBasicMaterial({color:0x225eff}));
-    lamp.position.set(side*.366,1.64,.3);
-    mesh.add(lamp);
-    return lamp;
+function patrolMesh(colour) {
+  const shell=new THREE.Group(),coach=makeCoach('patrol',colour);
+  shell.name='Police estate';
+  coach.rotation.y=Math.PI;
+  shell.add(coach);
+  Object.assign(shell.userData,{
+    coach,wheels:coach.userData.wheels.map(w=>w.tyre),
+    wheelRadius:coach.userData.radius,wheelDirection:1
   });
-  mesh.add(panels.finish('Patrol / reflective side panels'));
-  return lights;
+  return shell;
 }

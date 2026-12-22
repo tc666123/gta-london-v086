@@ -24,6 +24,17 @@ export class CityAudio{
       for(let i=0;i<d.length;i++){brown=(brown+Math.random()*0.04-0.02)/1.02;d[i]=brown*5;}
       const src=c.createBufferSource();src.buffer=buffer;src.loop=true;this.rainGain=c.createGain();this.rainGain.gain.value=0;
       const high=c.createBiquadFilter();high.type='highpass';high.frequency.value=500;src.connect(high).connect(this.rainGain).connect(this.cabin);src.start();
+      // A single distant diesel and its cavitation, spatialised to the nearest
+      // moving hull. Reuse the ambient noise bed and the game's volume/room bus.
+      const band=c.createBiquadFilter(),spray=c.createBiquadFilter(),motor=c.createOscillator();
+      const prop=c.createGain(),wash=c.createGain(),out=c.createGain(),pan=c.createStereoPanner();
+      band.type='bandpass';band.Q.value=2.4;band.frequency.value=103;
+      spray.type='bandpass';spray.frequency.value=1050;spray.Q.value=.65;
+      wash.gain.value=.55;prop.gain.value=.033;out.gain.value=0;
+      src.connect(band).connect(out);src.connect(spray).connect(wash).connect(out);
+      motor.frequency.value=55;motor.connect(prop).connect(out);motor.start();
+      out.connect(pan).connect(this.cabin);
+      this.ferry={out,pan,band,motor,wash,next:0};
       for(let i=0;i<8;i++){
         const osc=c.createOscillator(),filter=c.createBiquadFilter(),gain=c.createGain(),panner=c.createPanner();
         osc.type='sawtooth';osc.frequency.value=45;filter.type='lowpass';filter.frequency.value=250;gain.gain.value=0;
@@ -106,6 +117,24 @@ export class CityAudio{
       this.roomSend.gain.setTargetAtTime(room?[.075,.036,.11,.21,.28][room.id]??.08:0,t,.3);
       this.absorb.frequency.setTargetAtTime(room?.id===4?3800:2200,t,.2);
       this.loss.gain.setTargetAtTime(room?.id===4?.68:room?.id===3?.53:.22,t,.3);
+    }
+    if(this.ferry&&t>=this.ferry.next){
+      const {out,pan,band,motor,wash}=this.ferry;
+      this.ferry.next=t+.09;
+      let near=null,d2=148*148;
+      if(!room&&!this.W.living?.paused)for(const v of this.W.riverTraffic?.fleet||[]){
+        const r=v.boat.position.distanceToSquared(p);
+        if(r<d2){d2=r;near=v}
+      }
+      const d=Math.sqrt(d2);
+      out.gain.setTargetAtTime(near?.boat?.visible ? .58*(1-d/148)**2:0,t,.23);
+      if(near){
+        const a=near.boat.position,b=near.speed||3;
+        const side=(a.x-p.x)*cam.matrixWorld.elements[0]+(a.z-p.z)*cam.matrixWorld.elements[2];
+        pan.pan.setTargetAtTime(Math.max(-.88,Math.min(.88,side/Math.max(1,d))),t,.15);
+        band.frequency.setTargetAtTime(68+7*b,t,.37);motor.frequency.setTargetAtTime(39+3.7*b,t,.43);
+        wash.gain.setTargetAtTime(.12+b*.097,t,.26);
+      }
     }
     this.rainGain.gain.setTargetAtTime((state.rain*0.38+state.wind/300)*(room?.21:cabin?.35:1),t,0.2);
     if(l.positionX){for(const [key,val] of [['positionX',p.x],['positionY',p.y],['positionZ',p.z]])l[key].value=val;

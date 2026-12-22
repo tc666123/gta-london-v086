@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {CASE_IDS,STORIES,FRAGMENTS} from './story-cases.mjs?v=0940';
 import {storyChime} from './covenant-effects.mjs';
-import {createCivilianHost} from './near-civilians.mjs?v=0940';
+import {createCivilianHost} from './near-civilians.mjs?v=0950';
 const lang=()=>globalThis.GtaPresentation?.language==='en'?'en':'zh';
 const tr=(zh,en)=>lang()==='en'?en:zh;
 const loc=q=>q[lang()];

@@ -62,7 +62,7 @@ export class ScannedTrees{
    if(d2>250000)continue;
    const lod=d2<85**2?0:d2<210**2?1:2,batch=this.order[lod];
    this.bound.center.set(x,4,z);this.bound.radius=8;
-   const seen=!shadowCamera||this.frustum.intersectsSphere(this.bound);
+   const seen=!shadowCamera||(this.frustum.intersectsSphere(this.bound)&&!this.sight?.hides(x,z,9,14));
    if(!shadowCamera||this.shadow.intersectsSphere(this.bound)){
      if(seen)batch.current[shadows[lod]++]=i;else batch.unseen[batch.off++]=i;
    }else if(seen)batch.extra[batch.n++]=i;

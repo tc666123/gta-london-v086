@@ -41,12 +41,12 @@ export class WorldState{
   }
   setWeather(name,override={},immediate=false){
     if(!WEATHER[name])throw new RangeError('Unknown weather');this.weather=name;
-    const p={...WEATHER[name],...override};this.target={rain:clamp(p.rain,0,1),cloud:clamp(p.cloud,0,1),wind:clamp(p.wind,0,30)};
+    const p={...WEATHER[name],...override};this.target={mist:name==='fog'?1:0,rain:clamp(p.rain,0,1),cloud:clamp(p.cloud,0,1),wind:clamp(p.wind,0,30)};
     if(immediate)Object.assign(this,this.target);
   }
   update(dt){
     dt=clamp(dt,0,5);if(this.playing)this.timestamp=this.realTime?Date.now():this.timestamp+dt*clamp(this.timeScale,0,36000)*1000;
-    const a=1-Math.exp(-dt/25);for(const k of ['rain','cloud','wind'])this[k]+=(this.target[k]-this[k])*a;
+    const a=1-Math.exp(-dt/25);for(const k of ['rain','cloud','wind','mist'])this[k]+=(this.target[k]-this[k])*a;
     const dry=(0.0015+Math.max(0,this.solar.altitude)/18000)*(1-this.cloud*0.5);
     this.wetness=clamp(this.wetness+dt*(this.rain*0.014-dry*(1-this.rain)),0,1);
     this.puddles=clamp(this.puddles+dt*(Math.max(0,this.rain-0.3)*0.014-(1-this.rain)*0.0018),0,1);

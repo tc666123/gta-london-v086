@@ -1,15 +1,15 @@
-import {StoryPerformance} from './story-performance.mjs?v=0940';
+import {StoryPerformance} from './story-performance.mjs?v=0950';
 import {createEvidenceStand} from './evidence-stand.mjs?v=0934';
 import {attachStoryQuestions,CHOICE_RISKS} from './story-questions.mjs?v=0933';
 import {StoryHelp} from './story-help.mjs?v=0940';
 import * as T from 'three';
 import {CampaignGuidance,currentStoryBindings} from './campaign-guidance.mjs?v=0940';
 import {EvidenceWorkbench,createEvidencePlaque} from './covenant-evidence.mjs?v=0932';
-import {CampaignScenes} from './campaign-scenes.mjs?v=0940';
+import {CampaignScenes} from './campaign-scenes.mjs?v=0950';
 import {CampaignCamera} from './campaign-camera.mjs?v=0931';
 import {CARE_DIALOGUE,FILM_DIALOGUE,NARRATIVE_REACTIONS,PEOPLE,DIALOGUE} from './covenant-script.mjs?v=0933';
 import {CAB_FOLLOWUP} from './night-cab.mjs?v=0920';
-import {createStoryPerson} from './story-characters.mjs?v=0940';
+import {createStoryPerson} from './story-characters.mjs?v=0950';
 import {storyChime} from './covenant-effects.mjs?v=0920';
 const lang=()=>globalThis.GtaPresentation?.language==='en'?'en':'zh',txt=(a,b)=>lang()==='en'?b:a,local=q=>typeof q==='string'?q:q?.[lang()]||'',dist=(a,b)=>a&&b?Math.hypot(a[0]-b[0],a[2]-b[2]):Infinity,esc=q=>String(q??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const setText=(el,value)=>{if(el.textContent!==value)el.textContent=value;};

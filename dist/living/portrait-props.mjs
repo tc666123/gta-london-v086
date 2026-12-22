@@ -62,6 +62,62 @@ function archivePass(){
  for(let i=0;i<3;i++)p.box(.043-i*.006,.003,.003,-.005,.055-i*.009,.22,0x60493a);
  return p.finish('Sam / archive reader card');
 }
+function flatCap(){
+ const p=new StreetProp();
+ const crown=new T.SphereGeometry(1,36,12,0,Math.PI*2,0,Math.PI/2);
+ crown.scale(.101,.099,.144);
+ const v=crown.getAttribute('position');
+ for(let i=0;i<v.count;i++){
+  const z=v.getZ(i),y=v.getY(i);
+  v.setY(i,y-z*.14-y*Math.max(0,z)*2.2);
+ }
+ crown.computeVertexNormals();
+ p.add(crown,0x393832,0,.093,.026);
+ p.add(new T.CylinderGeometry(.093,.091,.013,32).scale(1,1,1.12).rotateX(.1),0x231f1e,0,.087,.018);
+ p.add(new T.SphereGeometry(1,28,8).scale(.082,.005,.056).rotateX(.13),0x282826,0,.078,.105);
+ p.add(new T.SphereGeometry(.006,10,5),0x61584a,0,.19,.009);
+ return p.finish('Ed / wool driving cap');
+}
+
+// A local print stays in the actor's hand. Never fetch external album URLs.
+export function paperProp(root,role){
+ const holder=new T.Group();holder.name=role==='nora'?'Nora / contact print':'Sam / archive folio';
+ const p=new StreetProp(),photo=role==='nora';
+ if(photo){
+  p.box(.18,.126,.0017,0,0,0,0xfaf3dd);
+  p.box(.165,.105,.0019,0,.003,0,0x2d353c);
+  for(let n=0;n<8;n++)p.box(.009,.003,.0022,-.066+n*.019,-.045,0,0xccc5a9);
+ }else{
+  p.box(.202,.261,.017,0,0,0,0x5f4330);
+  p.box(.193,.253,.014,.008,.003,0,0xe2d7b6);
+  p.box(.188,.246,.002,.009,.004,.01,0xffefcc,.001,.027);
+  for(let n=0;n<12;n++)p.box(.118-(n%5)*.012,.002,.001,-.008,.066-n*.012,.011,0x847d6b);
+  p.box(.026,.039,.003,.048,-.086,.012,0x822e1a);
+ }
+ holder.add(p.finish(holder.name));root.add(holder);holder.visible=false;
+ let last,print;
+ return (hand,amount,source,tilt)=>{
+  holder.visible=amount>.005;
+  if(!holder.visible)return;
+  root.worldToLocal(hand.getWorldPosition(holder.position));
+  holder.rotation.set(-.36+tilt*.24,-.27,photo?.08:-.09);
+  holder.translateX(photo?-.066:.037);
+  holder.translateY(photo?.041:.012);
+  if(photo&&source&&source!==last&&/^(data:image\/|blob:)/.test(source)){
+   last=source;
+   if(!print){
+    print=new T.Mesh(new T.PlaneGeometry(.165,.105),new T.MeshStandardMaterial({roughness:.47}));
+    print.position.set(0,.003,.0013);holder.add(print);print.visible=false;
+   }
+   print.visible=false;
+   new T.TextureLoader().load(source,map=>{
+    if(source!==last){map.dispose();return;}
+    map.colorSpace=T.SRGBColorSpace;print.material.map?.dispose();print.material.map=map;
+    print.material.needsUpdate=true;print.visible=true;
+   },undefined,()=>{});
+  }
+ };
+}
 export function outfit(model,role,profile){
  function fit(bone,create){
   const joint=model.getObjectByName(bone);if(!joint)return;
@@ -73,5 +129,6 @@ export function outfit(model,role,profile){
  }
  if(profile==='maya'&&role==='nora')fit('spine_03',camera);
  if(profile==='maya'&&role==='mara')fit('spine_03',firstAid);
+ if(role==='ed')fit('head',flatCap);
  if(profile==='sam'&&role==='sam'){fit('head',spectacles);fit('spine_03',archivePass);}
 }

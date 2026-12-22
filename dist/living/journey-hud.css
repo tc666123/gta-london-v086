@@ -166,3 +166,12 @@ body.journey-ui #ui{pointer-events:none}body.journey-ui #ui :is(.panel,button,in
 #cp-dialog[open]:has(.cp-help-content){display:grid;grid-template-rows:auto minmax(0,1fr)}
 #cp-dialog .cp-help-content{grid-row:2;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c1a76b66 #132229}
 @media(max-height:520px){#cp-dialog:has(.cp-help-content){height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);width:min(800px,calc(100vw - 32px));margin:auto}#cp-dialog:has(.cp-help-content)>header{padding:10px 18px;min-height:57px}#cp-dialog:has(.cp-help-content)>header h2{font-size:21px;line-height:1.4}#cp-dialog:has(.cp-help-content)>header>div::before{width:31px;height:31px}#cp-dialog .cp-help-content{padding:12px 20px 20px}.cp-help-content h3{font-size:15px;margin:6px 0 10px}.cp-help-content>small{font-size:10px}.cp-help-reading{font-size:12px;line-height:1.75;padding:8px 0}.cp-help-levels{gap:6px}.cp-help-levels button{font-size:11px;padding:7px 10px}}
+
+/* The street without a destination needs no blank mission panel. */
+@media(min-width:1000px) and (min-height:680px) and (pointer:fine){
+ body:not(.cp-conversation):not(.cp-journal) #journey-panel:not([hidden])[data-owner="idle"][data-room="false"]:not(:has(#cp-hud:not([hidden]))) {
+   width:fit-content;max-width:326px;display:flex;align-items:center;border-radius:3px;padding:0 6px 0 0;background:linear-gradient(103deg,#0c171ee0,#0e1c24bd);border:1px solid #d9b77947;
+ }
+ #journey-panel[data-owner="idle"][data-room="false"]:not(:has(#cp-hud:not([hidden])))>header{padding:7px 10px;gap:9px;border:0}
+ #journey-panel[data-owner="idle"][data-room="false"]:not(:has(#cp-hud:not([hidden])))>footer{display:flex;align-items:center;padding:0 2px;border:0}
+}

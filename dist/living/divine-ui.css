@@ -69,3 +69,20 @@ body.touch-input #lockhint,body.touch-input #ll-open{display:none!important}body
 #app{position:fixed;inset:0;overflow:hidden;contain:size}.touch-surface #loading,.touch-surface #experience,.touch-surface #mobile-controls{right:auto!important;bottom:auto!important;width:var(--touch-vw,100vw);height:var(--touch-vh,100dvh)}.touch-surface #ui{position:absolute;inset:0;width:var(--touch-vw,100vw);height:var(--touch-vh,100dvh)}.touch-surface #toast{max-width:86vw;white-space:normal;text-align:center;font-size:11px}.touch-surface #loading main{max-width:calc(var(--touch-vw,100vw) - 16vw)}
 
 #loading.has-cinematic .load-status{width:min(360px,84vw);min-height:90px}#loading.has-cinematic .bar{height:5px!important;min-width:180px}#loading.boot-failed .load-status{display:block!important}#loading.boot-failed #edition-actions{display:none!important}#boot-transfer{min-height:22px;letter-spacing:0}
+
+/* The same order for pointer, keyboard and touch. Keep the art unobstructed. */
+#loading.has-cinematic #edition-actions button[hidden]{display:none!important}
+#loading.has-cinematic #edition-actions{width:min(370px,100%);align-items:stretch}
+#loading.has-cinematic #edition-actions button{min-height:44px;letter-spacing:.046em;text-align:left}
+#loading.has-cinematic #edition-actions :is(#edition-campaign,#edition-explore){grid-column:1/-1;color:#fff1d5;font:500 16px/1.32 var(--sacred-display,Georgia,serif);padding-inline-start:26px;border-color:#d5b4727a;background:linear-gradient(100deg,#c59d4818,transparent 88%)}
+#loading.has-cinematic #edition-actions :is(#edition-campaign,#edition-explore)::before{left:6px;top:50%;transform:translateY(-50%) rotate(0);transition:transform .4s}
+#loading.has-cinematic #edition-actions button:is(:hover,:focus-visible){background:linear-gradient(100deg,#d9bb7340,transparent);color:#fff7db;text-shadow:0 0 16px #ffc36174}
+#loading.has-cinematic #edition-actions :is(#edition-campaign,#edition-explore):is(:hover,:focus-visible)::before{transform:translateY(-50%) rotate(90deg) scale(1.4)}
+#loading.has-cinematic #edition-actions #edition-new{font-size:11px;color:#d8c7b2}
+@media(max-height:660px),(max-width:700px){
+ #loading.has-cinematic #edition-actions{gap:3px 10px}
+ #loading.has-cinematic #edition-actions :is(#edition-campaign,#edition-explore,#edition-play,#edition-new){font-size:12px;grid-column:auto;min-height:40px;margin:0;padding:6px 2px 6px 15px}
+ #loading.has-cinematic #edition-actions button{min-height:40px;padding-block:5px}
+ #loading.has-cinematic #edition-actions button::before,#loading.has-cinematic #edition-actions #edition-play::before{top:50%;transform:translateY(-50%);left:2px}
+}
+@media(prefers-reduced-motion:reduce){#loading.has-cinematic #edition-actions button::before{transition:none!important}}

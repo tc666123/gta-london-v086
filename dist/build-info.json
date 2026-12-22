@@ -1,7 +1,7 @@
 {
-  "version": "0.9.4",
-  "date": "2026-12-14",
-  "base": "d1ff964",
+  "version": "0.9.5",
+  "date": "2026-12-16",
+  "base": "54a025f",
   "changes": [
     "arc-light-sword-trail-organic",
     "blade-ribbon-catmull-rom",
@@ -83,7 +83,13 @@
     "river-triage-and-guardian-restitution",
     "partition-static-shadow-draws",
     "adaptive-long-distance-foot-search",
-    "seated-wing-and-footwell-fit"
+    "seated-wing-and-footwell-fit",
+    "tidal-passenger-craft-and-turning-wakes",
+    "coachwork-wet-glass-and-patrol",
+    "cast-wardrobe-performance",
+    "strand-window-interiors-and-entrance",
+    "transition-mist-and-night-bounce",
+    "conservative-street-occlusion"
   ],
-  "build": "0940a"
+  "build": "0950"
 }

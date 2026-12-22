@@ -29,9 +29,17 @@ export class StoryPerformance{
   this.reset();
   const D=this.D,room=D.room,who=speaker||C.speaker;
   if(!D.enabled||!D.L.paused||!D.tracking)return;
-  if(room?.host)room.host.update(dt,{talking:who===(room.id===0?'nora':'sam')});
-  if(!room&&D.witness)D.witness.update(dt,{talking:who==='mara',mood:D.S.relationships.mara<2?'wary':'neutral'});
-  if(room?.id===3)for(const [id,h]of Object.entries(C.actors))h.update(dt,{talking:id===who,mood:id==='sam'?'wary':'neutral'});
+  const id=room?.id===0?'nora':'sam';
+  const photo=D.L.progress?.campaignPhotos?.['court-photo'];
+  const thumb=photo&&D.L.album?.items?.find(item=>item.id===photo)?.thumb;
+  const text=String(D.conversation?.lines?.[D.conversation.index]?.text||'');
+  const film=!!thumb||/底片|照片|显影|相片|负片|film|negative|print|photograph/i.test(text);
+  const oath=/卷宗|档案|契约|誓|档|记录|纸|file|oath|covenant|witness|record|archive/i.test(text)||['archive','memory'].includes(D.S.phase);
+  const act=(h,id)=>h.update(dt,{talking:who===id,mood:id==='sam'||(id==='mara'&&D.S.relationships.mara<2)?'wary':'neutral',
+   evidence:id==='nora'?film:id==='sam'&&oath,thumb,reduced:D.reduced});
+  if(room?.host)act(room.host,id);
+  if(!room&&D.witness)act(D.witness,'mara');
+  if(room?.id===3)for(const [id,h]of Object.entries(C.actors))act(h,id);
   const actor=C.actor(who),shot=C.camera.shot;
   if(!actor||!shot||!actor.visible)return;
   const age=shot.age||0;
@@ -45,22 +53,10 @@ export class StoryPerformance{
   }
   if(D.reduced)return;
   const beat=Math.sin(Math.min(1,age/2.3)*Math.PI);
-  if(who==='nora'){
-   this.pose(actor,'spine_03',.10*beat);
-   this.pose(actor,'upperarm_r',-.24*beat,.07*beat);
-   this.pose(actor,'lowerarm_r',-.30*beat);
-   this.pose(actor,'head',-.045*beat,.08*beat);
-  }else if(who==='sam'){
-   const papers=.5+.5*Math.sin(age*5);
-   this.pose(actor,'head',.13*beat,-.09*beat);
-   this.pose(actor,'spine_03',.055*beat);
-   this.pose(actor,'lowerarm_r',-.20*beat,beat*papers*.14);
-   this.pose(actor,'lowerarm_l',-.17*beat,-beat*papers*.12);
-  }else if(who==='mara'){
-   const wary=D.S.relationships.mara<2;
-   this.pose(actor,'spine_03',(wary?-.075:.06)*beat);
-   this.pose(actor,'head',.07*beat,wary?-.14*beat:.03*beat);
-   this.pose(actor,'upperarm_l',-.13*beat,0,.1*beat);
-  }
+  // Arm and wrist targets are solved by portraitMotion before the props
+  // are positioned. Post-rotations here would separate a hand from its print.
+  if(who==='nora')this.pose(actor,'head',.026*beat,.053*beat);
+  if(who==='sam')this.pose(actor,'head',.042*beat,-.06*beat);
+  if(who==='mara')this.pose(actor,'head',.04*beat,D.S.relationships.mara<2?-.09*beat:.03*beat);
  }
 }

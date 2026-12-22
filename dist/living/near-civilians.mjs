@@ -1,6 +1,7 @@
-import {portraitMotion} from './portrait-motion.mjs?v=0940';
-import {applyPortraitLook} from './portrait-look.mjs?v=0940';
-import {applyCivilianIdentity} from './civilian-identity.mjs?v=0900';
+import {gaitMixer,portraitMotion,walkingStance} from './portrait-motion.mjs?v=0950';
+import {applyPortraitLook,streetWardrobe} from './portrait-look.mjs?v=0950';
+import {loadMaya} from './story-characters.mjs?v=0950';
+import {applyCivilianIdentity,civilianIdentity} from './civilian-identity.mjs?v=0900';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
@@ -32,7 +33,7 @@ function idleFromWalk(walk){
  return new THREE.AnimationClip('Standing from the relaxed walk',1,tracks);
 }
 
-function createVariant(asset){
+function createVariant(asset,street=false){
  const model=clone(asset.scene);const copies=new Map();model.traverse(o=>{if(o.isMesh){const copy=m=>{if(!copies.has(m))copies.set(m,m.clone());return copies.get(m);};o.material=Array.isArray(o.material)?o.material.map(copy):copy(o.material);}});
  model.visible=false;
  model.traverse(object=>{
@@ -43,18 +44,21 @@ function createVariant(asset){
   object.frustumCulled=false;
  });
  const mixer=new THREE.AnimationMixer(model);
- const walk=mixer.clipAction(asset.walk).play();
- const idle=mixer.clipAction(asset.idle).play();
+ const maya=!!asset.animations;
+ const gait=maya?gaitMixer(mixer,asset.animations,1):null;
+ const walk=maya?null:mixer.clipAction(asset.walk).play();
+ const idle=maya?null:mixer.clipAction(asset.idle).play();
  const joints={};
  for(const name of new Set([...reactionJoints,...Object.keys(supportRadii)]))joints[name]=model.getObjectByName(name);
  const base=reactionJoints.map(name=>({bone:joints[name],quaternion:new THREE.Quaternion()}));
- return {model,mixer,walk,idle,joints,base};
+ const dress=street?streetWardrobe(model,maya?'maya':'sam'):null;
+ return {model,mixer,walk,idle,joints,base,gait,dress,stance:street?walkingStance(model):null};
 }
 
 function createSlot(assets,parent){
  const root=new THREE.Group();root.visible=false;
  const body=new THREE.Group();root.add(body);parent.add(root);
- const variants=assets.map(createVariant);
+ const variants=assets.map(asset=>createVariant(asset,true));
  for(const variant of variants)body.add(variant.model);
  return {root,body,variants,ped:null,lod:1,walkBlend:0,downAge:0,wasDown:false,health:100,flinch:0,selected:false};
 }
@@ -65,10 +69,16 @@ function release(slot){
  slot.root.visible=false;
 }
 
-function assign(slot,ped,lod){
+function assign(slot,ped,lod,maya){
  slot.ped=ped;
  slot.turnYaw=ped.yaw||0;slot.poseAge=0;
- const identity=ped.visualIdentity??=(Math.round((ped.phase||ped.x||1)*9973)^Math.round((ped.z||0)*7919))>>>0;for(const variant of slot.variants)applyCivilianIdentity(variant,identity);
+ const seed=ped.visualIdentity??=(Math.round((ped.phase||ped.x||1)*9973)^Math.round((ped.z||0)*7919))>>>0;
+ slot.identity=civilianIdentity(seed);
+ slot.variation=(seed%101)/50-1;
+ if(lod===2&&!slot.variants[2]){
+  const variant=createVariant(maya,true);
+  slot.variants.push(variant);slot.body.add(variant.model);
+ }
  slot.lod=lod;
  slot.walkBlend=ped.walking===false?0:1;
  slot.health=ped.health??100;
@@ -78,6 +88,9 @@ function assign(slot,ped,lod){
  slot.selected=false;
  for(const variant of slot.variants){
   variant.model.visible=false;
+  if(!!variant.gait!==(lod===2))continue;
+  variant.dress(ped,slot.identity);
+  if(variant.gait)continue;
   variant.walk.reset().play();
   variant.walk.time=((ped.phase||0)/(2*Math.PI))*variant.walk.getClip().duration;
   variant.idle.reset().play();
@@ -85,7 +98,7 @@ function assign(slot,ped,lod){
 }
 
 function isEligible(ped,world,time){
- if(ped.style!=='man'||!Number.isFinite(ped.x)||!Number.isFinite(ped.z))return false;
+ if(!['man','woman','older'].includes(ped.style)||!Number.isFinite(ped.x)||!Number.isFinite(ped.z))return false;
  const down=(ped.downUntil||0)>time||ped.health===0;
  return !(ped.hasUmbrella&&(world?.rain||0)>.18&&!down&&ped.state!=='fleeing');
 }
@@ -94,28 +107,40 @@ function distanceSquared(ped,camera){
  return (ped.x-camera.position.x)**2+((ped.y||0)+.85-camera.position.y)**2+(ped.z-camera.position.z)**2;
 }
 
-function chooseActors(slots,budget,peds,camera,world,time){
- const present=new Set(peds);
- const active=new Set();
- for(const slot of slots.slice(0,budget)){
-  if(!slot.ped)continue;
-  if(!present.has(slot.ped))release(slot);
-  else active.add(slot.ped);
- }
+function chooseActors(slots,budget,peds,camera,world,time,loadFemale){
+ const active=new Set(slots.map(slot=>slot.ped));
  const candidates=[];
  const view=camera.getWorldDirection(new THREE.Vector3());
+ let maya;
  for(const ped of peds){
-  if(active.has(ped)||!isEligible(ped,world,time))continue;
+  if(!isEligible(ped,world,time))continue;
   const distance=distanceSquared(ped,camera);
-  if(distance>acquireDistance**2)continue;
+  const keep=active.has(ped),female=ped.style==='woman';
+  const limit=female?(keep?10.5:7.5):(keep?releaseDistance:acquireDistance);
+  if(distance>limit**2)continue;
+  if(female&&!(maya=loadFemale()))continue;
   const ahead=(ped.x-camera.position.x)*view.x+(ped.z-camera.position.z)*view.z;
-  candidates.push({ped,distance,priority:distance*(ahead>0?1:3)});
+  candidates.push({ped,distance,priority:distance*(ahead>0?1:3)*(keep?.62:1)});
  }
  candidates.sort((a,b)=>a.priority-b.priority);
+ // Maya has no reduced mesh. Only one of the existing slots may draw it.
+ const selected=new Set();
+ let hasFemale=false;
+ for(const {ped} of candidates){
+  if(ped.style==='woman'){
+   if(hasFemale)continue;
+   hasFemale=true;
+  }
+  selected.add(ped);
+  if(selected.size===budget)break;
+ }
  for(const slot of slots.slice(0,budget)){
-  if(slot.ped||!candidates.length)continue;
-  const next=candidates.shift();
-  assign(slot,next.ped,next.distance<7**2?0:1);
+  if(slot.ped&&!selected.has(slot.ped))release(slot);
+ }
+ for(const ped of selected){
+  if(active.has(ped))continue;
+  const lod=ped.style==='woman'?2:Number(distanceSquared(ped,camera)>=7**2);
+  assign(slots.find(slot=>!slot.ped),ped,lod,maya);
  }
 }
 
@@ -143,7 +168,7 @@ function foldArm(body,joints,side,sign,blend){
 function poseActor(slot,dt,camera,world,time){
  const ped=slot.ped;
  const distance=distanceSquared(ped,camera);
- const lod=slot.lod===0?Number(distance>8.7**2):Number(distance>6.8**2);
+ const lod=slot.lod===2?2:slot.lod===0?Number(distance>8.7**2):Number(distance>6.8**2);
  const variant=slot.variants[lod];
  const oldVariant=slot.variants[slot.lod];
  if(slot.selected&&lod!==slot.lod){
@@ -170,16 +195,22 @@ function poseActor(slot,dt,camera,world,time){
  const walk=ped.walking!==false&&!down;
  slot.walkBlend=THREE.MathUtils.damp(slot.walkBlend,Number(walk),9,dt);
  const panic=(ped.panicUntil||0)>time?1.8:1;
- variant.walk.setEffectiveWeight(slot.walkBlend).setEffectiveTimeScale(
-  Math.max(0,(ped.v||0)*(1+(world?.rain||0)*.2)*panic/(walkMetresPerSecond*(ped.width||1)))
- );
- variant.idle.setEffectiveWeight(1-slot.walkBlend);
+ const speed=walk?Math.max(0,(ped.v||0)*(1+(world?.rain||0)*.2)*panic/(ped.width||1)):0;
+ if(variant.gait){
+  variant.gait(speed,dt,slot.selected?undefined:phase/Math.PI,slot.walkBlend);
+ }else{
+  variant.walk.setEffectiveWeight(slot.walkBlend).setEffectiveTimeScale(speed/walkMetresPerSecond);
+  variant.idle.setEffectiveWeight(1-slot.walkBlend);
+ }
  // Remove last frame's rotation offsets before the mixer updates its pose.
  if(variant.hasBase)for(const {bone,quaternion} of variant.base)bone.quaternion.copy(quaternion);
  variant.mixer.update(dt);
  for(const {bone,quaternion} of variant.base)quaternion.copy(bone.quaternion);
  variant.hasBase=true;
  const j=variant.joints;
+ const {headWidth,headDepth}=slot.identity;
+ j.head.scale.set(headWidth,1,headDepth);
+ variant.stance(slot.walkBlend,slot.variation);
  const sway=Math.sin(time*1.65+phase)*(1-slot.walkBlend)*(1-fall);
  j.spine_03.rotateZ(sway*.025-slot.flinch*.17*side);
  const delta=(ped.yaw||0)-slot.turnYaw,turn=Math.atan2(Math.sin(delta),Math.cos(delta));
@@ -187,6 +218,13 @@ function poseActor(slot,dt,camera,world,time){
  const glance=Math.sin(phase+time*.93);
  const waiting=ped.state==='waiting-signal'||ped.state==='waiting-gap';
  const interest=waiting?.52*glance:.13*glance*(.5+.5*Math.cos(phase+time*.42));
+ const blink=(time+phase)%(4.06+.81*slot.variation);
+ variant.model.userData.expression.set(
+  THREE.MathUtils.smoothstep(blink,.01,.065)*(1-THREE.MathUtils.smoothstep(blink,.065,.169)),
+  0,THREE.MathUtils.clamp(interest*.005+turn*.002,-.002,.002),0);
+ const lean=(ped.stoop||0)+slot.variation*.027;
+ j.spine_03.rotateX(lean*(1-fall));
+ j.head.rotateX(-lean*.56*(1-fall));
  j.head.rotateY(sway*.05+slot.flinch*.25*side+(1-fall)*(interest+THREE.MathUtils.clamp(turn*.46,-.43,.43)));
  j.spine_03.rotateY((1-fall)*THREE.MathUtils.clamp(turn*.24,-.25,.25));
  if(panic>1&&walk){j.spine_03.rotateX(.12);j.head.rotateX(-.065);}
@@ -200,7 +238,7 @@ function poseActor(slot,dt,camera,world,time){
  slot.root.scale.set(ped.width||1,ped.height||1,ped.width||1);
  slot.body.rotation.set(-slot.flinch*.15*(1-fall),0,Math.PI*.5*fall*side);
  // Averaging the authored gait for the idle stance lifts its soles by 2.25 cm.
- slot.body.position.set(0,-.0225*(1-slot.walkBlend)*(1-fall),0);
+ slot.body.position.set(0,variant.gait?-.002:-.0225*(1-slot.walkBlend)*(1-fall),0);
  if(fall>0){
   foldArm(slot.body,j,'l',1,fall);
   foldArm(slot.body,j,'r',-1,fall);
@@ -240,7 +278,6 @@ export async function createCivilianHost({identity=1,role='civilian'}={}){
 
 }
 export async function installNearCivilians(scene,{quality=()=> 'mid',getPeds=()=>[],blocked=()=>false}={}){
- const loader=new GLTFLoader();
  let assets;
  try{
   assets=await loadCivilianAssets();
@@ -251,6 +288,15 @@ export async function installNearCivilians(scene,{quality=()=> 'mid',getPeds=()=
  const pool=new THREE.Group();pool.name='Nearby skinned civilians';scene.add(pool);
  const slots=Array.from({length:3},()=>createSlot(assets,pool));
  let untilSelection=0,previousBudget=0;
+ let maya,requested=false;
+ function loadFemale(){
+  if(!requested){
+   requested=true;
+   loadMaya().then(asset=>{maya=asset;untilSelection=0;})
+    .catch(error=>console.warn('Nearby women retain city pedestrian meshes.',error));
+  }
+  return maya;
+ }
  return {update(dt,camera,peds=getPeds(),world={},time=0){
   const budget=blocked()?0:(limits[quality()]??2);
   const elapsed=Math.min(.10,Math.max(0,dt||0));
@@ -263,14 +309,14 @@ export async function installNearCivilians(scene,{quality=()=> 'mid',getPeds=()=
   if(!budget){previousBudget=0;return;}
   untilSelection-=elapsed;
   if(untilSelection<=0||budget!==previousBudget){
-   chooseActors(slots,budget,peds,camera,world,time);
+   chooseActors(slots,budget,peds,camera,world,time,loadFemale);
    untilSelection=.18;
   }
   previousBudget=budget;
   for(const slot of slots)if(slot.ped){
    slot.poseAge+=elapsed;
    // Keep the proxy at the actual contact point between 24 Hz mid-range poses.
-   if(slot.selected&&slot.lod===1&&slot.poseAge<1/24&&distanceSquared(slot.ped,camera)>7**2){
+   if(slot.selected&&slot.lod!==0&&slot.poseAge<1/24&&distanceSquared(slot.ped,camera)>7**2){
     slot.root.position.set(slot.ped.x,slot.ped.y||0,slot.ped.z);
     continue;
    }

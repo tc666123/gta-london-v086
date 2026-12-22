@@ -178,7 +178,7 @@
 </style>
 <link rel="stylesheet" href="living/edition.css">
 <link rel="stylesheet" href="living/entrance-wayfinding.css?v=0896">
-<link rel="stylesheet" href="living/divine-ui.css?v=0899">
+<link rel="stylesheet" href="living/divine-ui.css?v=0950">
 <link rel="stylesheet" href="./living/location-banner.css?v=0940">
 <link rel="stylesheet" href="living/royal-hud.css?v=1">
 </head>
@@ -189,7 +189,7 @@
  <main><p>THE ARCHANGEL EDITION</p><h1><small>GTA</small>London</h1><h2 data-ui-zh="翼临伦敦" data-ui-en="The Archangel">翼临伦敦</h2>
  <div class="load-status"><div id="loadmsg" role="status">正在载入伦敦街区…</div><div class="bar" style="height:5px;background:#88714755"><i id="loadbar"></i></div></div>
  <div id="edition-actions" hidden><button id="edition-play">进入伦敦 <span>↗</span></button><button id="edition-view">角色图鉴</button></div></main>
- <footer><span>STRAND &nbsp; / &nbsp; WC2</span><span>0.8.8 &nbsp;·&nbsp; SACRED LONDON</span></footer>
+ <footer><span>STRAND &nbsp; / &nbsp; WC2</span><span>0.9.5 &nbsp;·&nbsp; SACRED LONDON</span></footer>
 </section>
 <script>
 (()=>{let bytes=0,active=0,done=0,last=Date.now();const get=()=>document.getElementById('loading');function update(){const root=get();if(!root)return;let box=document.getElementById('boot-transfer');if(!box){box=document.createElement('div');box.id='boot-transfer';box.style.cssText='margin-top:12px;font:12px/1.7 system-ui;color:#e3d4b2';root.querySelector('.load-status').append(box)}box.textContent=active?'正在下载 '+(bytes/1048576).toFixed(1)+' MB · '+active+' 个资源':done?'已下载 '+(bytes/1048576).toFixed(1)+' MB · 正在构建场景':'正在连接游戏资源…';}
@@ -266,7 +266,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { DrivableCar } from './game/car.js?v=0940';
+import { DrivableCar } from './game/car.js?v=0950';
 import { DriveCamera, cameraPoseFor } from './game/driveCamera.js';
 import {PatrolUnits} from './living/patrol-units.mjs';
 import {VehicleCombat} from './living/vehicle-combat.mjs?v=0883';
@@ -278,26 +278,29 @@ import {installHunyuanPalace} from './living/hunyuan-palace.mjs?v=0897';
 import {palaceRoofHeight} from './living/palace-roof.mjs?v=0897';
 let hunyuanTower=null,hunyuanPalace=null,palaceSite=null,palaceLegacy=null;
 import {applyGeometryPlan,minimumHeight,installBlackfriars,installGeometryInspector} from './living/geometry-consistency.mjs?v=0900';
+import {installRiverTraffic} from './living/river-craft.mjs?v=0950';
 import {installRiverFlow} from './living/river-flow.mjs?v=0900';
 import {VehicleAvatar} from './living/vehicle-avatar.mjs?v=0940a';
 import {installFloatingStructures} from './living/floating-structures.mjs?v=0900';
 import {installInteriorView} from './living/interior-view.mjs?v=0934';
-import {installJourneyHUD} from './living/journey-hud.mjs?v=0940';
-import {CampaignDirector} from './living/campaign-director.mjs?v=0940';
-import {registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0940';
-import {CovenantJournal} from './living/covenant-journal.mjs?v=0940';
+import {installJourneyHUD} from './living/journey-hud.mjs?v=0950';
+import {CampaignDirector} from './living/campaign-director.mjs?v=0950';
+import {registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0950';
+import {CovenantJournal} from './living/covenant-journal.mjs?v=0950';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs?v=0940';
 import {loadArchangel} from './living/archangel.mjs?v=0940';
 import {arrivalStage} from './living/arrival-stage.mjs';
-import {titleMenu} from './living/title-menu.mjs?v=0933';
-import {updateDrivenVehicle} from './living/vehicle-motion.mjs?v=0940';
+import {titleMenu} from './living/title-menu.mjs?v=0950';
+import {StreetFleet,makeCoach,bodyStyle} from './living/coachwork.mjs?v=0950';
+import {updateDrivenVehicle} from './living/vehicle-motion.mjs?v=0950';
 import {createLocationBanner} from './living/location-banner.mjs?v=0940';
-import {installNearCivilians} from './living/near-civilians.mjs?v=0940';
+import {installNearCivilians} from './living/near-civilians.mjs?v=0950';
 import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs?v=0900';
 import {installMobileControls} from './living/mobile-controls.mjs?v=0930';
+import {streetSight} from './living/street-sight.mjs?v=0950';
 import {partitionMergedCity} from './living/render-budget.mjs';
 import {pointInRing} from './living/polygon-query.mjs?v=089p1';
 import {warmScene} from './living/scene-warmup.mjs?v=089p1';
@@ -319,11 +322,11 @@ import { PigeonMan } from './game/pigeonMan.js';
 import { Router, pointAhead } from './game/route.js';
 import { Eras } from './game/eras.js';
 import { PhoneController, HAPTICS } from './game/phoneController.js?v=0940';
-import { SplitScreen } from './game/splitScreen.js?v=0940';
+import { SplitScreen } from './game/splitScreen.js?v=0950';
 import { PoliceReport } from './game/report.js';
 import { toCutout, funnyName, holdInHand, swayHeld } from './game/scanItem.js';
 import { holdModelOnCar, Roadblocks } from './game/scanModel.js';
-import { PoliceCar } from './game/policeCar.js?v=0940';
+import { PoliceCar } from './game/policeCar.js?v=0950';
 import { sfx,prepareAudio } from './game/audio.js';
 import { Dispatch } from './game/dispatch.js';
 import { WantedLevel } from './game/wanted.js';
@@ -334,10 +337,10 @@ import * as ChaseCam from './js/chaseCam.js?v=0940';
 import * as Views from './js/views.js';
 import * as Hud from './js/hud.js?v=0900';
 import { loadSettings, applyToSource } from './js/settings.js';
-import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs?v=0940';
-import {StaticVisibility} from './living/static-visibility.mjs?v=0940';
+import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs?v=0950';
+import {StaticVisibility} from './living/static-visibility.mjs?v=0950';
 import {Progress} from './living/progress.mjs?v=0940';
-import {Interiors} from './living/interiors.mjs?v=0940';
+import {Interiors} from './living/interiors.mjs?v=0950';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
 import {MeleeContactQueue} from './living/melee-contact.mjs?v=0894';
 import {GameEffects} from './living/effects.mjs?v=089p4';
@@ -346,8 +349,8 @@ import {Inventory,WEAPONS} from './living/inventory.mjs';
 import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs?v=0940';
-import { WorldState } from './living/world-state.mjs';
-import { LivingLondon } from './living/living.mjs?v=0940';
+import { WorldState } from './living/world-state.mjs?v=0950';
+import { LivingLondon } from './living/living.mjs?v=0950';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -364,7 +367,7 @@ const I18N={
     sp1:'1 min / s',sp4:'4 min / s',sp20:'20 min / s',sp90:'1.5 h / s',display:'Display',optLife:'Traffic & people',optLabels:'Labels',optShadow:'Shadows',optBloom:'Night glow',optFog:'Haze',optMap:'Minimap',optRain:'Drizzle',
     look:'Look',lookLondon:'London mood',lookNatural:'Natural',
     helpDrive:'<b>Drive</b>　<span class="k">W/S</span> throttle / brake · <span class="k">A/D</span> steer · <span class="k">Space</span> handbrake · <span class="k">V</span> change vehicle · <span class="k">C</span> camera · <span class="k">R</span> back on road',
-    car_cab:'Black cab',car_car:'Hatchback',car_routemaster:'Routemaster bus',car_van:'Van',car_bus:'Double-decker bus',car_moto:'Roadster motorcycle',car_bike:'Bicycle',carReset:'Back on the road',carUnavailable:'No clear space for this vehicle',bikeStations:'Shared bicycle stations',quality:'Quality',qLow:'Fast',qMid:'Balanced',qHigh:'Detailed',attr:'Map data © OpenStreetMap contributors (ODbL). Ordinary building facades are generated in a London style.',
+    car_cab:'Black cab',car_car:'Car',car_routemaster:'Routemaster bus',car_van:'Van',car_bus:'Double-decker bus',car_moto:'Roadster motorcycle',car_bike:'Bicycle',carReset:'Back on the road',carUnavailable:'No clear space for this vehicle',bikeStations:'Shared bicycle stations',quality:'Quality',qLow:'Fast',qMid:'Balanced',qHigh:'Detailed',attr:'Map data © OpenStreetMap contributors (ODbL). Ordinary building facades are generated in a London style.',
     lockHint:'Click to lock the view (or hold the left button and drag) · Esc to release',langBtn:'中文',
     noData:'city-data.js is missing — keep it in the same folder as index.html',
     helpOrbit:'<b>Orbit</b>　<span class="k">Left drag</span> rotate · <span class="k">Right drag</span> pan · <span class="k">Wheel</span> zoom · <span class="k">WASD</span> move · <span class="k">Q/E</span> turn',
@@ -380,7 +383,7 @@ const I18N={
     sp1:'1 分钟/秒',sp4:'4 分钟/秒',sp20:'20 分钟/秒',sp90:'1.5 小时/秒',display:'画面',optLife:'行人车辆',optLabels:'地名标签',optShadow:'阴影',optBloom:'夜间泛光',optFog:'雾霭',optMap:'小地图',optRain:'毛毛雨',
     look:'风格',lookLondon:'伦敦情绪',lookNatural:'自然',
     helpDrive:'<b>驾驶</b>　<span class="k">W/S</span> 油门 / 刹车 · <span class="k">A/D</span> 转向 · <span class="k">空格</span> 手刹 · <span class="k">V</span> 换车 · <span class="k">C</span> 切换镜头 · <span class="k">R</span> 回到路上',
-    car_cab:'黑色出租车',car_car:'掀背小车',car_routemaster:'Routemaster 双层巴士',car_van:'厢式货车',car_bus:'双层巴士',car_moto:'公路摩托',car_bike:'自行车',carReset:'已回到路上',carUnavailable:'附近没有足够的停车空间',bikeStations:'共享单车点',quality:'画质',qLow:'流畅',qMid:'均衡',qHigh:'精细',attr:'地图数据 © OpenStreetMap contributors（ODbL）。普通建筑立面为按伦敦风格程序生成。',
+    car_cab:'黑色出租车',car_car:'轿车',car_routemaster:'Routemaster 双层巴士',car_van:'厢式货车',car_bus:'双层巴士',car_moto:'公路摩托',car_bike:'自行车',carReset:'已回到路上',carUnavailable:'附近没有足够的停车空间',bikeStations:'共享单车点',quality:'画质',qLow:'流畅',qMid:'均衡',qHigh:'精细',attr:'地图数据 © OpenStreetMap contributors（ODbL）。普通建筑立面为按伦敦风格程序生成。',
     lockHint:'点击画面锁定视角（也可按住左键拖动）· Esc 释放',langBtn:'EN',
     noData:'缺少 city-data.js，请与 index.html 放在同一文件夹',
     helpOrbit:'<b>环绕视角</b>　<span class="k">左键</span> 旋转 · <span class="k">右键</span> 平移 · <span class="k">滚轮</span> 缩放 · <span class="k">WASD</span> 移动 · <span class="k">Q/E</span> 转向',
@@ -564,6 +567,16 @@ const scene=new THREE.Scene();
 const fog=new THREE.FogExp2(0xc4ccd4,0.00042);scene.fog=fog;
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.1,14000);camera.position.set(260,240,420);
 const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidth*renderer.getPixelRatio(),innerHeight*renderer.getPixelRatio(),{type:THREE.HalfFloatType,samples:4}));
+// Scene rasterisation keeps 4x MSAA and depth. The other half of the
+// ping-pong pair only receives fullscreen colour passes, even with DOF.
+// Restore the order at the start of each frame after an odd number of swaps.
+composer.renderTarget1.samples=0;
+composer.renderTarget1.depthBuffer=false;
+function renderGraded(){
+  composer.readBuffer=composer.renderTarget2;
+  composer.writeBuffer=composer.renderTarget1;
+  composer.render();
+}
 composer.addPass(new RenderPass(scene,camera));const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.6,0.45,0.9);composer.addPass(bloom);const dof=new BokehPass(scene,camera,{focus:25,aperture:0.00008,maxblur:0.006});dof.enabled=false;composer.addPass(dof);composer.addPass(new OutputPass());
 // “伦敦情绪”调色（色调映射之后的显示空间）：阴天的银灰冷调、略微去饱和但保留红色（巴士/电话亭/邮筒），
 // 抬升的哑光暗部、温暖的钠灯高光、轻柔漫射、暗角与细颗粒
@@ -589,6 +602,7 @@ const envSky=new Sky();envSky.scale.setScalar(100);const envScene=new THREE.Scen
 const pmrem=new THREE.PMREMGenerator(renderer);let envRT=null;
 const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:0.85,metalness:0},o));
 const SURFACE_SATURATION=0.85;
+const campusLight=new THREE.Vector4(1e6,1e6,0,0);
 const uTime={value:0},uNight={value:0},uNeon={value:1},uWet={value:1},uPuddles={value:0};
 // 伦敦天空：低垂的层积云几乎铺满天空，偶尔透出的柔光，夜里云底被钠灯映成暖褐色
 const domeU={cloudBasis:{value:new THREE.Matrix3()},cloudLight:{value:null},coverage:{value:.5},twilight:{value:0},uTop:{value:new THREE.Color()},uMid:{value:new THREE.Color()},uHor:{value:new THREE.Color()},uSunCol:{value:new THREE.Color()},uCloud:{value:new THREE.Color()},uSun:{value:new THREE.Vector3(0,1,0)},uCov:{value:new THREE.Vector2(0.28,0.66)},uTime,uNight};
@@ -639,7 +653,7 @@ function buildGround(){
   g.fillStyle='#9d9a93';g.beginPath();for(const h of WHOLES)ringPath(g,h);g.fill();
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
   const m=std({map:tex,roughness:0.92,alphaTest:0.5});
-  m.onBeforeCompile=sh=>{sh.uniforms.noiseMap={value:NOISE};sh.uniforms.uWet=uWet;sh.uniforms.uPuddles=uPuddles;Object.assign(sh.uniforms,{llPaving:{value:PBR.paving.diff},llPavingNormal:{value:PBR.paving.normal},llPavingRough:{value:PBR.paving.rough}});sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D llPaving;uniform sampler2D llPavingNormal;uniform sampler2D llPavingRough;\n'+NORMAL_GLSL).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 llPN=texture2D(llPavingNormal,vWP.xz/2.0).xyz*2.0-1.0;llPN.xy*=.45*(1.0-uWet*.6)*(1.0-grass);normal=llNormalMap(normal,llPN,vWP.xz/2.0);');
+  m.onBeforeCompile=sh=>{sh.uniforms.campus={value:campusLight};sh.uniforms.dusk=uNight;sh.uniforms.noiseMap={value:NOISE};sh.uniforms.uWet=uWet;sh.uniforms.uPuddles=uPuddles;Object.assign(sh.uniforms,{llPaving:{value:PBR.paving.diff},llPavingNormal:{value:PBR.paving.normal},llPavingRough:{value:PBR.paving.rough}});sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 campus;uniform float dusk;uniform sampler2D llPaving;uniform sampler2D llPavingNormal;uniform sampler2D llPavingRough;\n'+NORMAL_GLSL).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 llPN=texture2D(llPavingNormal,vWP.xz/2.0).xyz*2.0-1.0;llPN.xy*=.45*(1.0-uWet*.6)*(1.0-grass);normal=llNormalMap(normal,llPN,vWP.xz/2.0);');
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.0)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform sampler2D noiseMap;uniform float uWet;uniform float uPuddles;float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
       .replace('#include <map_fragment>',`#include <map_fragment>
@@ -652,12 +666,32 @@ function buildGround(){
       vec3 gc=base*(0.72+0.55*texture2D(noiseMap,p/2.3).r)*(0.85+0.3*n);
       float puddle=smoothstep(.42,.66,n*.43+texture2D(noiseMap,p/13.0).r*.57+.045*(1.-gr)*(1.-far))*(1.-grass);
       diffuseColor.rgb=mix(pav,gc,grass)*mix(1.0,mix(0.78,0.6,puddle),uWet*(1.0-grass*0.6));`)
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(texture2D(llPavingRough,vWP.xz/2.0).r,roughnessFactor,grass);roughnessFactor=mix(roughnessFactor,0.295,uWet*(1.0-grass));roughnessFactor=mix(roughnessFactor,0.06,puddle*uPuddles*(1.0-grass));');};
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(texture2D(llPavingRough,vWP.xz/2.0).r,roughnessFactor,grass);roughnessFactor=mix(roughnessFactor,0.295,uWet*(1.0-grass));roughnessFactor=mix(roughnessFactor,0.06,puddle*uPuddles*(1.0-grass));')
+      .replace('#include <opaque_fragment>',`
+        vec2 deltaDoor=vWP.xz-campus.xy;
+        float outsideDoor=dot(deltaDoor,campus.zw);
+        if(outsideDoor>0.&&outsideDoor<18.&&dot(deltaDoor,deltaDoor)<420.){
+          vec2 tangent=vec2(campus.w,-campus.z);
+          float across=abs(dot(deltaDoor,tangent));
+          float spill=1./(1.+.114*outsideDoor*outsideDoor+.24*pow(max(0.,across-3.2),2.));
+          // Intersect the reflected eye ray with the glazing, including door stiles.
+          vec3 bounce=reflect(normalize(vWP-cameraPosition),vec3(0.,1.,0.));
+          vec2 uneven=texture2D(llPavingNormal,p/2.).xy-.5;
+          bounce.xz+=uneven*.31;
+          float path=outsideDoor/max(.001,-dot(bounce.xz,campus.zw));
+          float hit=dot(deltaDoor+path*bounce.xz,tangent);
+          float height=path*bounce.y;
+          float pane=(1.-smoothstep(3.7,4.35,abs(hit)))*(1.-smoothstep(2.85,3.42,height))*smoothstep(.05,.32,height);
+          float mullion=smoothstep(.018,.12,abs(fract(hit*.69)-.5));
+          float image=pane*(.24+.76*mullion)*(.19+.8*puddle)*uWet*gr*exp(-.059*path);
+          outgoingLight+=vec3(1.,.624,.315)*(.018+.91*dusk)*(diffuseColor.rgb*spill*1.47+.54*image);
+        }
+        #include <opaque_fragment>`);};
   ENVMATS.push(m);
   const geo=new THREE.PlaneGeometry(2*RH,2*RH);geo.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(geo,m);mesh.receiveShadow=true;scene.add(mesh);
   const outer=new THREE.Mesh(new THREE.RingGeometry(RH*1.0,40000,64,1),std({color:0x7e7a72,roughness:1}));outer.rotation.x=-Math.PI/2;outer.position.y=-0.2;scene.add(outer);
 }
-let waterNormal,waterMat,riverFlow;
+let waterNormal,waterMat,riverFlow,riverTraffic;
 function buildWater(){
   waterNormal=texWaterNormal();waterNormal.repeat.set(0.071,0.071);
   waterMat=new THREE.MeshStandardMaterial({color:0x3a4a44,roughness:0.11,metalness:0.0,normalMap:waterNormal,normalScale:new THREE.Vector2(0.24,0.24)});ENVMATS.push(waterMat);
@@ -669,6 +703,7 @@ function buildWater(){
     float fineFade=clamp(1.0-length(vViewPosition)/240.0,0.0,1.0);
     mapN.xy+=(n2.xy*.62+n3.xy*.34*fineFade)*normalScale;
     normal=normalize(tbn*mapN);`)};
+  riverTraffic=installRiverTraffic(scene);
   riverFlow=installRiverFlow(waterMat,uTime,riverFlowBytes);
   const geos=[];for(const w of WATER){const sh=new THREE.Shape(w.map(p=>new THREE.Vector2(p[0],-p[1])));for(const h of WHOLES){if(pointInRing(h[0][0],h[0][1],w))sh.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],-p[1]))));}
     const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const uv=g.attributes.uv,pp=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pp.getX(i),pp.getZ(i));geos.push(g);}
@@ -803,12 +838,14 @@ const TRIM=[[0.86,0.83,0.75],[0.86,0.83,0.76],[0.92,0.9,0.85],[0.95,0.94,0.9],[0
 const FRAME=[[0.2,0.19,0.17],[0.92,0.91,0.88],[0.93,0.93,0.9],[0.93,0.93,0.9],[0.24,0.26,0.29],[0.28,0.29,0.3],[0.12,0.12,0.12],[0.93,0.93,0.9]];
 const TILE=[3,2,2,3,4,3,2,2];
 let FAC_TEX;
+import {streetGlass,contemporaryFront,retailFront} from './living/street-glass.mjs?v=0950';
 const FACADE_GLSL=`
 float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}
 float box2(float x,float y,float x0,float y0,float x1,float y1,float aa){return smoothstep(x0-aa,x0+aa,x)*(1.0-smoothstep(x1-aa,x1+aa,x))*smoothstep(y0-aa,y0+aa,y)*(1.0-smoothstep(y1-aa,y1+aa,y));}
 vec3 doorPal(float h){return h<0.25?vec3(0.025):h<0.42?vec3(0.04,0.06,0.16):h<0.56?vec3(0.4,0.04,0.04):h<0.7?vec3(0.05,0.18,0.1):h<0.84?vec3(0.8,0.8,0.77):vec3(0.08,0.22,0.36);}
 vec3 shopPal(float h){return h<0.18?vec3(0.03,0.12,0.07):h<0.33?vec3(0.025):h<0.47?vec3(0.06,0.08,0.2):h<0.6?vec3(0.32,0.04,0.06):h<0.72?vec3(0.78,0.76,0.68):h<0.85?vec3(0.5,0.07,0.04):vec3(0.18,0.22,0.25);}
+${streetGlass}
 void win(inout vec3 col,inout float gl,inout vec3 em,float lx,float ly,float W,float Hh,float aa,vec2 cell,float seed,float bars,float arch,vec3 frameC,vec3 trimC,float litP,float sill){
   float hw=W*0.5;
   if(sill>0.5){
@@ -829,26 +866,16 @@ void win(inout vec3 col,inout float gl,inout vec3 em,float lx,float ly,float W,f
   if(bars<0.5)b=1.0-smoothstep(0.02,0.02+aa,abs(lx));
   float g=gIn*(1.0-b);float rec=smoothstep(0.0,0.2,Hh-fr-ly)*smoothstep(0.0,0.14,lx+hw-fr);float h=h21(cell+seed*13.0);
   vec3 gc=vec3(0.13,0.16,0.19)*(0.7+0.6*h)*mix(1.35,0.75,ly/Hh)*mix(0.5,1.0,rec);
-  // Project the view ray into a shallow enclosed room using the facade tangent frame.
-  if(g>0.02 && aa<0.10){
-    vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
-    vec2 uvx=dFdx(vU),uvy=dFdy(vU);float orient=sign(uvx.x*uvy.y-uvx.y*uvy.x);
-    vec3 tu=normalize(dx*uvy.y-dy*uvx.y)*orient,tv=normalize(dy*uvx.x-dx*uvy.x)*orient;
-    vec3 eye=normalize(-vViewPosition);
-    vec2 ray=vec2(dot(eye,tu),dot(eye,tv))/max(.28,abs(dot(eye,normalize(cross(tu,tv)))));
-    vec2 at=vec2(lx/W+.5,ly/Hh),dr=ray/vec2(W,Hh);vec2 hit=(step(vec2(0.),dr)-at)/(sign(dr)*max(abs(dr),vec2(.0001))+vec2(.000001));
-    float depth=.78+h*.56,dist=min(depth,min(hit.x,hit.y));vec2 wall=at+dr*dist;
-    float back=step(depth-.025,dist),floorShade=mix(.46,.90,smoothstep(.04,.9,wall.y));
-    vec3 room=mix(vec3(.047,.049,.047),vec3(.21,.16,.104),h)*floorShade;
-    room*=mix(.60,1.0,back);room*=1.0-.56*back*box2(wall.x,wall.y,.19,.33,.57,.68,.015);
-    gc=mix(gc,room,.81);gc+=vec3(.017,.025,.03)*pow(1.0-abs(dot(eye,normalize(cross(tu,tv)))),2.0);
+  if(g>.02&&aa<.115){
+    vec3 room=behindGlass(vec2(lx+hw,ly),vec2(W,Hh),h,aa,0.,step(fract(h*31.7),litP));
+    gc=mix(room,gc,smoothstep(.055,.115,aa));
   }
-  float cur=step(0.55,fract(h*7.3))*step(hw*0.42,abs(lx));gc=mix(gc,vec3(0.7,0.64,0.52)*0.45*mix(0.6,1.0,rec),cur*0.9);
+  float cur=step(.66,fract(h*7.3))*step(hw*(.51+.28*h),abs(lx));float drape=.67+.21*cos(lx*47.+h);gc=mix(gc,vec3(.28,.246,.191)*drape*mix(.6,1.,rec),cur*.83);
   float reveal=smoothstep(0.025,0.14+aa,min(hw-abs(lx),min(ly,Hh-ly)));
   float headShadow=smoothstep(0.0,0.18+aa,Hh-ly);
   vec3 revealColor=frameC*mix(1.13,0.68,reveal)*mix(0.76,1.0,headShadow);
   col=mix(col,mix(revealColor,gc,g),inside);gl=max(gl,g*(1.0-cur)*inside);
-  float isLit=step(fract(h*31.7),litP);em+=vec3(1.0,0.66,0.34)*g*isLit*uNight*mix(0.55,0.32,cur);
+  float isLit=step(fract(h*31.7),litP);em+=gc*vec3(2.9,1.97,1.18)*g*isLit*uNight*mix(1.0,.7,cur);
 }`;
 const FACADE_MAIN=`
 float flH=vF.x*0.01,bay=max(vF.y*0.01,0.5),span=vF.z*0.1,seed=vF.w/65535.0;
@@ -861,15 +888,7 @@ vec3 col=wallC;float gl=0.0;vec3 em=vec3(0.0);int st=int(uStyle+0.5);
 bool blank=edgeT>1.5;bool shop=gType>0.5&&gType<1.5;bool resid=gType>1.5;bool inSpan=u>-0.001&&u<span+0.001&&!blank;
 float para=(st==7||vari>200.0)?0.0:0.9;
 vec3 trimC=uTrim*((st==0||st==3)?vT*1.05:vec3(1.0));
-if(st==4){
-  float fy=mod(v,flH),fx=mod(u,bay);float mull=1.0-smoothstep(0.035,0.035+aa,min(fx,bay-fx));float spand=1.0-smoothstep(0.8,0.8+aa,fy);
-  vec3 gc=uGlass*vT*(0.8+0.35*h21(vec2(floor(u/bay),floor(v/flH))+seed));col=mix(uFrame,mix(gc,vT*vec3(0.32,0.35,0.4),spand),1.0-mull);
-  gl=(1.0-mull)*(1.0-spand);em=vec3(0.85,0.9,1.0)*step(h21(vec2(floor(u/(bay*4.0)),floor(v/flH))+seed*7.0),0.45)*gl*uNight*0.32;
-  if(v<gH&&shop)em+=vec3(1.0,0.85,0.6)*gl*(0.15+uNight*0.5);
-}else if(st==5){
-  float fy=mod(v,flH)/flH,fx=mod(u,1.5);float band=smoothstep(0.32,0.32+aa/flH,fy)*(1.0-smoothstep(0.86,0.86+aa/flH,fy))*(inSpan?1.0:0.0)*step(gH,v)*step(v,topH-para);
-  float mull=1.0-smoothstep(0.04,0.04+aa,min(fx,1.5-fx));col=mix(col,mix(uFrame,uGlass*(0.75+0.4*h21(vec2(floor(u/1.5),floor(v/flH))+seed)),1.0-mull),band);
-  gl=band*(1.0-mull);em=vec3(0.9,0.92,1.0)*step(h21(vec2(floor(u/6.0),floor(v/flH))+seed*5.0),0.42)*gl*uNight*0.26;
+${contemporaryFront}
 }else if(st==7){
   float fx=mod(u,bay)-bay*0.5;if(u>0.0&&u<span){col=mix(col,wallC*1.25,box2(fx,v,-0.62,0.3,0.62,2.0,aa));win(col,gl,em,fx,v-0.5,0.9,1.3,aa,vec2(floor(u/bay),97.0),seed,1.0,0.0,uFrame,vec3(0.9),0.35,0.0);}
 }else{
@@ -877,23 +896,14 @@ if(st==4){
   if(v>=gH&&v<topH-para-0.25&&inSpan){
     float rel=v-gH;float fi=floor(rel/flH);float ly0=mod(rel,flH);float fx=mod(u,bay)-bay*0.5;float bi=floor(u/bay);
     float ww=gothic?0.43:st==0?0.5:st==1?0.44:st==2?0.42:st==3?0.45:0.55;float wy=gothic||st==6?0.18:0.25;float wh=gothic?0.73:st==6?0.64:0.6;
-    float W=bay*ww,Hh=flH*wh;if(fi<0.5&&(st==0||st==2||st==3)){Hh*=1.16;}if(rel+flH>topH-para-gH+0.05&&st!=0&&st!=6)Hh*=0.8;
+    float W=bay*ww,Hh=flH*wh;if(fi<0.5&&(st==0||st==2||st==3)){Hh*=1.16;}if((fi+1.)*flH>topH-para-gH+0.05&&st!=0&&st!=6)Hh*=0.8;
     float bars=gothic?1.0:(st==2||st==3)?(mod(vari,2.0)<1.0?2.0:1.0):(st==0?0.0:1.0);float arch=gothic?2.0:(st==6||(st==1&&vari>150.0))?1.0:0.0;
     if((st==0||st==1)&&mod(rel,flH)<0.16)col=mix(col,trimC,0.8);
     win(col,gl,em,fx,ly0-flH*wy,W,Hh,aa,vec2(bi,fi),seed,bars,arch,uFrame,trimC,0.36,1.0);
     if((st==3||st==2)&&fi<0.5&&mod(vari,3.0)<1.0){float bal=box2(fx,ly0,-W*0.5-0.3,flH*wy-0.05,W*0.5+0.3,flH*wy+0.9,aa);float bx=mod(u,0.12);float bb=(1.0-smoothstep(0.012,0.012+aa,min(bx,0.12-bx)))+(1.0-smoothstep(0.025,0.025+aa,abs(ly0-flH*wy-0.88)));col=mix(col,vec3(0.03),bal*min(bb,1.0)*(1.0-far));}
   }
   if(v<gH&&!blank){
-    if(shop&&u>-0.7&&u<span+0.7){
-      float unit=bay*3.0;float ui=floor((u+0.7)/unit);vec3 fc=shopPal(h21(vec2(ui,seed*91.0)));float fasc=gH-0.85;
-      if(v>fasc){col=fc;float lx=mod(u+0.7,unit);float lt=step(0.45,h21(vec2(floor(u*3.2),floor((v-fasc)*7.0))+seed))*box2(lx,v,0.7,fasc+0.28,unit-0.7,gH-0.25,aa);col=mix(col,vec3(0.92,0.86,0.62),lt*0.85*(1.0-far));
-        float nh=h21(vec2(ui,seed*5.0));vec3 neon=nh<0.25?vec3(1.0,0.12,0.55):nh<0.5?vec3(0.1,0.85,1.0):nh<0.7?vec3(1.0,0.45,0.08):nh<0.85?vec3(0.6,0.2,1.0):vec3(0.2,1.0,0.45);
-        float glow=uNeon*uNight*step(0.35,fract(nh*13.7));col=mix(col,neon,lt*glow*0.8);em+=neon*lt*glow*1.8;}
-      else if(v<0.45)col=fc*0.8;
-      else{float px=mod(u,1.65);float m=1.0-smoothstep(0.04,0.04+aa,min(px,1.65-px));float tr=1.0-smoothstep(0.035,0.035+aa,abs(v-(fasc-0.55)));
-        float door=step(0.5,h21(vec2(ui,seed*3.0)))*box2(mod(u+0.7,unit),v,unit*0.5-0.55,0.0,unit*0.5+0.55,2.5,aa);float gg=1.0-max(m,tr);
-        vec3 disp=vec3(0.16,0.17,0.18)+vec3(0.3,0.25,0.18)*h21(vec2(floor(u*1.4),floor(v*2.2))+seed);col=mix(fc*0.8,disp,gg);col=mix(col,fc*0.55,door*0.75);
-        gl=gg*0.7;em+=vec3(1.0,0.86,0.66)*gg*(0.12+uNight*0.5);}
+${retailFront}
     }else if(st!=4&&st!=5){
       float bi=floor(u/bay),fx=mod(u,bay)-bay*0.5;
       if(st==0||st==3){float gr=1.0-smoothstep(0.025,0.025+aa,mod(v,0.5));col=mix(col,col*0.74,gr*(1.0-far));}
@@ -933,9 +943,9 @@ function facadeMaterial(style){
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{wallMap:{value:FAC_TEX[style]},uTile:{value:TILE[style]},uStyle:{value:style},uNight,uNeon,uTrim:{value:new THREE.Vector3(...TRIM[style])},uFrame:{value:new THREE.Vector3(...FRAME[style])},uGlass:{value:new THREE.Vector3(0.16,0.2,0.24)}});
     Object.assign(sh.uniforms,{llBrickNormal:{value:PBR.brick.normal},llBrickRough:{value:PBR.brick.rough},llStoneNormal:{value:PBR.stone.normal},llStoneRough:{value:PBR.stone.rough}});
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D llBrickNormal;uniform sampler2D llBrickRough;uniform sampler2D llStoneNormal;uniform sampler2D llStoneRough;\n'+NORMAL_GLSL);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aU;attribute vec4 aF;attribute vec4 aG;attribute vec4 aT;varying vec2 vU;varying vec4 vF;varying vec4 vG;varying vec3 vT;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvU=aU;vF=aF;vG=aG;vT=aT.rgb;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vU;varying vec4 vF;varying vec4 vG;varying vec3 vT;uniform sampler2D wallMap;uniform float uTile;uniform float uStyle;uniform float uNight;uniform float uNeon;uniform vec3 uTrim;uniform vec3 uFrame;uniform vec3 uGlass;\n'+FACADE_GLSL)
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aU;attribute vec4 aF;attribute vec4 aG;attribute vec4 aT;varying vec3 vRoomRay;varying vec2 vU;varying vec4 vF;varying vec4 vG;varying vec3 vT;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvU=aU;vF=aF;vG=aG;vT=aT.rgb;vec3 sight=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;vec3 outWall=mat3(modelMatrix)*normal;vRoomRay=vec3((aT.w*2.-1.)*dot(sight.xz,vec2(outWall.z,-outWall.x)),sight.y,-dot(sight,outWall));');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRoomRay;varying vec2 vU;varying vec4 vF;varying vec4 vG;varying vec3 vT;uniform sampler2D wallMap;uniform float uTile;uniform float uStyle;uniform float uNight;uniform float uNeon;uniform vec3 uTrim;uniform vec3 uFrame;uniform vec3 uGlass;\n'+FACADE_GLSL)
       .replace('#include <map_fragment>',FACADE_MAIN)
       .replace('#include <common>','#include <common>\n\nvec3 llPerturb(vec3 n, float height){\n  vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);\n  vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);\n  return normalize(abs(det)*n-sign(det)*(dFdx(height)*r1+dFdy(height)*r2));\n}\n')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat llHeight=texture2D(wallMap,vU/uTile).r*0.012*(1.0-fGlass);normal=llPerturb(normal,llHeight);if((uStyle==1.0||uStyle==6.0)&&fGlass<0.5){vec3 llN=texture2D(llBrickNormal,vU/uTile).xyz*2.0-1.0;llN.xy*=0.5;normal=llNormalMap(normal,llN,vU/uTile);}if(uStyle==0.0&&fGlass<0.5){vec3 llS=texture2D(llStoneNormal,vU/uTile).xyz*2.0-1.0;llS.xy*=.35;normal=llNormalMap(normal,llS,vU/uTile);}')
@@ -955,7 +965,7 @@ function buildingMaterial(options){
   return material;
 }
 class FBuf{constructor(){this.p=new GA(Float32Array);this.nn=new GA(Int8Array);this.u=new GA(Float32Array);this.f=new GA(Uint16Array);this.g=new GA(Uint16Array);this.t=new GA(Uint8Array);this.i=new GA(Uint32Array);this.n=0;}
-  v(x,y,z,nx,nz,ny,u,vv,F,G,T){this.p.p3(x,y,z);this.nn.p3(Math.round(nx*127),Math.round(ny*127),Math.round(nz*127));this.u.p2(u,vv);this.f.p4(F[0],F[1],F[2],F[3]);this.g.p4(G[0],G[1],G[2],G[3]);this.t.p4(T[0],T[1],T[2],255);return this.n++;}
+  v(x,y,z,nx,nz,ny,u,vv,F,G,T){this.p.p3(x,y,z);this.nn.p3(Math.round(nx*127),Math.round(ny*127),Math.round(nz*127));this.u.p2(u,vv);this.f.p4(F[0],F[1],F[2],F[3]);this.g.p4(G[0],G[1],G[2],G[3]);this.t.p4(T[0],T[1],T[2],T[3]??255);return this.n++;}
   geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.p.out(),3));g.setAttribute('normal',new THREE.BufferAttribute(this.nn.out(),3,true));g.setAttribute('aU',new THREE.BufferAttribute(this.u.out(),2));
     g.setAttribute('aF',new THREE.BufferAttribute(this.f.out(),4));g.setAttribute('aG',new THREE.BufferAttribute(this.g.out(),4));g.setAttribute('aT',new THREE.BufferAttribute(this.t.out(),4,true));g.setIndex(new THREE.BufferAttribute(this.i.out(),1));g.computeBoundingSphere();return g;}}
 class CBuf{constructor(uv){this.p=new GA(Float32Array);this.nn=new GA(Int8Array);this.c=new GA(Uint8Array);this.i=new GA(Uint32Array);this.n=0;}
@@ -1051,13 +1061,15 @@ async function buildBuildings(){
     const gH=minH>0.5?0:isShop?4.3:flH*(st===0?1.25:1.08);
     const vari=Math.floor(h2*199);const seed=Math.floor(h*65535);
     const flatPara=roofKind==='flat'&&!b.sky&&type!=='roof'&&!onWater;const paraVari=flatPara?vari:220;
-    if(Math.hypot(cx,cz)<400)b.renderFacade={st,flH:Math.round(flH*100)/100,gH:Math.round((minH>.5?0:gH)*10)/10,top:Math.round(wallTop*10)/10,minH,para:flatPara?.9:0,vari,seed,jit,bay:S.b,edges,landmark:landmarkStyle};
+    const localFront=Math.hypot(cx,cz)<400;
+    const reliefEdges=localFront?edges:(!landmarkStyle&&!b.sky&&!b.pt&&!onWater&&minH===0&&wallTop>4?edges.filter(e=>e.et===1&&e.L>=5):[]);
+    if(reliefEdges.length)b.renderFacade={st,flH:Math.round(flH*100)/100,gH:Math.round((minH>.5?0:gH)*10)/10,top:Math.round(wallTop*10)/10,minH,para:flatPara?.9:0,vari,seed,jit,bay:S.b,edges:reliefEdges,landmark:landmarkStyle,isShop,isResid,onWater,profile:paraVari};
     for(const e of (Math.hypot(cx+103,cz)<150?edges.flatMap(cutGateEdge):edges)){const floor=e.portal?Math.max(minH,4.7):minH;if(!e.portal&&minH<2.5&&!b.sky)addSegment(e.a[0],e.a[1],e.c[0],e.c[1]);const nb=Math.max(0,Math.floor((e.L-0.9)/S.b));const span=nb*S.b;const margin=(e.L-span)/2;
       const gt=e.et===1?(isShop?1:isResid?2:0):0;const F=[Math.round(flH*100),Math.round(S.b*100),Math.round(span*10),seed];
       const facadeFlags=e.et+gt*4+(landmarkStyle==='courts'?16:0);
       const G=[Math.round(wallTop*10),Math.round((minH>0.5?0:gH)*10),facadeFlags,paraVari];
       const nA=e.nx,nZ=e.nz;const flip=(-(e.c[1]-e.a[1]))*nA+(e.c[0]-e.a[0])*nZ<0;
-      const jx=nA*jit,jz=nZ*jit;
+      const jx=nA*jit,jz=nZ*jit;tint[3]=flip?0:255;
       const i0=fb.v(e.a[0]+jx,floor,e.a[1]+jz,nA,nZ,0,-margin,floor,F,G,tint),i1=fb.v(e.c[0]+jx,floor,e.c[1]+jz,nA,nZ,0,e.L-margin,floor,F,G,tint),i2=fb.v(e.c[0]+jx,wallTop,e.c[1]+jz,nA,nZ,0,e.L-margin,wallTop,F,G,tint),i3=fb.v(e.a[0]+jx,wallTop,e.a[1]+jz,nA,nZ,0,-margin,wallTop,F,G,tint);
       if(!flip){fb.i.p3(i0,i1,i2);fb.i.p3(i0,i2,i3);}else{fb.i.p3(i0,i2,i1);fb.i.p3(i0,i3,i2);}
       if(flatPara&&!e.isHole){const Gi=[G[0],0,2,paraVari];const y0=wallTop-0.9;const j0=fb.v(e.a[0],y0,e.a[1],-nA,-nZ,0,0,y0,F,Gi,tint),j1=fb.v(e.c[0],y0,e.c[1],-nA,-nZ,0,e.L,y0,F,Gi,tint),j2=fb.v(e.c[0],wallTop,e.c[1],-nA,-nZ,0,e.L,wallTop,F,Gi,tint),j3=fb.v(e.a[0],wallTop,e.a[1],-nA,-nZ,0,0,wallTop,F,Gi,tint);
@@ -1179,9 +1191,9 @@ function buildTrees(){
   for(const [x,z,park] of list){if(scannedTreeLODs&&Math.hypot(x,z)<450){scanned.push([x,z]);addCircle(x,z,.35);setOcc(x,z);continue;}const h=hash2(Math.round(x*7),Math.round(z*7));const ti=park?(h<0.45?0:h<0.7?1:h<0.85?3:2):(h<0.5?0:h<0.75?1:h<0.9?2:3);const T=TREE_TYPES[ti];
     const s=rr(0.85,1.3),ry=rand()*6.28;trunks.push({x,z,sx:s*T.trunk[0],sy:s*T.trunk[1],sz:s*T.trunk[0],ry,c:_c.setRGB(...T.bark).clone()});
     crowns[ti].push({x,z,sx:s*rr(1,1.2),sy:s*rr(0.95,1.15),sz:s*rr(1,1.2),ry,c:_c.setHSL(rr(...T.hue),rr(...T.sat),rr(...T.lum)).clone()});addCircle(x,z,0.32*s*T.trunk[0]+0.05);setOcc(x,z);}
-  instMesh(trunkGeo,std({map:texBark(),roughness:0.95}),trunks);
+  instMesh(trunkGeo,std({map:texBark(),roughness:0.95}),trunks).userData.streetTree=true;
   if(scannedTreeLODs)scannedTrees=new ScannedTrees(scene,scannedTreeLODs,scanned);
-  TREE_TYPES.forEach((T,i)=>{if(crowns[i].length)instMesh(T.cone?coniferGeo():blobGeo(T.parts,1,0.4),leafMat,crowns[i]);});TREES=list;
+  TREE_TYPES.forEach((T,i)=>{if(crowns[i].length)instMesh(T.cone?coniferGeo():blobGeo(T.parts,1,0.4),leafMat,crowns[i]).userData.streetTree=true;});TREES=list;
 }
 let TREES=[];
 const lampSpots=[];
@@ -1382,7 +1394,7 @@ async function buildLife(){
   for(const G of [CARG,PEDG])for(const e of G.edges){const m=e.pts[Math.floor(e.pts.length/2)];e.mx=m[0];e.mz=m[1];}
   buildBikeStations();
   const kinds=[['routemaster',22],['bus',14],['cab',90],['car',120],['van',30],['bike',11],['moto',7]];
-  const paint={cab:()=>[0.035,0.035,0.043],bus:()=>[0.72,0.04,0.04],routemaster:()=>[0.64,0.025,0.018],
+  const paint={cab:()=>[0.012,0.014,0.018],bus:()=>[0.72,0.04,0.04],routemaster:()=>[0.64,0.025,0.018],
     van:()=>pick([[0.92,0.92,0.92],[0.88,0.88,0.86],[0.2,0.22,0.25]]),
     car:()=>pick([[0.75,0.76,0.78],[0.9,0.9,0.92],[0.05,0.05,0.06],[0.15,0.2,0.35],[0.5,0.05,0.05],[0.35,0.36,0.38],[0.1,0.25,0.18]]),
     moto:()=>pick([[.36,.09,.05],[.075,.22,.20],[.12,.14,.17]]),bike:()=>pick([[0.035,0.30,0.31],[0.52,0.045,0.025],[0.10,0.17,0.36]])};
@@ -1459,6 +1471,7 @@ async function buildLife(){
   buildPedMeshes();
 }
 const lifeRoot=new THREE.Group(),dockRoot=new THREE.Group();scene.add(lifeRoot,dockRoot);
+const closeFleet=new StreetFleet(lifeRoot,actorGround,animateVehicle);
 let nearCivilians=null;
 function nextEdge(G,node,from){const opts=node.e.filter(e=>e!==from&&(G!==CARG||!e.one||(e.one===1?e.a===node:e.b===node)));if(!opts.length)return from&&(G!==CARG||!from.one)?{e:from,fwd:from.a===node}:null;const e=opts[Math.floor(rand()*opts.length)];return {e,fwd:e.a===node};}
 const _o={},routePoint={},routeBefore={},routeAfter={};
@@ -1736,11 +1749,12 @@ function updateLife(dt){
   nearCivilians?.update(dt,camera,peds,world,uTime.value);
   lifeView.setFromProjectionMatrix(lifeProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   if(lifeRoot.visible){
+    closeFleet.update(vehicles,camera,lifeView,vehicleBounds,world,uTime.value,dt);
     for(const {list,body,meshes} of Object.values(VT)){
       if(!body)continue;
       let count=0;
       for(const v of list){
-        if(v.held||v.suppressed)continue;
+        if(v.held||v.suppressed||closeFleet.near.has(v))continue;
         vehicleBounds.center.set(v.px,2,v.pz);
         if(!multipleLifeViews()&&camera.position.distanceToSquared(vehicleBounds.center)>50**2&&!lifeView.intersectsSphere(vehicleBounds))continue;
         _q.setFromAxisAngle(UP,v.yaw);
@@ -1849,14 +1863,29 @@ function updateLighting(){
     renderer.toneMappingExposure=lerp(0.6,1.05,night);bloom.strength=lerp(0.25,0.75,night);bloom.radius=0.45;bloom.threshold=0.9;
   }
   sun.intensity*=1-world.cloud*0.78;
-  fog.density*=1+world.rain*1.8+(world.weather==='fog'?5:0);
+  // Atmospheric extinction follows the transition, including when leaving fog.
+  fog.density*=1+world.rain*1.93+world.mist*20;
+  if(london){
+    const haze=world.mist,storm=smooth(8,16,world.wind)*world.rain;
+    fog.color.lerp(_ca.setRGB(.605,.658,.707),haze*dayF*.8);
+    fog.color.lerp(_ca.setRGB(.077,.103,.151),night*(.42+world.rain*.22));
+    domeU.coverage.value=Math.max(world.cloud,.94*haze);
+    for(const col of [domeU.uTop,domeU.uMid,domeU.uHor,domeU.uCloud])col.value.lerp(fog.color,haze*.96);
+    hemi.intensity+=night*(.17+.14*world.rain)+.063*haze;
+    sun.intensity*=(1-.67*haze)*(1-.2*storm);
+    if(night>.02)hemi.color.lerp(_ca.setRGB(.35,.44,.64),night*.61);
+    // Keep the cool night horizon separated from the river's silhouette.
+    domeU.uHor.value.lerp(_ca.setRGB(.082,.117,.181),.52*night);
+    domeU.uMid.value.lerp(_ca.setRGB(.033,.053,.095),.48*night);
+    renderer.toneMappingExposure*=1+.045*setF-.035*storm;
+  }
   bloom.strength=Math.min(bloom.strength,0.35);bloom.enabled=bloomOn&&night>.08;
   const lamps=Math.max(night,1-smooth(-2,9,elev),world.rain*.36);
   if(LAMP_MAT){LAMP_MAT.emissiveIntensity=.14+lamps*5;POOL_MAT.opacity=lamps*(london?.75:.55);}
   if(EYE)EYE.capMat.emissiveIntensity=night*0.8;
   // 环境贴图每 15 游戏分钟重建一次；只在首次赋值时触发材质重编译，避免卡顿
   const key=world.date+":"+Math.round(hours*4)+":"+Math.round(world.cloud*5);if(key!==lastEnvKey){lastEnvKey=key;const old=envRT;envRT=pmrem.fromScene(envScene,0,0.1,1000);scene.environment=envRT.texture;
-    for(const m of ENVMATS){const first=!m.envMap;m.envMap=envRT.texture;m.envMapIntensity=lerp(0.12,1,dayF);if(first)m.needsUpdate=true;}if(old)old.dispose();}
+    for(const m of ENVMATS){const first=!m.envMap;m.envMap=envRT.texture;m.envMapIntensity=lerp(m===waterMat ? .46:.19,1,dayF);if(first)m.needsUpdate=true;}if(old)old.dispose();}
   const hh=Math.floor(hours)%24,mm=Math.floor((hours%1)*60);document.getElementById('clock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
 }
 
@@ -1986,11 +2015,11 @@ function setMode(m,requestedKind,spawnAt,requestedVehicle){
    驾驶：街机式车辆物理，使用连续的小步运动检测车身与地图和车流的碰撞
    ========================================================= */
 const CARS={
-  cab:{len:4.6,length:4.74,width:2.33,acc:7,max:30,rev:8,wheelbase:2.88,cam:[7.5,3.0],hood:[0.3,1.45],look:1.4,paint:0x27272d},
-  car:{len:4.4,length:4.55,width:2.25,acc:8.5,max:36,rev:9,wheelbase:2.73,cam:[7,2.8],hood:[0.3,1.3],look:1.4,paint:0x1d4f9c},
-  routemaster:{len:8.6,length:8.82,width:3.16,acc:3.2,max:17,rev:5,wheelbase:4.60,cam:[13,5.2],hood:[3.4,3.75],look:2.3,paint:0xd62421},
+  cab:{len:4.6,length:4.74,width:2.33,acc:7,max:30,rev:8,wheelbase:2.88,cam:[7.5,3.0],hood:[.161,1.451],look:1.4,paint:0x1c2024},
+  car:{len:4.4,length:4.55,width:2.25,acc:8.5,max:36,rev:9,wheelbase:2.73,cam:[7,2.8],hood:[.049,1.269],look:1.4,paint:0x1d4f9c},
+  routemaster:{len:8.6,length:8.82,width:3.16,acc:3.2,max:17,rev:5,wheelbase:4.60,cam:[13,5.2],hood:[3.31,1.59],look:2.3,paint:0xd62421},
   van:{len:5.3,length:5.48,width:2.47,acc:5.8,max:28,rev:7,wheelbase:3.40,cam:[8.3,3.4],hood:[0.42,1.73],look:1.6,paint:0xb7babf},
-  bus:{len:11.2,length:11.4,width:3.21,acc:3.0,max:17,rev:4,wheelbase:7.20,cam:[15,5.5],hood:[4.9,3.67],look:2.3,paint:0xd62421},
+  bus:{len:11.2,length:11.4,width:3.21,acc:3.0,max:17,rev:4,wheelbase:7.20,cam:[15,5.5],hood:[4.58,1.60],look:2.3,paint:0xd62421},
   moto:{len:2.18,length:2.19,width:.85,acc:10.7,max:43,rev:1.6,wheelbase:1.44,cam:[5.4,2.42],hood:[.16,1.55],look:1.2,paint:0x355e58},
   bike:{len:2.0,length:2.04,width:0.88,acc:3.7,max:8.5,rev:1.5,wheelbase:1.26,cam:[4.4,2.35],hood:[0.13,1.59],look:1.13,paint:0x188e91},
 };
@@ -2154,10 +2183,13 @@ function buildBikeStations(){
     sign.castShadow=true;dockRoot.add(sign);
   }
 }
+const driveStyles=new Map();
 function buildDriveCars(){
   for(const k in CARS){
     const model=VT[k].model;
-    const g=makeVehicleObject(k,model,mutedPaint(new THREE.Color(CARS[k].paint)),k==='bike'||k==='moto');
+    const colour=mutedPaint(new THREE.Color(CARS[k].paint));
+    const g=k==='bike'||k==='moto'?makeVehicleObject(k,model,colour,true):makeCoach(bodyStyle(k),colour);
+    if(k==='car')driveStyles.set('saloon',g);
     g.visible=false;DRIVE.group.add(g);DRIVE.meshes[k]=g;
   }
   DRIVE.group.visible=false;scene.add(DRIVE.group);
@@ -2206,6 +2238,15 @@ function keepCameraClear(position){
 function mount(kind,pose,source){
   const ground=driveGround(pose.x,pose.z);
   Object.assign(DRIVE,{kind,x:pose.x,z:pose.z,yaw:pose.yaw,ground,source,vx:0,vz:0,steer:0,travel:source?.travel||0,lean:0,bump:0});
+  if(kind==='car'){
+    const style=bodyStyle(kind,source?.id);
+    DRIVE.meshes.car.visible=false;
+    if(!driveStyles.has(style)){
+      const next=makeCoach(style,source.col);
+      DRIVE.group.add(next);driveStyles.set(style,next);
+    }
+    DRIVE.meshes.car=driveStyles.get(style);
+  }
   for(const k in DRIVE.meshes)DRIVE.meshes[k].visible=k===kind;
   const mesh=DRIVE.meshes[kind];
   if(source)mesh.userData.paint.color.copy(source.col);
@@ -2487,7 +2528,7 @@ function updateWeatherView(cam){
   }
 }
 
-function prepareVisibility(cam,dt,multi=false){hunyuanTower?.update(cam);hunyuanPalace?.update(cam,world);if(living?.avatar?.viewRig.visible)living.avatar.updateView(cam,inventory,true,living.aiming);const v=living?.visibility;if(!v)return;v.setEnabled(living.visibilityAllowed&&!split.on&&!multi);if(v.enabled){sun.shadow.updateMatrices(sun);v.update(dt,cam);scannedTrees?.update(dt,cam,sun.shadow.camera);}else if(!multi)scannedTrees?.update(dt,cam);}
+function prepareVisibility(cam,dt,multi=false){living?.facades?.update?.(cam);hunyuanTower?.update(cam);hunyuanPalace?.update(cam,world);if(living?.avatar?.viewRig.visible)living.avatar.updateView(cam,inventory,true,living.aiming);const v=living?.visibility;if(!v)return;v.setEnabled(living.visibilityAllowed&&!split.on&&!multi);if(v.enabled){v.sight.update(cam.position);sun.shadow.updateMatrices(sun);v.update(dt,cam);scannedTrees?.update(dt,cam,sun.shadow.camera);}else if(!multi)scannedTrees?.update(dt,cam);}
 function renderViews(dt){
   const multi=Views.layout.length>1;
   renderer.autoClear=false;renderer.setScissorTest(multi);
@@ -2533,7 +2574,25 @@ function placeShadow(){
 function fitNear(){const n=mode==='walk'?0.12:(mode==='drive'||mode==='strand')?0.25:clamp((mode==='orbit'?camera.position.distanceTo(controls.target):camera.position.y)*0.004,0.2,10);
   if(Math.abs(camera.near-n)/n>0.25){camera.near=n;camera.updateProjectionMatrix();}}
 let updateCourt,shadowAt=-Infinity,shadowKey='';
-function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);renderer.info.reset();const elapsed=clk.getDelta();const realDt=Math.min(elapsed,0.1);const dt=((living?.photo&&!living?.photoActor)||living?.paused)?0:Math.min(elapsed,0.05);
+let graphicsSuspended=false,lossNotice;
+renderer.domElement.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();graphicsSuspended=true;
+  if(lossNotice)return;
+  lossNotice=document.createElement('div');lossNotice.role='alert';
+  lossNotice.style.cssText='position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;text-align:center;gap:18px;padding:24px;color:#f8e1b0;background:#0c141cf5;font:17px/1.6 Georgia,serif';
+  lossNotice.textContent=LANG==='zh'?'画面暂时中断，正在恢复…':'Restoring the city view…';
+  document.body.appendChild(lossNotice);
+  setTimeout(()=>{if(!lossNotice||!graphicsSuspended)return;
+    const retry=document.createElement('button');retry.type='button';
+    retry.textContent=LANG==='zh'?'仍无画面？重新载入存档':'Still waiting? Reload saved game';
+    retry.onclick=()=>location.reload();lossNotice.appendChild(retry);
+  },12000);
+});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{
+  lastEnvKey=null;shadowKey='';lightTick=1;graphicsSuspended=false;
+  lossNotice?.remove();lossNotice=null;clk.getDelta();
+});
+function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);if(graphicsSuspended)return;renderer.info.reset();const elapsed=clk.getDelta();const realDt=Math.min(elapsed,0.1);const dt=((living?.photo&&!living?.photoActor)||living?.paused)?0:Math.min(elapsed,0.05);
   world.playing=timePlaying&&(!living?.photo||living?.photoActor)&&!living?.paused;world.timeScale=timeSpeed*60;world.update(((living?.photo&&!living?.photoActor)||living?.paused)?0:realDt);hours=world.hours;uWet.value=world.wetness;uPuddles.value=world.puddles;
   living?.update(realDt,elapsed);if(living?.interiors?.loading)return;uTime.value+=dt;frameNo++;
   lightTick+=realDt;if(lightTick>0.5){lightTick=0;document.getElementById('time').value=hours;updateLighting();}
@@ -2568,6 +2627,7 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
   if((mode==='drive'||mode==='strand')&&(streetTick+=dt)>0.3){streetTick=0;const r=nearestRoad(camera.position.x,camera.position.z,26);const el=document.getElementById('street');if(r&&r.name){el.style.display='block';el.innerHTML=`${r.name}<small>${camera.position.z<riverZ(camera.position.x)?'WC2 · CITY OF WESTMINSTER':'SE1 · LAMBETH / SOUTHWARK'}</small>`;}else el.style.display='none';}
   if(EYE&&EYE.wheel.parent.visible)EYE.turn(dt);
   riverFlow?.update(hours,world.wind);
+  if(!living?.interiors?.active)riverTraffic?.update(dt>0?realDt:0,camera,world,night);
 
   if(living?.interiors?.active){renderer.render(living.interiors.active.scene,camera);}else if(living?.terrainInspector?.active){renderer.render(living.terrainInspector.scene,camera);}else if(split.on&&!living?.photo){
     placeShadow();
@@ -2581,7 +2641,7 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
       ChaseCam.updateChaseCam(p,dt,cameraWall);if(!living?.interiors?.active)living?.storyPresentation?.applyCamera();
       focusShadow(p,shadowBoxSide);
       updateWeatherView(camera);
-      prepareVisibility(camera,realDt);composer.render();
+      prepareVisibility(camera,realDt);renderGraded();
       labelRenderer.render(scene,camera);
       if((streetTick+=dt)>0.3){streetTick=0;const r=nearestRoad(p.pos.x,p.pos.z,26);const el=document.getElementById('street');if(r&&r.name){el.style.display='block';el.innerHTML=`${r.name}<small>${p.pos.z<riverZ(p.pos.x)?'WC2 · CITY OF WESTMINSTER':'SE1 · LAMBETH / SOUTHWARK'}</small>`;p._streetName=r.name;}else{el.style.display='none';p._streetName='';}}
     }else{
@@ -2591,7 +2651,7 @@ function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);ren
     }
   }else{
     placeShadow();
-    prepareVisibility(camera,realDt);if((LOOK==='london'||dof.enabled||(bloomOn&&night>0.08)))composer.render();else renderer.render(scene,camera);
+    prepareVisibility(camera,realDt);if((LOOK==='london'||dof.enabled||(bloomOn&&night>0.08)))renderGraded();else renderer.render(scene,camera);
     labelRenderer.render(scene,camera);
   }
 
@@ -2887,6 +2947,7 @@ function updatePolice(dt){
   for(const [idx,p] of squad.entries()){
     const unit=living?.units?.tick(idx,p,dt,{foot:mode==='walk'&&player.pos.y<3&&!(warp.wanted==='p2'&&split.on),observed,level:pursuit.level,target:respondingTo.position,known:pursuit.lastKnown,indoor:!!living?.interiors.active,armed:living?.aiming||inventory.cooldown>0});
     if(!p.active)continue;
+    p.updateCoach(dt,world,uTime.value);
     // Chase whichever player is closest.
     const actual=players.reduce((a,b)=>a.position.distanceTo(p.car.position)<b.position.distanceTo(p.car.position)?a:b);
     const known=pursuit.lastKnown;const target=pursuit.state==='search'&&known?{...actual,position:new THREE.Vector3(known.x,actual.position.y,known.z)}:actual;
@@ -3175,7 +3236,7 @@ async function init(){
   if(QS.has('partitionCity'))living.cityPartitions=partitionMergedCity(scene);
   registerWestminsterHall(living.interiors);registerStPauls(living.interiors);installInteriorView(living.interiors);living.campaign=new CampaignDirector(window.CityWorld);installJourneyHUD(window.CityWorld);if(QS.has('legacyCovenant'))living.covenant=new CovenantJournal(window.CityWorld);
   setLoad('正在准备驾驶与街景材质…',.97);await nextFrame();
-  living.visibility=new StaticVisibility(scene,camera,sun);living.visibilityAllowed=!QS.has('noCull');
+  living.visibility=new StaticVisibility(scene,camera,sun);living.visibility.sight=streetSight(BLD,cutGateEdge);if(scannedTrees)scannedTrees.sight=living.visibility.sight;living.visibilityAllowed=!QS.has('noCull');
   setLoad(i18n('done'),1);await nextFrame();
   const ld=document.getElementById('loading');
   if(defaultStart&&QS.get('skipIntro')!=='1'){
@@ -3198,7 +3259,7 @@ async function init(){
   ld.remove();clk.getDelta();frame();
 }
 // 给赛车 / 游戏模组用的公开接口（见 README 的 Modding 一节）
-function exposeAPI(){window.CityWorld={THREE,scene,camera,renderer,captureFrame:read=>frameCapture.capture(read),get effects(){return effects},
+function exposeAPI(){window.CityWorld={THREE,scene,camera,renderer,campusLight,facadeStone:PBR.stone,captureFrame:read=>frameCapture.capture(read),get effects(){return effects},
   navigationMap:{range:RH,roads:ROADS,buildings:BLD,background:()=>mapBg},
   mapAudit:{sourceRecords:CITY.b.length,repairPolygons:buildingRepairs.length,repairArea:buildingRepairs.reduce((n,p)=>n+p.area,0)},
   collideCircle:(x,z,r)=>{const o=collideCircle(x,z,r,{});return {x:o.x,z:o.z,hit:o.hit,nx:o.nx,nz:o.nz,depth:o.depth};},raycast,addCircle,addSegment,
@@ -3206,7 +3267,7 @@ function exposeAPI(){window.CityWorld={THREE,scene,camera,renderer,captureFrame:
   nearestRoad:(x,z,maxDist=30)=>{const f=roadFrameFast(x,z,maxDist);return f?{x:f.px,z:f.pz,dirX:f.tx,dirZ:f.tz,width:f.r.w,name:f.r.name,type:f.r.type,oneway:!!f.r.oneway}:null;},
   traffic:()=>vehicles.filter(v=>!v.held&&!v.suppressed&&(v.station||lifeRoot.visible)).map(v=>({id:v.id,type:v.k,x:v.px,z:v.pz,yaw:v.yaw,speed:v.v,signalGap:Number.isFinite(v.signalGap)?v.signalGap:null,length:v.len,parked:!!v.parked,shared:!!v.shared,road:v.e?.r.name||null,nextRoad:v.next?.e.r.name||null})),
   trafficLights:()=>[0,1].map(axis=>({axis,phase:lightAt(uTime.value,axis),controlledEdges:CARG?.edges.filter(e=>e.sig.some(s=>s.axis===axis)).length})),
-  trafficTime:()=>uTime.value,
+  riverTraffic,trafficTime:()=>uTime.value,
   trafficReviewSites:()=>trafficReviewSites.map(site=>({...site})),
   trafficCrossings:()=>mappedCrossings.map(c=>({id:c.id,x:c.x,z:c.z,kind:c.kind,axis:c.axis,phase:c.kind===2?pedestrianLightAt(uTime.value,c.axis):null,waiting:c.waiters.size,crossing:c.crossers.size})),
   pedestrians:()=>peds.map((p,id)=>({id,x:p.x,z:p.z,style:p.style,health:p.health??100,downUntil:p.downUntil||0,umbrella:p.hasUmbrella&&world.rain>.18&&p.health!==0&&p.state!=='fleeing'&&!(p.downUntil>uTime.value),state:p.state||'walking',crossingId:p.crossingId??null})),

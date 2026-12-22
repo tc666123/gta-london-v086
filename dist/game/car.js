@@ -37,10 +37,10 @@ export class DrivableCar {
    * x, z: where to park it. heading: radians (0 = pointing north / -z).
    * blockedAt(x, z): returns true if that ground point is a wall/water.
    */
-  constructor(x, z, heading, blockedAt, colour = 0xff7a1a) {
+  constructor(x, z, heading, blockedAt, colour = 0xff7a1a, meshFactory = buildCarMesh) {
     this.blockedAt = blockedAt;
     this.velocity = new THREE.Vector3();
-    this.mesh = buildCarMesh(colour);
+    this.mesh = meshFactory(colour);
     this.mesh.position.set(x, 0, z);
     this.mesh.rotation.y = heading;
     this.braking = false;
@@ -104,10 +104,11 @@ export class DrivableCar {
     // ---- Looks: spin the wheels, glow the brake lights ----
     this.mesh.userData.speed=this.speed;
     this.wheelSpin += (this.mesh.userData.speed * dt) / (this.mesh.userData.wheelRadius || .33);
-    for (const w of this.mesh.userData.wheels) w.rotation.x = -this.wheelSpin;
+    const wheelAngle = this.wheelSpin * (this.mesh.userData.wheelDirection ?? -1);
+    for (const w of this.mesh.userData.wheels) w.rotation.x = wheelAngle;
     this.braking = input.brake > 0 && this.speed > 0.5;
     this.mesh.userData.braking=this.braking||!!input.handbrake;
-    this.mesh.userData.tailMat.emissiveIntensity = this.braking || input.handbrake ? 4 : 1.2;
+    if (this.mesh.userData.tailMat) this.mesh.userData.tailMat.emissiveIntensity = this.braking || input.handbrake ? 4 : 1.2;
     return crashed;
   }
 

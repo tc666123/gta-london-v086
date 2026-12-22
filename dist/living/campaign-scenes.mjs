@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {createCivilianHost} from './near-civilians.mjs?v=0940';
+import {createCivilianHost} from './near-civilians.mjs?v=0950';
 const gold=new T.MeshStandardMaterial({color:0xa98c4d,metalness:.75,roughness:.47});
 const ink=new T.MeshStandardMaterial({color:0x263d41,roughness:.86,metalness:.12});
 // Fictional echo layer. Panels slide behind the chimes and do not alter the

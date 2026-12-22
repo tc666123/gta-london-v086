@@ -2,7 +2,7 @@ import {LANDMARK_ENTRIES,facadeEntrance,venueWorldFrame} from './landmark-entry.
 import {installCityWindowView} from './interior-window-view.mjs?v=0931';
 import * as T from 'three';
 import {createEntrancePortal} from './entrance-portal.mjs?v=0934';
-import {createCivilianHost} from './near-civilians.mjs?v=0940';
+import {createCivilianHost} from './near-civilians.mjs?v=0950';
 export function registerWestminsterHall(I){
  const W=I.W,spec=LANDMARK_ENTRIES.westminster,access=facadeEntrance(spec,{clear:(x,z)=>!W.isBuilding(x,z)&&!W.collideCircle(x,z,.4).hit});
  const room={id:3,name:'Westminster Hall',landmark:true,scene:null,door:access,worldFrame:venueWorldFrame(spec),detailState:'unloaded'};

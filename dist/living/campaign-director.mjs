@@ -1,13 +1,13 @@
-import {CaseDirector} from './campaign-cases.mjs?v=0940';
+import {CaseDirector} from './campaign-cases.mjs?v=0950';
 import {connectedStaging} from './connected-staging.mjs?v=0934';
 import {StoryPresentation} from './story-presentation.mjs?v=0940';
 import {chapterForPhase} from './story-canon.mjs?v=0933';
 import * as T from 'three';
-import {installCampaignContinuity} from './campaign-continuity.mjs?v=0940';
+import {installCampaignContinuity} from './campaign-continuity.mjs?v=0950';
 import {EVIDENCE,PEOPLE,SPOTS,FICTION_NOTICE,CAMPAIGN_TITLE} from './covenant-script.mjs?v=0933';
 import {CovenantEffects,storyChime} from './covenant-effects.mjs?v=0920';
-import {createStoryPerson} from './story-characters.mjs?v=0940';
-import {createCivilianHost} from './near-civilians.mjs?v=0940';
+import {createStoryPerson} from './story-characters.mjs?v=0950';
+import {createCivilianHost} from './near-civilians.mjs?v=0950';
 const language=()=>globalThis.GtaPresentation?.language==='en'?'en':'zh';
 const say=(zh,en)=>language()==='en'?en:zh;
 const local=entry=>typeof entry==='string'?entry:entry?.[language()]||'';
@@ -141,7 +141,48 @@ export class CampaignDirector{
  async makeEvacuees(){if(this.evacuees||this.evacueesLoading)return;this.evacueesLoading=true;try{this.evacuees=await Promise.all([createCivilianHost({identity:7}),createCivilianHost({identity:11}),createStoryPerson('civilian')]);this.evacuees.forEach((h,i)=>{this.W.scene.add(h.root);const p=this.S.spot('shelters')[i];at(h.root.position,p);h.escapePoint=[...p];for(const [dx,dz]of [[6,0],[-6,0],[0,6],[0,-6]])if(this.L.gps.ground.segment([p[0],p[2]],[p[0]+dx,p[2]+dz])){h.escapePoint=[p[0]+dx,0,p[2]+dz];break;}h.escapeAge=0;});}finally{this.evacueesLoading=false;}}
  updateEvacuees(dt){const s=this.S,visible=['riverChoice','riverRescue','riverPursuit','recovery'].includes(s.phase)&&!this.room;if(visible&&!this.evacuees)this.makeEvacuees().catch(()=>{});this.evacuees?.forEach((h,i)=>{h.root.visible=visible;if(!visible)return;if(s.phase==='riverChoice')h.departed=false;const point=s.spot('shelters')[i],released=s.phase==='riverRescue'&&(s.step>i||s.step===i&&(i===1?s.story.riverAid:i===2?s.story.riverWard&&s.hold>=2:s.hold>=4)||h.departed);if(released)h.departed=true;if(!['riverChoice','riverRescue'].includes(s.phase))h.departed=false;const focused=this.position&&distance(this.position,point)<6&&this.grounded;
   const moving=released&&(s.step>i||(i===1?focused:s.hold>0));h.escapeAge=released?(h.escapeAge||0)+(moving?dt:0):0;const t=Math.min(1,h.escapeAge/[5,8,6][i]),exit=h.escapePoint||point;h.root.position.set(point[0]+(exit[0]-point[0])*t,0,point[2]+(exit[2]-point[2])*t);if(released)h.root.rotation.y=Math.atan2(exit[0]-point[0],exit[2]-point[2]);h.update(dt,{speed:moving&&t<1?(i===1?.75:1.2):0,mood:i===1?'wary':'neutral'});});}
+ updateDriver(dt){
+  const active=this.enabled&&this.cabTracking&&!this.room&&(this.cab.phase==='pickup'||this.cab.phase==='route');
+  if(!active){if(this.driver)this.driver.root.visible=false;return;}
+  const pickup=this.cab.phase==='pickup'?this.cab.objective.target:this.pickupPoint;
+  if(!pickup)return;
+  this.pickupPoint=pickup;
+  const W=this.W,view=W.camera.position;
+  const d2=(view.x-pickup[0])**2+(view.z-pickup[2])**2;
+  if(d2>60**2){if(this.driver)this.driver.root.visible=false;return;}
+  if(!this.driver){
+   if(!this.driverPending){
+    this.driverPending=createCivilianHost({identity:17,role:'ed'}).then(host=>{
+     this.driver=host;host.root.name='Ed / Night Cab';host.root.visible=false;
+     W.scene.add(host.root);
+    }).catch(error=>{console.warn('Night Cab driver unavailable',error);});
+   }
+   return;
+  }
+  const root=this.driver.root;
+  if(!this.driverPoint||this.driverPoint.x!==pickup[0]||this.driverPoint.z!==pickup[2]){
+   const [px,,pz]=pickup,r=W.nearestRoad(px,pz,12);
+   if(!r)return;
+   // Keep the investigation trigger in the original lane. Place Ed on the
+   // nearest clear verge outside that lane, with the trigger still in view.
+   let point;
+   verge:for(const forward of [0,1.5,-1.5,3,-3,5,-5,7,-7])for(const side of [1,-1]){
+    const offset=side*(r.width*.5+1.12);
+    const x=r.x+r.dirZ*offset+r.dirX*forward,z=r.z-r.dirX*offset+r.dirZ*forward;
+    if(!W.isWater(x,z)&&!W.isBuilding(x,z)&&!W.collideCircle(x,z,.43).hit){point={x,z};break verge;}
+   }
+   if(!point)return;
+   this.driverPoint={x:px,z:pz};
+   root.position.set(point.x,.06,point.z);
+   root.rotation.y=Math.atan2(px-point.x,pz-point.z);
+  }
+  root.visible=true;
+  const observer=W.controlledVehicle()?.group?.position||view;
+  const look=Math.atan2(observer.x-root.position.x,observer.z-root.position.z)-root.rotation.y;
+  this.driver.update(dt,{talking:d2<24**2,look,reduced:this.reduced});
+ }
  update(dt){
+  this.updateDriver(dt);
   this.age+=dt;this.phaseAge+=dt;if(this.pendingMenu&&!document.getElementById('loading')){this.pendingMenu=false;if(this.enabled&&this.S.phase==='dormant')this.presentation.openBackground();}
   this.caseDirector.update(dt);if(!this.enabled){this.tracking=false;this.cabTracking=false;this.hud.hidden=this.action.hidden=this.button.hidden=true;this.subtitle.textContent='';this.witness&&(this.witness.root.visible=false);this.evacuees?.forEach(h=>h.root.visible=false);this.fx.update(dt,{scene:this.room?.scene||this.W.scene,visible:false});return;}
   const s=this.S,o=this.storyObjective,paused=this.L.paused||!this.L.inventory.alive||(this.L.photo&&!this.L.photoActor),before=s.phase+':'+s.step;
