@@ -1,4 +1,21 @@
 import {uiText,applyTranslations} from './sacred-experience.mjs?v=089p4';
+// Register before the game installs its window capture guard for loading.
+// Only the focused title actions own the arrows. Native dialogs keep theirs.
+function titleArrows(event){
+ if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)||
+    event.altKey||event.ctrlKey||event.metaKey||event.defaultPrevented)return;
+ const actions=event.target?.closest?.('#loading.ready #edition-actions');
+ if(!actions||actions.hidden||document.querySelector('#arrival-study,.edition-dialog[open]'))return;
+ const buttons=[...actions.querySelectorAll('button:not([hidden]):not(:disabled)')]
+   .filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility==='visible');
+ const index=buttons.indexOf(document.activeElement);
+ if(index<0)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ const step=event.code==='ArrowUp'||event.code==='ArrowLeft'?-1:1;
+ buttons[(index+step+buttons.length)%buttons.length].focus();
+}
+if(typeof window!=='undefined')window.addEventListener('keydown',titleArrows,true);
 // Native buttons/dialogs keep mouse, keyboard and focus behaviour predictable.
 export function titleMenu({study,quality,setQuality}){
  const loading=document.getElementById('loading'),actions=document.getElementById('edition-actions');
@@ -26,10 +43,8 @@ export function titleMenu({study,quality,setQuality}){
   show(uiText('<small>DISPLAY</small><h2>选择你的伦敦</h2><p>为这段旅程选择合适的画质。</p><label>画质 <select aria-label="主菜单画质"><option value="low">流畅</option><option value="mid">均衡</option><option value="high">精细</option><option value="cinematic">电影</option></select></label><p>电影模式适合摄影；均衡适合日常游玩。</p><button data-cancel>完成</button>','<small>DISPLAY</small><h2>Your London</h2><p>Choose the detail level for your journey.</p><label>Quality <select aria-label="Display quality"><option value="low">Low</option><option value="mid">Balanced</option><option value="high">High</option><option value="cinematic">Cinematic</option></select></label><p>Cinematic suits photography; Balanced suits everyday play.</p><button data-cancel>Done</button>'));
   const select=modal.querySelector('select');select.value=quality();select.onchange=()=>{setQuality(select.value);try{localStorage.setItem('gta-london-quality',select.value)}catch{}};modal.querySelector('button').onclick=()=>modal.close();
  };
- const keys=e=>{if(modal.open||document.getElementById('arrival-study')||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return;const buttons=[...actions.querySelectorAll('button:not([hidden]):not(:disabled)')];const index=buttons.indexOf(document.activeElement),direction=['ArrowUp','ArrowLeft'].includes(e.code)?-1:1;e.preventDefault();buttons[(index+direction+buttons.length)%buttons.length].focus()};
- loading.addEventListener('keydown',keys);
  return new Promise(resolve=>{
-  const finish=mode=>{loading.removeEventListener('keydown',keys);modal.remove();resolve(mode)};
+  const finish=mode=>{window.removeEventListener('keydown',titleArrows,true);modal.remove();resolve(mode)};
   play.onclick=()=>finish(saved?'continue':'explore');document.getElementById('edition-campaign').onclick=()=>{if(!storySaved){finish('campaign');return;}show(uiText('<small>THE THAMES COVENANT</small><h2>选择剧情旅程</h2><p>可以继续原进度，也可以从序章重新体验。重新体验只替换剧情与证据进度，保留现金、收藏和自由体验位置；章节报酬不重复发放。</p><div><button data-story-continue>继续剧情</button><button data-story-new>从序章重新体验</button><button data-cancel>返回</button></div>','<small>THE THAMES COVENANT</small><h2>Your story journey</h2><p>Continue your story or restart at the prologue. Restart replaces story and evidence progress, retaining cash, collections and your Explore position. Chapter rewards cannot be claimed twice.</p><div><button data-story-continue>Continue story</button><button data-story-new>Restart at prologue</button><button data-cancel>Back</button></div>'));modal.querySelector('[data-story-continue]').onclick=()=>finish('campaign');modal.querySelector('[data-story-new]').onclick=()=>finish('campaign-new');modal.querySelector('[data-cancel]').onclick=()=>modal.close();};document.getElementById('edition-explore').onclick=()=>finish('explore');(saved?play:explore).focus({preventScroll:true});
  });
 }
