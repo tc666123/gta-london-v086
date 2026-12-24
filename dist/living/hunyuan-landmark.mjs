@@ -20,8 +20,8 @@ export function installHunyuanTower(scene,renderer,{mobile=matchMedia('(max-widt
     const previous=material.onBeforeCompile;material.onBeforeCompile=shader=>{previous.call(material,shader);shader.uniforms.uTowerFlood=night;shader.vertexShader='varying float vTowerHeight;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvTowerHeight=(modelMatrix*vec4(position,1.)).y;');shader.fragmentShader='varying float vTowerHeight;uniform float uTowerFlood;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       float towerMasonry=1.-smoothstep(61.,73.,vTowerHeight);
       float towerUplight=.25+.75*smoothstep(0.,18.,vTowerHeight);
-      totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.90,.75)*uTowerFlood*(.035+.18*towerMasonry)*towerUplight;
-    `)};material.customProgramCacheKey=()=> 'hunyuan-tower-flood-v1';material.needsUpdate=true;
+      totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.674,.326)*uTowerFlood*(.074+.77*towerMasonry)*towerUplight;
+    `)};material.customProgramCacheKey=()=> 'hunyuan-tower-flood-v2';material.needsUpdate=true;
     if(old){for(const oldRoot of levels.values())oldRoot.traverse(o=>{if(o.isMesh)o.material=material});freeMaterial(old)}
    }
    root.traverse(o=>{if(o.isMesh){if(o.material!==material)freeMaterial(o.material);o.material=material;o.castShadow=o.receiveShadow=true}});

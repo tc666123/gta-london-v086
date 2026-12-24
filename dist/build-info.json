@@ -1,8 +1,11 @@
 {
-  "version": "0.9.5.2",
+  "version": "0.9.5.3",
   "date": "2026-12-24",
-  "base": "2888f8f",
+  "base": "2640c8c",
   "changes": [
+    "altitude-aware-cruise",
+    "weather-light-and-facade-depth",
+    "mapped-river-and-paving-reflections",
     "off-camera-street-streaming",
     "kerb-joins-and-phased-walking",
     "street-portraits-and-wool",
@@ -101,5 +104,5 @@
     "transition-mist-and-night-bounce",
     "conservative-street-occlusion"
   ],
-  "build": "0952"
+  "build": "0953"
 }

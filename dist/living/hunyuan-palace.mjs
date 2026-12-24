@@ -20,11 +20,11 @@ export function installHunyuanPalace(scene,renderer,{legacy,pbr,mobile=matchMedi
  async function load(level,camera){busy=true;status.state='loading';
   try{const asset=await loader.loadAsync('./assets/hunyuan-landmarks/palace-westminster-'+level+'.glb?v=0897-final'),root=asset.scene;root.name='Hunyuan Palace of Westminster / '+level;
    if(!material||ranks[level]>materialRank){const previous=material;let incoming;root.traverse(o=>{if(o.isMesh&&!incoming)incoming=o.material});material=incoming;materialRank=ranks[level];material.envMapIntensity=.8;material.normalScale?.setScalar(.65);
-    material.onBeforeCompile=shader=>{shader.uniforms.uPalaceNight=night;shader.uniforms.uPalaceStoneGain={value:gain};shader.fragmentShader='uniform float uPalaceNight;uniform vec3 uPalaceStoneGain;\n'+shader.fragmentShader;
+    material.onBeforeCompile=shader=>{shader.vertexShader='varying float stoneY;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nstoneY=(modelMatrix*vec4(position,1.)).y;');shader.uniforms.uPalaceNight=night;shader.uniforms.uPalaceStoneGain={value:gain};shader.fragmentShader='varying float stoneY;uniform float uPalaceNight;uniform vec3 uPalaceStoneGain;\n'+shader.fragmentShader;
      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
        float palaceStone=step(diffuseColor.g*1.015,diffuseColor.r)*step(diffuseColor.b*1.035,diffuseColor.g)*smoothstep(.035,.12,diffuseColor.g);
        diffuseColor.rgb*=mix(vec3(1.),uPalaceStoneGain,palaceStone*.65);
-     `).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.90,.75)*uPalaceNight*.10;');};material.customProgramCacheKey=()=> 'palace-stone-and-flood-v1';
+     `).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat flood=(.25+.75*smoothstep(.8,6.,stoneY))*(1.-.76*smoothstep(21.,46.,stoneY));float reveal=clamp(.46+.83*palaceStone,.46,1.);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.658,.326)*uPalaceNight*(.072+.71*flood*reveal);');};material.customProgramCacheKey=()=> 'palace-stone-and-flood-v2';
     if(previous){for(const oldRoot of levels.values())oldRoot.traverse(o=>{if(o.isMesh)o.material=material});free(previous)}
    }
    root.traverse(o=>{if(o.isMesh){if(o.material!==material)free(o.material);o.material=material;o.castShadow=level!=='far';o.receiveShadow=true}});

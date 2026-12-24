@@ -1,5 +1,6 @@
 import * as T from 'three';
 export function riverTide(hours,wind=0){return {direction:Math.sin((hours-2.4)*Math.PI/6.21),wind:T.MathUtils.clamp(wind/18,0,1)};}
+import {riverLight} from './city-light.mjs?v=0953';
 export function installRiverFlow(material,clock,bytes){
  const tex=new T.DataTexture(bytes,128,128,T.RGBAFormat);tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
  const tide={value:.75},wind={value:.3};material.roughness=.18;material.normalScale.set(.15,.15);material.customProgramCacheKey=()=> 'tidal-river-flow-0900';
@@ -11,6 +12,6 @@ export function installRiverFlow(material,clock,bytes){
    vec3 a=texture2D(normalMap,vNormalMapUv-flow*phase).xyz*2.-1.;vec3 b=texture2D(normalMap,vNormalMapUv-flow*phase2).xyz*2.-1.;vec3 n=mix(a,b,blend);
    vec3 chop=texture2D(normalMap,vNormalMapUv*2.7+vec2(uRiverClock*.003,-uRiverClock*.002)).xyz*2.-1.;float farFade=1.-smoothstep(60.,260.,length(vViewPosition));
    n.xy=(n.xy*(.8+uRiverWind*.45)+chop.xy*(.12+.18*uRiverWind)*farFade)*normalScale;n.z=max(.25,n.z);normal=normalize(tbn*normalize(n));
-  `);};
+  `);riverLight(s);};
  return {update(hours,w){const t=riverTide(hours,w);tide.value=t.direction;wind.value=t.wind;},dispose(){tex.dispose();},texture:tex};
 }

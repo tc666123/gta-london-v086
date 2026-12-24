@@ -40,6 +40,7 @@ export async function installWestminster(scene,buildings,names,pbr){
  }));
 }
 
+import {wheelSource} from './city-light.mjs?v=0953';
 export async function buildObservationWheel(scene,project){
  const [support,rim,pod]=await Promise.all(['structure-2','rim-2','pod-2'].map(geometry));
  const group=new T.Group();group.name='London Eye';const [x,z]=project(51.50330,-.11952);group.position.set(x,0,z);group.rotation.y=1.32;scene.add(group);group.add(support);
@@ -49,11 +50,27 @@ export async function buildObservationWheel(scene,project){
  pod.traverse(o=>{if(!o.isMesh)return;const batch=new T.InstancedMesh(o.geometry,o.material,32);batch.castShadow=batch.receiveShadow=true;
   if(o.material.name==='Capsule glazing'){capMat=o.material;capMat.emissive.set(0xb49d7e)}parts.push(batch);group.add(batch);batch.frustumCulled=false;});
  support.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+ // Illuminate the original steel mesh, including the spokes. No overlay ring.
+ const steel=new Set(),legs=new Set();
+ for(const [part,list] of [[rim,steel],[support,legs]])part.traverse(o=>{
+  if(o.isMesh&&o.material.name==='Painted structural steel')list.add(o.material);
+ });
+ function light(level,night){
+  const power=level*level;
+  capMat.emissiveIntensity=.84*power;
+  for(const m of steel){
+   m.emissive.setRGB(1.,.468,.226).lerp(evening,night);
+   m.emissiveIntensity=2.65*power;
+  }
+  if(steel.size)wheelSource(group,steel.values().next().value.emissive,power);
+  for(const m of legs){m.emissive.setRGB(.58,.64,1.);m.emissiveIntensity=.38*power;}
+ }
+ const evening=new T.Color().setRGB(.58,.322,1.);
  const matrix=new T.Matrix4(),position=new T.Vector3();
  function turn(dt){wheel.rotation.z+=dt*(2*Math.PI/1800);
   for(let i=0;i<32;i++){position.copy(caps[i].position).applyAxisAngle(wheel.rotationAxis,wheel.rotation.z).add(wheel.position);
    matrix.makeTranslation(position.x,position.y,position.z);for(const part of parts)part.setMatrixAt(i,matrix)}
   for(const part of parts)part.instanceMatrix.needsUpdate=true;
  }
- wheel.rotationAxis=new T.Vector3(0,0,1);turn(0);return {wheel,caps,capMat,turn};
+ wheel.rotationAxis=new T.Vector3(0,0,1);turn(0);return {wheel,caps,capMat,turn,light};
 }

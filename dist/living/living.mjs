@@ -4,7 +4,7 @@ import {CityAudio} from './audio.mjs?v=0950';
 
 import {addStreetDetails} from './details.mjs';
 import {WeatherSchedule} from './world-state.mjs?v=0950';
-import {ExperienceUI} from './experience-ui.mjs?v=0933';
+import {ExperienceUI} from './experience-ui.mjs?v=0953';
 import {buildFacadeRelief} from './architecture.mjs?v=0950';
 export const PHOTO_PLACES=[
   {name:'Strand · 国王学院',lat:51.5115,lon:-0.1160,offset:[70,55,90]},

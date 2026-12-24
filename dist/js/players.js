@@ -3,7 +3,7 @@ import {wingClearanceTuck} from '../living/flight-motion.mjs';
 /** Player slots, bodies, walk update, join/leave, separation. */
 
 import * as THREE from 'three';
-import {flyPlayer} from '../living/flight.mjs?v=0932';
+import {flyPlayer} from '../living/flight.mjs?v=0953';
 import { InputState, fillBotInput } from './input.js?v=0900';
 import { createViewState, snapChase } from './chaseCam.js';
 
