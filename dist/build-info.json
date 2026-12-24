@@ -1,8 +1,11 @@
 {
-  "version": "0.9.5",
-  "date": "2026-12-16",
-  "base": "9ebbb69",
+  "version": "0.9.5.1",
+  "date": "2026-12-24",
+  "base": "c8b748b",
   "changes": [
+    "independent-cab-master",
+    "street-tailoring-and-umbrella-grip",
+    "seated-chimney-pots",
     "title-arrows-before-loading-guard",
     "arc-light-sword-trail-organic",
     "blade-ribbon-catmull-rom",
@@ -92,5 +95,5 @@
     "transition-mist-and-night-bounce",
     "conservative-street-occlusion"
   ],
-  "build": "0950a"
+  "build": "0951"
 }

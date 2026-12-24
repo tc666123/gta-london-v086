@@ -293,10 +293,10 @@ import {installPavilion} from './living/pavilion.mjs?v=0940';
 import {loadArchangel} from './living/archangel.mjs?v=0940';
 import {arrivalStage} from './living/arrival-stage.mjs';
 import {titleMenu} from './living/title-menu.mjs?v=0950a';
-import {StreetFleet,makeCoach,bodyStyle} from './living/coachwork.mjs?v=0950';
+import {StreetFleet,makeCoach,bodyStyle} from './living/coachwork.mjs?v=0951';
 import {updateDrivenVehicle} from './living/vehicle-motion.mjs?v=0950';
 import {createLocationBanner} from './living/location-banner.mjs?v=0940';
-import {installNearCivilians} from './living/near-civilians.mjs?v=0950';
+import {installNearCivilians} from './living/near-civilians.mjs?v=0951';
 import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs?v=0900';
 import {installMobileControls} from './living/mobile-controls.mjs?v=0930';
@@ -1086,7 +1086,7 @@ async function buildBuildings(){
       // 烟囱
       if(!landmarkStyle&&e.et===2&&(st===1||st===2||st===3)&&e.L>3.2&&roofKind!=='dome'&&wallTop<30&&hash2(Math.round(e.a[0]*7),Math.round(e.a[1]*7))<0.55){const mx=(e.a[0]+e.c[0])/2-nA*0.45,mz=(e.a[1]+e.c[1])/2-nZ*0.45;const len=Math.min(e.L*0.5,rr(1.6,2.6));
         const y=roofKind==='mansard'?wallTop+mansH:wallTop;STACKS.push([mx,y,mz,Math.atan2(-(e.c[1]-e.a[1]),e.c[0]-e.a[0]),len]);const np=Math.max(2,Math.floor(len/0.42));
-        for(let k=0;k<np;k++){const t=(k+0.5)/np-0.5;POTS.push([mx+(e.c[0]-e.a[0])/e.L*t*len,y+1.55,mz+(e.c[1]-e.a[1])/e.L*t*len]);}}}
+        for(let k=0;k<np;k++){const t=(k+0.5)/np-0.5;POTS.push([mx+(e.c[0]-e.a[0])/e.L*t*len,y+1.45,mz+(e.c[1]-e.a[1])/e.L*t*len]);}}}
     // 屋顶
     const roofCol=b.rc?toByte(parseColor(b.rc)||[0.4,0.4,0.42]):toByte(st===4?[0.36,0.38,0.4]:pick([[0.33,0.33,0.34],[0.38,0.37,0.36],[0.42,0.4,0.38],[0.28,0.29,0.31],[0.36,0.42,0.3]]));
     if(roofKind==='flat'){roofTris(ch.roof,ring,b.holes,flatPara?wallTop-0.9:wallTop,roofCol);
@@ -1122,7 +1122,10 @@ async function buildBuildings(){
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),cc=new THREE.Color();
   const stackGeo=new THREE.BoxGeometry(1,1,1);stackGeo.translate(0,0.5,0);const si=new THREE.InstancedMesh(stackGeo,buildingMaterial({map:FAC_TEX[1],color:0xc49080}),STACKS.length);
   STACKS.forEach((a,i)=>{q.setFromAxisAngle(UP,a[3]);p.set(a[0],a[1],a[2]);s.set(a[4],1.45,0.7);m4.compose(p,q,s);si.setMatrixAt(i,m4);});
-  const potGeo=new THREE.CylinderGeometry(0.11,0.14,0.55,8);potGeo.translate(0,0.27,0);const pi=new THREE.InstancedMesh(potGeo,buildingMaterial({color:0xa8583a,roughness:0.8}),POTS.length);
+  const potGeo=new THREE.CylinderGeometry(0.11,0.14,0.55,8);
+  // The bottom cap is seated 5 mm inside the masonry. Retain the rim and sides.
+  const bottom=potGeo.groups[2];potGeo.setIndex(Array.from(potGeo.index.array.slice(0,bottom.start)));
+  potGeo.clearGroups();potGeo.translate(0,0.27,0);const pi=new THREE.InstancedMesh(potGeo,buildingMaterial({color:0xa8583a,roughness:0.8}),POTS.length);
   POTS.forEach((a,i)=>{p.set(a[0],a[1],a[2]);m4.makeTranslation(p.x,p.y,p.z);pi.setMatrixAt(i,m4);});
   const plGeo=new THREE.BoxGeometry(1,1,1);plGeo.translate(0,0.5,0);const pl=new THREE.InstancedMesh(plGeo,std({color:0x8e9196,roughness:0.6,metalness:0.3}),PLANT.length);
   PLANT.forEach((a,i)=>{q.setFromAxisAngle(UP,a[6]);p.set(a[0],a[1],a[2]);s.set(a[3],a[4],a[5]);m4.compose(p,q,s);pl.setMatrixAt(i,m4);pl.setColorAt(i,cc.setScalar(rr(0.7,1.05)));});
@@ -3249,6 +3252,14 @@ async function init(){
     closeArrival();
     ld.classList.remove('ready');document.querySelector('#edition-actions').hidden=true;
     startIntro(living.freeRoam);
+    // Opt-in comparison route. Use normal spawn collision checks and the
+    // standard boarding path. Never redirect a story or a saved checkpoint.
+    if(choice==='explore'&&QS.get('testDrive')==='1'){
+      const end=window.CityWorld.onUpdate(()=>{
+        if(mode!=='walk'||ld.isConnected||living.paused)return;
+        end();setMode('drive','cab',{x:-55,z:-63});
+      });
+    }
   }
   setLoad('正在准备武器特效…',.97);await effects.prepare(renderer);
   living.bootWarmup=await warmScene(renderer,scene,camera,{renderTarget:composer.readBuffer,onProgress:(stage,n,total)=>setLoad(stage==='textures'?'正在上传材质 · '+n+' / '+total:'正在异步准备场景 Shader…',.97+.025*(stage==='textures'?n/Math.max(1,total):1))});

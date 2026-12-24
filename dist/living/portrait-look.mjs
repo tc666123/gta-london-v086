@@ -2,10 +2,51 @@ import {portraitFace} from './portrait-face.mjs?v=0950';
 import {outfit} from './portrait-props.mjs?v=0950';
 import * as T from 'three';
 const textures=new Map();
+const detailMaps=new Map();
+function detailMap(file,key){
+ if(!detailMaps.has(file)){
+  const url=new URL('../assets/models/people/portrait/'+file,import.meta.url);
+  detailMaps.set(file,new T.TextureLoader().loadAsync(url.href).then(map=>{
+   map.flipY=false;map.colorSpace=key==='normal'?T.NoColorSpace:T.SRGBColorSpace;
+   map.anisotropy=4;return map;
+  }).catch(e=>{detailMaps.delete(file);throw e}));
+ }
+ return detailMaps.get(file);
+}
 const files={maya:{skin:'maya-skin.jpg',hair:'maya-hair.webp',normal:'maya-cloth-normal.webp'},sam:{skin:'sam-skin.jpg'}};
-async function acquire(profile){if(!textures.has(profile)){const loader=new T.TextureLoader();textures.set(profile,Promise.all(Object.entries(files[profile]).map(async([key,file])=>{const map=await loader.loadAsync(new URL('../assets/models/people/portrait/'+file,import.meta.url).href);map.flipY=false;map.colorSpace=key==='normal'?T.NoColorSpace:T.SRGBColorSpace;map.anisotropy=4;return[key,map];})).then(Object.fromEntries).catch(e=>{textures.delete(profile);throw e;}));}return textures.get(profile);}
+async function acquire(profile){
+ if(!textures.has(profile)){
+  const maps=Object.entries(files[profile]).map(async([key,file])=>[key,await detailMap(file,key)]);
+  textures.set(profile,Promise.all(maps).then(Object.fromEntries).catch(e=>{textures.delete(profile);throw e}));
+ }
+ return textures.get(profile);
+}
 // Pattern coordinates are in the rest mesh so bands and seams follow its skin weights.
 const tailoring={
+ street:`
+  float u=abs(vCloth.x);
+  float front=smoothstep(.018,.064,vCloth.z)*(1.-smoothstep(.145,.179,u));
+  float y=vCloth.y+cut.y;
+  float zip=1.-smoothstep(.002,.005+fwidth(u),u);
+  float lapel=u-clamp((y-1.155)*.34,0.,.098);
+  float seam=1.-smoothstep(.002,.005,abs(lapel-.018));
+  float fold=1.-smoothstep(.006,.036,abs(lapel-.024));
+  float insert=1.-smoothstep(-.002,.002,lapel);
+  float collar=1.-smoothstep(.001,.004,abs(y-1.363-u*.31));
+  vec3 base=wardrobeDye;
+  if(cut.x<1.){
+    float stitch=1.-smoothstep(.0005,.002+fwidth(y),abs(fract(y*12.)-.5)/12.);
+    base*=1.-.17*stitch-.11*cos(y*75.4);
+    base=mix(base,vec3(.085,.075,.061),front*zip);
+    base*=1.-.4*front*collar;
+  }else{
+    float line=1.-smoothstep(.0006,.002+fwidth(y),abs(fract((y-1.053)*11.)-.5)/11.);
+    vec3 placket=mix(base,vec3(.34,.254,.17),line*zip);
+    vec3 wool=mix(placket,base*.48,fold+seam*.23);
+    vec3 inner=cut.x<2.?vec3(.38,.39,.377):vec3(.021,.029,.037);
+    base=mix(base,mix(wool,inner,insert),front);
+  }
+  diffuseColor.rgb=base*textileLight;`,
  ed:`
   float trim=1.-smoothstep(.002,.004,abs(vCloth.x));
   float shoulder=smoothstep(1.366,1.37,vCloth.y);
@@ -35,12 +76,16 @@ const tailoring={
   vec3 silk=mix(vec3(.52,.51,.4),vec3(.107,.033,.029),1.-smoothstep(.014,.016,abs(vCloth.x)));
   diffuseColor.rgb=mix(tweed,silk,shirt)*textileLight;`
 };
-function dye(m,colour,role){
+function dye(m,colour,role,cut){
  const value=new T.Color(colour),pattern=tailoring[role];
  m.color.setHex(0xffffff);
  m.onBeforeCompile=shader=>{
   shader.uniforms.wardrobeDye={value};
-  shader.vertexShader='varying vec3 vCloth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloth=position;transformed+=normal*.0025;');
+  if(cut){
+   shader.uniforms.cut={value:cut};
+   shader.fragmentShader='uniform vec2 cut;\n'+shader.fragmentShader;
+  }
+  shader.vertexShader='varying vec3 vCloth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloth=position;transformed+=normal*'+(cut?'.009':'.0025')+';');
   shader.fragmentShader='uniform vec3 wardrobeDye;\n'+'varying vec3 vCloth;\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    float textileLight=.5+clamp(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))*2.,0.,1.3);
@@ -56,9 +101,11 @@ function dye(m,colour,role){
 
 // The crowd already carries colours for each person. Carry them across the
 // switch to a skinned actor, without recompiling a shader for each outfit.
-export function streetWardrobe(model,profile){
+export function streetWardrobe(model,profile,enhanced=true){
+ const cut=new T.Vector2(0,profile==='maya'?.085:0);
  const knit=new T.Color(),face=portraitFace(model,profile,'street',knit),materials=new Set();
- const coats=[],trousers=[],hair=[],skin=[];
+ const coats=[],trousers=[],hair=[],skin=[],faces=[];
+ let requested=false;
  const reference=new T.Color(0xe6b693);
  model.traverse(o=>{
   if(!o.isMesh)return;
@@ -67,15 +114,24 @@ export function streetWardrobe(model,profile){
    materials.add(m);
    const name=m.name.toLowerCase();
    m.metalness=0;m.roughness=.83;m.envMapIntensity=.47;
-   if(/full-length top|original top/.test(name))coats.push(dye(m,0xffffff));
+   if(/full-length top|original top/.test(name))coats.push(enhanced?dye(m,0xffffff,'street',cut):dye(m,0xffffff));
    if(/tailored trousers|original bottom/.test(name))trousers.push(dye(m,0xffffff));
    if(/short01|ponytail|hair roots/.test(name))hair.push(m.color);
-   if(name.endsWith('body.body'))skin.push(m.color);
+   if(name.endsWith('body.body')){
+    skin.push(m.color);
+    faces.push(m);
+   }
    face(m,name);
   }
  });
  return (ped,identity)=>{
   if(ped.coat)knit.copy(ped.coat);else knit.setHex(identity.coat);
+  if(enhanced&&!requested){
+   requested=true;
+   detailMap(files[profile].skin,'skin').then((skin)=>{for(const m of faces){m.map=skin;m.needsUpdate=true}}).catch(()=>{requested=false});
+  }
+  cut.x=ped.style==='older'?1:(ped.visualIdentity||0)%3;
+  if(enhanced)knit.lerp(new T.Color(0x343233),.14);
   for(const c of coats)c.copy(knit);
   for(const c of trousers)if(ped.trousers)c.copy(ped.trousers);else c.setHex(identity.trousers);
   for(const c of hair)c.setHex(identity.hair).multiplyScalar(6.5);

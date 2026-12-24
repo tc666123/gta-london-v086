@@ -604,6 +604,39 @@ function shared(){
  return fixed;
 }
 
+// Only swap buffers after all seven groups validate. Keep rig, suspension,
+// instruments, weather uniforms and chase camera attached throughout.
+let masterCab;
+function readCab(d) {
+ return masterCab??=import('three/addons/loaders/GLTFLoader.js').then(async({GLTFLoader})=>{
+  const {scene}=await new GLTFLoader().loadAsync(new URL('../assets/models/cab-0951.glb',import.meta.url).href);
+  const body={};
+  for(const key of ['paint','trim','glass','metal','tyre','head','rear']){
+   const g=scene.getObjectByName(key)?.geometry;
+   if(!g?.attributes.color||!g.attributes.normal||!g.index)throw Error('Invalid cab part '+key);
+   g.computeBoundingBox();body[key]=g;
+  }
+  if(Math.abs(body.tyre.boundingBox.min.y+d.r)>.001)throw Error('Wheel radius mismatch');
+  const b={trim:new Sheet(),metal:new Sheet(),print:new Sheet()};
+  cockpit(b,d);
+  decal(b,2,[0,.443,2.363],.516,.109);
+  decal(b,3,[0,.597,-2.344],.516,.109,pi);
+  decal(b,6,[0,1.957,.372],.472,.104);
+  decal(b,6,[0,1.957,.073],.472,.104,pi);
+  body.print=b.print.finish();
+  for(const key of ['trim','metal']){
+   const sheet=b[key],g=body[key],a=g.attributes,offset=sheet.xyz.length/3;
+   for(let i=0;i<a.position.count;i++){
+    for(const [dst,attr] of [[sheet.xyz,a.position],[sheet.n,a.normal],[sheet.col,a.color]])
+     dst.push(attr.getX(i),attr.getY(i),attr.getZ(i));
+    sheet.uv.push(0,0);
+   }
+   for(const i of g.index.array)sheet.index.push(i+offset);
+   body[key]=sheet.finish();
+  }
+  return body;
+ }).catch(e=>{console.warn('Classic taxi retained',e);return null});
+}
 export function makeCoach(style,colour){
  if(!library.has(style))library.set(style,compile(style));
  const {geometry,d,dash,tire,shadow}=library.get(style);
@@ -613,7 +646,7 @@ export function makeCoach(style,colour){
   roughness:d.bus?.421:.321,clearcoat:d.bus?.46:.71,clearcoatRoughness:d.bus?.263:.183,side:T.DoubleSide});
  // A slightly chalkier road-film band below the door pressings breaks up
  // the sky reflection. The inner face is a dark lining seen from the cab.
- paint.customProgramCacheKey=()=> 'fleet-coat-1';
+ paint.customProgramCacheKey=()=>d.cab?'hire-cab-2':'fleet-coat-1';
  paint.onBeforeCompile=shader=>{
   shader.uniforms.fleetRain=wet;
   shader.vertexShader='varying vec3 fleetLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfleetLocal=position;');
@@ -623,11 +656,15 @@ export function makeCoach(style,colour){
     float film=1.-smoothstep(.22,.64,fleetLocal.y+.024*sin(fleetLocal.z*9.));
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.62+vec3(.014,.012,.009),film);
     roughnessFactor=clamp(roughnessFactor+.18*film-.061*fleetRain,.15,.93);
-    if(!gl_FrontFacing){ diffuseColor.rgb=vec3(.027,.026,.025); roughnessFactor=.85; }
+    if(!gl_FrontFacing && ${d.cab?'false':'true'}){ diffuseColor.rgb=vec3(.027,.026,.025); roughnessFactor=.85; }
    `);
  };
  const mat={...shared(),paint,head:new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),
   rear:new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})};
+ if(d.cab){
+  mat.metal=mat.metal.clone();
+  for(const key of ['metal','head','rear'])mat[key].side=T.DoubleSide;
+ }
  if(d.patrol)for(const name of ['blueL','blueR'])mat[name]=new T.MeshBasicMaterial({color:0x247aff,toneMapped:false});
  const mesh=(parent,geo,key,casts=false)=>{
   const m=new T.Mesh(geo,mat[key]);m.name='Coach / '+key;
@@ -655,6 +692,15 @@ export function makeCoach(style,colour){
  const suspension={rig,wheel,wipers,beams:parts.head,stops:parts.rear,dayRunning:true,bus:d.bus,wheelbase:d.axles[1]-d.axles[0],
   pitch:state(),roll:state(),travel:state(),phase:0};
  Object.assign(outer.userData,{style,paint,wheels,radius:d.r,suspension});
+ if(d.cab&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('street')!=='classic'){
+  readCab(d).then(body=>{
+   if(!body)return;
+   for(const [key,part] of Object.entries(parts))part.geometry=body[key];
+   for(const w of wheels)w.tyre.geometry=body.tyre;
+   paint.metalness=.29;paint.clearcoat=.92;paint.roughness=.255;paint.clearcoatRoughness=.125;
+   outer.userData.master='cab-0951';
+  });
+ }
  if(d.patrol)outer.userData.strobes=[parts.blueL,parts.blueR];
  return outer;
 }

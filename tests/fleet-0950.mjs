@@ -120,3 +120,39 @@ localTest('police estate faces the direction of travel, retains independent ligh
  first.start(target,free);assert.equal(first.car.mesh.userData.coach,coach);
  assert.equal(scene.children.length,2);
 });
+
+localTest('independent cab loads once, preserving the existing axles, seats and lights',async t=>{
+ const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+ const {readFile}=await import('node:fs/promises');
+ const bytes=await readFile(new URL('../dist/assets/models/cab-0951.glb',import.meta.url));
+ assert(bytes.length<1200000);
+ const previous=globalThis.location;
+ globalThis.location={search:'?testDrive=1'};
+ t.after(()=>{if(previous===undefined)delete globalThis.location;else globalThis.location=previous});
+ const read=t.mock.method(GLTFLoader.prototype,'loadAsync',async function(url){
+  assert.match(url,/cab-0951\.glb$/);
+  return this.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'');
+ });
+ const {makeCoach}=await fleet();
+ const a=makeCoach('cab',0x151519),b=makeCoach('cab',0x283641);
+ const light=a.userData.suspension.beams,old=a.getObjectByName('Coach / paint').geometry;
+ for(let i=0;i<100&&!a.userData.master;i++)await new Promise(resolve=>setTimeout(resolve,5));
+ assert.equal(read.mock.callCount(),1);
+ assert.equal(a.userData.master,'cab-0951');
+ assert.equal(a.userData.suspension.beams,light);
+ assert.notEqual(a.getObjectByName('Coach / paint').geometry,old);
+ for(const key of ['paint','metal','trim','head','rear','glass','print']){
+  const part=a.getObjectByName('Coach / '+key);
+  assert.equal(part.geometry,b.getObjectByName('Coach / '+key).geometry);
+  part.geometry.computeBoundingBox();
+  const {min,max}=part.geometry.boundingBox;
+  assert(min.z>=-2.38&&max.z<=2.38&&min.x>=-1.165&&max.x<=1.165,key);
+ }
+ for(const w of a.userData.wheels){
+  const g=w.tyre.geometry;
+  assert(Math.abs(g.boundingBox.min.y+w.pivot.position.y)<.001);
+  assert.equal(g,b.userData.wheels[0].tyre.geometry);
+ }
+ globalThis.location.search='?street=classic';
+ assert.equal(makeCoach('cab',0).getObjectByName('Coach / paint').geometry,old);
+});

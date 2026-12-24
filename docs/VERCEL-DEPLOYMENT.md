@@ -1,26 +1,7 @@
-# Vercel 部署与更新
+# GTA London 上线核验
 
-已从 3028389 的 0950a 发布文件制作独立部署，完整保留 3D 模型和贴图。用于免登录试运行的临时网址为 https://rushing-maroon-d9mq6ha.tmp.now/ 。该地址在 2026-12-22 04:02:29 UTC 到期，必须在到期前认领到自己的 Vercel 账户，才能长期使用。认领地址属于管理凭据，仅保留在本机 work/vercel-deploy 中，不能放入仓库、公开日志或发给其他玩家。
+公开发行仓库为 [tc666123/gta-london-v086](https://github.com/tc666123/gta-london-v086/tree/public-batches) 的 public-batches 分支。GitHub Pages 由 Publish game 工作流发布 dist。正式游戏地址为 [Vercel](https://gta-london-v086.vercel.app/)。旧匿名临时地址已过期。
 
-## 长期发布
+Vercel 当前关联另一份仓库副本。直接推送 public-batches 只会触发 Pages。每次发布要用已登录、已链接正式项目的 Vercel CLI 从同一 Git 提交导出 dist、vercel.json 和 .vercelignore，在干净的部署目录执行生产发布。不可把本机 .env、认证信息、原始素材、开发目录或私有部署日志打包。避免在副本更新 main 覆盖正式发布。
 
-需要先连接项目所有者的 Vercel 账户，再通过 Vercel 的 GitHub 导入创建正式项目。
-
-- 仓库为 tc666123/gta-london-v086。
-- Production Branch 设置为 public-batches。
-- Root Directory 使用仓库根目录。
-- Framework Preset 使用 Other，Output Directory 为 dist。
-- 仓库根目录 vercel.json 已提供静态部署配置，不执行依赖安装和构建。
-- 保留默认静态文件路径，不添加将所有请求重写为 index.html 的规则，以免缺失模型或 JavaScript 时返回 HTML。
-- 更新通过现有分支发布，Vercel Git 集成收到推送后自动部署。需要实际完成账户连接和 Git 集成后，这个行为才会生效。
-- 每次发布检查正式项目的固定域名，确认 build-info.json、加载、探索、独立剧情及相册行为。每次生成的预览地址不作为长期分享地址。
-
-当前尚未确认长期项目和 Git 集成已绑定，不能宣称自动同步已开启。后续设置完成后，在这里记录正式域名和项目 ID，不记录令牌。
-
-## 费用、存档及可见性
-
-本轮使用免登录临时部署，没有添加付费服务。正式绑定时使用免费方案并确认其资源额度。更换网址不会自动把 GitHub 仓库改成私有，目前仓库保持公开。
-
-浏览器必须下载游戏客户端代码、模型和贴图，独立域名本身不能防止复制客户端资源。私有仓库可以限制访问开发历史和原始工程，但不能隐藏浏览器运行的内容。
-
-存档与相册存储在浏览器中，按域名隔离。新地址不会自动读取 GitHub Pages 的本地存档，原地址的数据保留。正式域名固定后再进行存档迁移，避免在即将到期的试用域名上长期游玩。
+检查两站的 build-info.json 和 living/version.json，再核对更新模块及二进制模型的内容。测试启动、交互和浏览器实际加载的资源。若任一站失败，单独说明。新网址不会让公开仓库变私有。

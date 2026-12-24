@@ -1,11 +1,12 @@
 import {gaitMixer,portraitMotion,walkingStance} from './portrait-motion.mjs?v=0950';
-import {applyPortraitLook,streetWardrobe} from './portrait-look.mjs?v=0950';
+import {applyPortraitLook,streetWardrobe} from './portrait-look.mjs?v=0951';
 import {loadMaya} from './story-characters.mjs?v=0950';
 import {applyCivilianIdentity,civilianIdentity} from './civilian-identity.mjs?v=0900';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 
+const enhanced=typeof location==='undefined'||new URLSearchParams(location.search).get('street')!=='classic';
 const limits={low:0,mid:2,balanced:2,high:3,cinematic:3};
 const acquireDistance=12;
 const releaseDistance=18;
@@ -51,10 +52,46 @@ function createVariant(asset,street=false){
  const joints={};
  for(const name of new Set([...reactionJoints,...Object.keys(supportRadii)]))joints[name]=model.getObjectByName(name);
  const base=reactionJoints.map(name=>({bone:joints[name],quaternion:new THREE.Quaternion()}));
- const dress=street?streetWardrobe(model,maya?'maya':'sam'):null;
- return {model,mixer,walk,idle,joints,base,gait,dress,stance:street?walkingStance(model):null};
+ const grip=[];
+ if(street&&enhanced){
+  for(const name of ['hand_l',...['index','middle','ring','pinky','thumb'].flatMap(f=>[1,2,3].map(n=>f+'_0'+n+'_l'))]){
+   const bone=model.getObjectByName(name);
+   if(!bone)continue;
+   base.push({bone,quaternion:new THREE.Quaternion()});
+   joints[name]=bone;
+  }
+  for(const finger of ['index','middle','ring','pinky']){
+   const chain=[1,2,3].map(i=>joints[finger+'_0'+i+'_l']);
+   if(chain.every(Boolean))grip.push(chain);
+  }
+ }
+ const dress=street?streetWardrobe(model,maya?'maya':'sam',enhanced):null;
+ return {model,mixer,walk,idle,joints,base,gait,grip,dress,stance:street?walkingStance(model):null};
 }
 
+// One sewn umbrella per occupied slot, with a shared ribbed canopy.
+let shell,staff;
+function rainGear(){
+ if(!shell){
+  const positions=[],indices=[],colors=[];
+  for(let j=0;j<7;j++)for(let i=0;i<=48;i++){
+   const u=j/6,a=i*Math.PI/24,r=u*.524,pleat=(1-Math.cos(8*a))*.5;
+   positions.push(Math.cos(a)*r,.987-.208*u*u-.016*pleat*u,Math.sin(a)*r);
+   const light=i%6===0?.41:j===6?.53:1;
+   colors.push(light,light,light);
+   const n=j*49+i;
+   if(j&&i)indices.push(n-50,n-1,n,n-50,n,n-49);
+  }
+  shell=new THREE.BufferGeometry();
+  shell.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  shell.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));shell.setIndex(indices);shell.computeVertexNormals();
+  staff=new THREE.CylinderGeometry(.006,.01,1.094,8).translate(0,.462,0);
+ }
+ const root=new THREE.Group();root.name='Hand-held umbrella';
+ root.add(new THREE.Mesh(shell,new THREE.MeshStandardMaterial({color:0x26343f,vertexColors:true,roughness:.52,side:THREE.DoubleSide})),
+  new THREE.Mesh(staff,new THREE.MeshStandardMaterial({color:0x493e38,metalness:.4,roughness:.39})));
+ return root;
+}
 function createSlot(assets,parent){
  const root=new THREE.Group();root.visible=false;
  const body=new THREE.Group();root.add(body);parent.add(root);
@@ -97,10 +134,14 @@ function assign(slot,ped,lod,maya){
  }
 }
 
+function needsRainGear(ped,world,time){
+ return enhanced&&!!ped.hasUmbrella&&world.rain>.18&&ped.health!==0&&!(ped.downUntil>time)&&ped.state!=='fleeing';
+}
+
 function isEligible(ped,world,time){
  if(!['man','woman','older'].includes(ped.style)||!Number.isFinite(ped.x)||!Number.isFinite(ped.z))return false;
  const down=(ped.downUntil||0)>time||ped.health===0;
- return !(ped.hasUmbrella&&(world?.rain||0)>.18&&!down&&ped.state!=='fleeing');
+ return enhanced||!(ped.hasUmbrella&&(world?.rain||0)>.18&&!down&&ped.state!=='fleeing');
 }
 
 function distanceSquared(ped,camera){
@@ -119,8 +160,12 @@ function chooseActors(slots,budget,peds,camera,world,time,loadFemale){
   const limit=female?(keep?10.5:7.5):(keep?releaseDistance:acquireDistance);
   if(distance>limit**2)continue;
   if(female&&!(maya=loadFemale()))continue;
-  const ahead=(ped.x-camera.position.x)*view.x+(ped.z-camera.position.z)*view.z;
-  candidates.push({ped,distance,priority:distance*(ahead>0?1:3)*(keep?.62:1)});
+  const ahead=(ped.x-camera.position.x)*view.x+(ped.z-camera.position.z)*view.z+((ped.y||0)+.85-camera.position.y)*view.y;
+  // A passer-by behind the lens must not displace someone we can see.
+  if(enhanced&&ahead<-.9)continue;
+  const alignment=ahead/Math.max(.1,Math.sqrt(distance));
+  const angle=enhanced?1+5*Math.max(0,.77-alignment):(ahead>0?1:3);
+  candidates.push({ped,distance,priority:distance*angle*(keep?.62:1)});
  }
  candidates.sort((a,b)=>a.priority-b.priority);
  // Maya has no reduced mesh. Only one of the existing slots may draw it.
@@ -252,6 +297,36 @@ function poseActor(slot,dt,camera,world,time){
   }
   slot.body.position.y+=(ground-minimum)*THREE.MathUtils.smoothstep(fall,.25,.68)/slot.root.scale.y;
  }
+ if(enhanced&&!down){
+  for(const sign of [1,-1]){
+   const s=sign===1?'l':'r',elbow=j['lowerarm_'+s],upper=j['upperarm_'+s];
+   const pt=slot.body.worldToLocal(elbow.getWorldPosition(supportPoint));
+   pt.x=sign*(.225+slot.variation*.009);
+   aimJoint(upper,elbow,slot.body.localToWorld(pt),.52);
+  }
+ }
+ const shelter=needsRainGear(ped,world,time);
+ if(slot.gear)slot.gear.visible=!!shelter;
+ if(shelter){
+  if(!slot.gear){slot.gear=rainGear();slot.root.add(slot.gear);}
+  const gear=slot.gear;
+  gear.children[0].material.color.setHex([0x1e2934,0x563338,0x2d4641,0x37415b][ped.visualIdentity%4]);
+  aimJoint(j.upperarm_l,j.lowerarm_l,slot.body.localToWorld(armTarget.set(.282,1.082,.03)),.97);
+  aimJoint(j.lowerarm_l,j.hand_l,slot.body.localToWorld(armTarget.set(.188,1.224+.013*glance,.281)),.99);
+  // The handle passes across the palm. Curl each segment around the same
+  // axis, then restore the animation pose before sampling the next frame.
+  if(j.middle_01_l)aimJoint(j.hand_l,j.middle_01_l,slot.body.localToWorld(armTarget.set(.086,1.241,.38)),.9);
+  j.hand_l.getWorldPosition(gear.position);
+  if(j.middle_01_l)gear.position.lerp(j.middle_01_l.getWorldPosition(supportPoint),.9);
+  slot.root.worldToLocal(gear.position);
+  gear.position.z+=.012;
+  gear.rotation.set(-.19+glance*.018,0,.192+.012*sway);
+  for(const [a,b,c] of variant.grip){
+   const y=slot.root.worldToLocal(a.getWorldPosition(supportPoint)).y-gear.position.y;
+   aimJoint(a,b,gear.localToWorld(armTarget.set(-.012,y,.019)),.84);
+   aimJoint(b,c,gear.localToWorld(armTarget.set(.017,y,.011)),.92);
+  }
+ }
  variant.model.visible=true;
  slot.root.visible=true;
  slot.selected=true;
@@ -316,7 +391,7 @@ export async function installNearCivilians(scene,{quality=()=> 'mid',getPeds=()=
   for(const slot of slots)if(slot.ped){
    slot.poseAge+=elapsed;
    // Keep the proxy at the actual contact point between 24 Hz mid-range poses.
-   if(slot.selected&&slot.lod!==0&&slot.poseAge<1/24&&distanceSquared(slot.ped,camera)>7**2){
+   if(slot.selected&&slot.lod!==0&&slot.poseAge<1/24&&!!slot.gear?.visible===needsRainGear(slot.ped,world,time)&&distanceSquared(slot.ped,camera)>7**2){
     slot.root.position.set(slot.ped.x,slot.ped.y||0,slot.ped.z);
     continue;
    }
