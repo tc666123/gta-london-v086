@@ -1,6 +1,6 @@
 # 黑色出租车与雨中行人 · 0.9.5.1
 
-[新车试驾](https://gta-london-v086.vercel.app/?v=0951&testDrive=1&lang=zh) · [旧车对照](https://gta-london-v086.vercel.app/?v=0951&testDrive=1&street=classic&lang=zh)
+[新车试驾](https://gta-london-v086.vercel.app/?v=0951a&testDrive=1&lang=zh) · [旧车对照](https://gta-london-v086.vercel.app/?v=0951a&testDrive=1&street=classic&lang=zh)
 
 两边均选「自由探索」。车辆用相同地点的可用车位、原有驾驶和碰撞系统。C 切换车内视角。对照开关只还原近景车身与街头行人表现，环境和交互逻辑共用新版。普通网址不改变开场，剧情、继续存档和大天使模型均保留。
 

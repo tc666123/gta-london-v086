@@ -32,8 +32,10 @@ export class PhoneController {
     this.lastInputTime = 0;
     this.lastAction = 0;
     this.phones = 0;
-    // Pages serves the touch HUD, not the optional LAN controller relay.
-    this.staticHost = globalThis.location?.hostname?.endsWith('.github.io') === true;
+    // Static sites use the on-screen touch controls. The optional controller
+    // EventSource requires the separate LAN relay provided by serve.js.
+    const host = globalThis.location?.hostname || '';
+    this.staticHost = host.endsWith('.github.io') || host.endsWith('.vercel.app');
     if (this.staticHost) {
       this.button = document.createElement('button');
       return;

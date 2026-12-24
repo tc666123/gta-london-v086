@@ -3,6 +3,7 @@
   "date": "2026-12-24",
   "base": "c8b748b",
   "changes": [
+    "static-host-skip-lan-relay",
     "independent-cab-master",
     "street-tailoring-and-umbrella-grip",
     "seated-chimney-pots",
@@ -95,5 +96,5 @@
     "transition-mist-and-night-bounce",
     "conservative-street-occlusion"
   ],
-  "build": "0951"
+  "build": "0951a"
 }
