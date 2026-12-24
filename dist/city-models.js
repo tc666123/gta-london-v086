@@ -552,7 +552,14 @@ function createCityModels(THREE, mergeGeometries, time) {
     tapered(0.052, 0.058, 0.13, 0.94, [0, 1.544, 0.009], 0xe8d4c4, 0, 2);
     const headRadial = detail ? 12 : 6;
     const headSize = child ? 1.19 : 1;
-    batch.add(new THREE.SphereGeometry(1, headRadial, detail ? 8 : 4)
+    if(detail){
+      const face=[[0,-.112,.04],[.042,-.103,.032],[.072,-.067,.009],[.088,-.024,0],[.089,.034,0],[.071,.08,0],[.037,.106,0],[0,.114,0]];
+      const head=new THREE.LatheGeometry(face.map(([x,y])=>new THREE.Vector2(x,y)),headRadial);
+      const attr=head.attributes.position;
+      for(let i=0;i<attr.count;i++)attr.setZ(i,attr.getZ(i)*1.057+face[i%face.length][2]);
+      head.computeVertexNormals();
+      batch.add(head.scale(headSize,headSize,headSize).translate(0,1.66,.013),white,0,2);
+    }else batch.add(new THREE.SphereGeometry(1, headRadial, 4)
       .scale(0.089 * headSize, 0.113 * headSize, 0.092 * headSize).translate(0, 1.660, 0.013), white, 0, 2);
     const hair = new THREE.SphereGeometry(1, headRadial, detail ? 5 : 3, 0, Math.PI * 2, 0, Math.PI * 0.53);
     hair.rotateX(-0.22).scale(0.097 * headSize, 0.119 * headSize, 0.103 * headSize).translate(0, 1.665, 0.009);
@@ -563,9 +570,11 @@ function createCityModels(THREE, mergeGeometries, time) {
       oval([0.081, 0.034, 0.064], [0, 1.439, -0.153], 0x283845);
     }
     if (detail) {
-      oval([0.016, 0.027, 0.021], [0, 1.646, 0.099], 0xe4c6b0, 0, 2);
+      oval([.021,.0038,.006],[0,1.606,.096],0xa76a60,0,2);
+      oval([0.013, 0.024, 0.021], [0, 1.646, 0.099], 0xe4c6b0, 0, 2);
       for (const x of [-0.034, 0.034]) {
-        oval([0.013, 0.005, 0.004], [x, 1.684, 0.095 * headSize], 0x392f30);
+        oval([0.013, 0.005, 0.004], [x, 1.68, 0.102 * headSize], 0x392f30);
+        oval([.019,.003,.005],[x,1.694,.101*headSize],0x483830);
         if (older) batch.add(new THREE.TorusGeometry(0.024, 0.0034, 5, 9).translate(x, 1.683, 0.105), 0x474347);
       }
       oval([0.091, 0.051, 0.081], [0, 1.511, -0.052], 0xa9aeb5, 0, 1);
@@ -587,12 +596,13 @@ function createCityModels(THREE, mergeGeometries, time) {
       }
     `;
     const stride = `
-      float phase = walkTime * walk.x + walk.y;
+      float phase = walk.y;
       float side = sign(features.x);
       float limb = abs(features.x);
-      float walking = step(0.01, walk.x);
+      float walking = clamp(walk.x,0.0,1.0);
       float lift = max(0.0, side * cos(phase)) * walking;
-      float knee = limb == 1.0 ? lift * 0.55 : 0.0;
+      float knee = limb == 1.0 ? lift * 0.63 : 0.0;
+      float elbow = limb == 2.0 ? (-.12-.21*max(0.0,side*sin(phase+.32))*walking)*(1.0-smoothstep(1.07,1.19,position.y)) : 0.0;
       float swing = limb == 4.0 ? 0.0 : side * sin(phase) * (limb == 1.0 ? 0.39 : -0.25) * (1.0 - walk.z * 1.7) * walking;
       float lean = walk.z * (limb == 4.0 ? 1.0 : smoothstep(0.72, 1.4, position.y));
     `;
@@ -608,10 +618,13 @@ function createCityModels(THREE, mergeGeometries, time) {
               transformed = rotateStride(transformed - vec3(0.0, 0.47, 0.0), knee * flex) + vec3(0.0, 0.47, 0.0);
             }
             if (limb > 0.0) {
+              if (limb == 2.0) transformed=rotateStride(transformed-vec3(0.,1.13,0.),elbow)+vec3(0.,1.13,0.);
               float pivot = limb == 1.0 ? 0.88 : 1.43;
               transformed = rotateStride(transformed - vec3(0.0, pivot, 0.0), swing) + vec3(0.0, pivot, 0.0);
             }
-            transformed.y -= 0.05 * sin(phase) * sin(phase) * walking;
+            transformed.y -= .033*sin(phase)*sin(phase)*walking;
+            transformed.x += .021*cos(phase-.25)*walking*smoothstep(.1,.95,position.y);
+            transformed.y += .005*sin(walkTime*2.1+phase)*(1.-walking)*smoothstep(.87,1.52,position.y);
             transformed = rotateStride(transformed - vec3(0.0, 0.85, 0.0), lean) + vec3(0.0, 0.85, 0.0);
           `);
         if (m === material) {
@@ -622,7 +635,7 @@ function createCityModels(THREE, mergeGeometries, time) {
               {
                 ${stride}
                 if (limb == 1.0) objectNormal = rotateStride(objectNormal, knee * (1.0 - smoothstep(0.37, 0.55, position.y)));
-                if (limb > 0.0) objectNormal = rotateStride(objectNormal, swing);
+                if (limb > 0.0) objectNormal = rotateStride(objectNormal, swing+elbow);
                 objectNormal = rotateStride(objectNormal, lean);
               }
             `)

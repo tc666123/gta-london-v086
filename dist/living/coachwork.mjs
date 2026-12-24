@@ -17,7 +17,7 @@ const clock={value:0};
 let atlas,shadowTexture;
 
 export function bodyStyle(kind,id=0) {
- return kind==='car'?['saloon','estate','hatch'][id%3]:kind;
+ return kind==='car'?['saloon','estate','hatch','saloon','grandtourer','crosscountry','hatch','estate','heritage','saloon','crosscountry','hatch'][id%12]:kind;
 }
 
 // A single indexed draw per surface finish, including repeated details.
@@ -206,13 +206,13 @@ function passengerCabin(b,d){
   b.metal.rod(side(s,0,.028),side(s,1,.028),.011,steel);
   b.paint.rod(side(s,0,.99),side(s,1,.99),.026,one,8);
   // Real door cuts follow the side pressings, not free-floating black bars.
-  const doorZ=van?[-1.9,.22,1.24]:cab?[-1.04,-.13,.984]:[-.982,-.16,.91];
+  const doorZ=d.sport?[-.666,.893]:van?[-1.9,.22,1.24]:cab?[-1.04,-.13,.984]:[-.982,-.16,.91];
   for(const z of doorZ){
    const high=[s*(w-.023),belt-.044,z],mid=[s*(w+.006),belt-.16,z];
    const low=[s*(w-.006),d.base+.094,z];
    b.trim.rod(low,mid,.006,jet,4);b.trim.rod(mid,high,.006,jet,4);
   }
-  for(const z of [doorZ[0]+.14,doorZ[1]+.155]){
+  for(const z of (d.sport?[-.51]:[doorZ[0]+.14,doorZ[1]+.155])){
    b.trim.box(s*(w+.003),belt-.126,z,.014,.051,.175,jet,.006);
    b.metal.box(s*(w+.014),belt-.119,z,.026,.028,.158,steel,.01);
   }
@@ -236,10 +236,10 @@ function passengerCabin(b,d){
    b.trim.rod(screen(.5,0),screen(.5,1),.012,jet);
   } else windowPane(b,screen,s<0,s<0?.085:.053,s<0?.097:.05,10,4);
  }
- b.paint.patch((u,t)=>{
+ (d.vintage?b.trim:b.paint).patch((u,t)=>{
   const x=2*u-1;
   return [top*x,roof+.045*(1-x*x)+.039*Math.sin(pi*t),blend(back,header,t)];
- },12,9,one,true);
+ },12,9,d.vintage?0xe4d7ba:one,true);
  if(hatch||estate||cab)b.paint.box(0,roof+.016,back-.035,top*1.93,.058,.157,one,.024);
  b.rear.box(0,roof-.018,back-.097,.34,.023,.018,0xf82a1e);
  // Rear bench, separate backrests, head restraints, taxi divider.
@@ -379,7 +379,7 @@ function lamps(b,d){
  const {cab,van,bus,end,w}=d;
  for(const s of sides){
   const x=s*(bus?.926:cab?.647:van?.758:.625),y=bus?.821:cab?.754:van?.904:.642;
-  if(cab||bus){
+  if(cab||bus||d.vintage){
    // Convex optic, bezel, reflector and separate day ring.
    b.trim.disk(x,y,end-.026,.163,jet,.106,26);
    b.metal.ring(x,y,end+.034,.132,.014,steel);
@@ -517,7 +517,7 @@ function wheelMesh(d){
  // One outer wheel face. Mirror the geometry for the other side at mount.
  const spin=(r,z,t,c)=>geo.append(new T.TorusGeometry(r,t,4,24).rotateY(pi/2).translate(z,0,0),c);
  spin(rim*.962,h+.004,.009,steel);spin(rim*1.091,h,.004,0x313337);
- const n=bus?10:cab?9:5;
+ const n=bus?10:cab?9:d.sport?10:d.outdoor?6:5;
  for(let i=0;i<n;i++){
   const a=2*pi*i/n;
   const part=new T.BoxGeometry(.024,rim*.721,rim*(bus?.184:cab?.268:.176));
@@ -530,7 +530,7 @@ function wheelMesh(d){
 
 function compile(style){
  const classic=style==='routemaster',bus=classic||style==='bus',cab=style==='cab',
-  van=style==='van',hatch=style==='hatch',estate=style==='estate',patrol=style==='patrol';
+  van=style==='van',hatch=style==='hatch',estate=style==='estate'||style==='crosscountry',patrol=style==='patrol';
  const end=classic?4.3:bus?5.6:van?2.65:cab?2.3:2.2;
  const axles=classic?[-1.85,2.75]:bus?[-3.4,3.8]:van?[-1.7,1.7]:cab?[-1.44,1.44]:[-1.38,1.35];
  const d={classic,bus,cab,van,hatch,estate,patrol,axles,end,
@@ -546,8 +546,42 @@ function compile(style){
   back:bus?-end:van?-2.405:cab?-1.769:estate||patrol?-1.828:hatch?-1.512:-.951,
   front:bus?end:van?1.731:cab?1.157:1.061,
   header:classic?4.104:bus?end:van?.95:cab?.563:hatch?.255:.19};
+ if(style==='grandtourer')Object.assign(d,{sport:true,belt:.938,roof:1.302,top:.626,back:-.753,rear:-1.964,front:.963,header:.046,base:.158});
+ if(style==='crosscountry')Object.assign(d,{outdoor:true,roof:1.659,top:.726,base:.258,header:.38,back:-1.773,belt:1.049});
+ if(style==='heritage')Object.assign(d,{vintage:true,roof:1.502,top:.667,back:-1.247,rear:-1.625,front:.895,header:.505,belt:.918});
  const b=Object.fromEntries(['paint','trim','glass','metal','print','rear','head','blueL','blueR'].map(k=>[k,new Sheet()]));
  if(bus)doubleDeck(b,d);else passengerBody(b,d);
+ if(d.vintage){
+  for(const s of sides){
+   b.metal.box(0,.363,s*2.217,1.672,.079,.085,steel,.035);
+   b.metal.rod([s*.898,.789,-1.95],[s*.898,.789,1.907],.012,steel);
+   b.metal.rod([s*.666,1.503,-1.25],[s*.666,1.503,.504],.019,steel);
+  }
+  for(let i=-6;i<=6;i++)b.metal.box(i*.049,.629,2.246,.009,.204,.014,steel);
+ }
+ if(d.sport){
+  for(const s of sides){
+   b.trim.box(s*.893,.191,0,.068,.069,1.934,jet,.018);
+   b.metal.disk(s*.604,.302,-2.213,.061,steel,.062);
+   b.trim.disk(s*.604,.302,-2.248,.049,jet,.014);
+   b.trim.box(s*.478,.939,-2.01,.044,.177,.093,seal,.01);
+  }
+  b.trim.box(0,1.028,-2.023,1.565,.046,.176,seal,.019);
+  b.trim.box(0,.193,2.132,1.478,.041,.19,jet,.018);
+ }
+ if(d.outdoor){
+  // A tapered roof box carried by two crossbars on raised longitudinal rails.
+  for(const s of sides){
+   b.trim.box(s*.917,.299,0,.131,.064,1.881,seal,.018);
+   for(const z of [-1.349,-.066])b.trim.box(s*.641,d.roof+.052,z,.059,.109,.139,jet,.014);
+  }
+  for(const z of [-1.349,-.066])b.metal.box(0,d.roof+.107,z,1.435,.044,.063,smoke,.016);
+  b.trim.box(0,d.roof+.179,-.706,.924,.106,1.874,jet,.048);
+  b.trim.patch((u,t)=>{
+   const a=2*pi*u,w=Math.sqrt(Math.max(0,1-t*t)),q=Math.sin(a);
+   return [.47*Math.cos(a)*w,d.roof+.222+t*(.204-.058*q),-.706+.953*q*w];
+  },32,9,0x414c55,true);
+ }
  lamps(b,d);
  const dash=cockpit(b,d);
  const geometry=Object.fromEntries(Object.entries(b).filter(([,p])=>p.xyz.length).map(([id,p])=>[id,p.finish()]));

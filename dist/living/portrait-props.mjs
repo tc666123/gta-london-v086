@@ -126,6 +126,14 @@ export function outfit(model,role,profile){
   // Dimensions above are in metres. Remove the FBX armature's imported unit conversion only.
   item.scale.setScalar(model.getWorldScale(new T.Vector3()).x/joint.getWorldScale(new T.Vector3()).x);
   joint.add(item);
+  return item;
+ }
+ if(profile==='sam'&&role==='street'){
+  const cap=fit('head',flatCap),frames=fit('head',spectacles);
+  return (seed,older)=>{
+   if(cap)cap.visible=older?seed%3!==0:seed%11===1;
+   if(frames)frames.visible=older||Math.floor(seed/13)%6===2;
+  };
  }
  if(profile==='maya'&&role==='nora')fit('spine_03',camera);
  if(profile==='maya'&&role==='mara')fit('spine_03',firstAid);

@@ -46,7 +46,8 @@ export function portraitFace(model,profile,role,sleeveTint){
   const vertex=skin?lids+mouth+(sleeves?sleeve:''):lash?lids:brow?
     'transformed.y+=performancePose.y*.0012;transformed.z+=.0007;':
     'transformed.z-=.002*performancePose.x;vIris=vec2(position.x-sign(position.x)*.0313,position.y-'+eyeY+');';
-  const extra=eye?'varying vec2 vIris;':skin&&sleeves?'varying vec2 vSleeve;':'';
+  const complexion=skin&&role==='street';
+  const extra=(complexion?'varying vec3 vSkinPos;':'')+(eye?'varying vec2 vIris;':skin&&sleeves?'varying vec2 vSleeve;':'');
   m.onBeforeCompile=shader=>{
    shader.uniforms.performancePose={value:state};shader.uniforms.irisTint={value:eyes};
    const decl='uniform vec4 performancePose;\n'+extra+'\n';
@@ -54,7 +55,7 @@ export function portraitFace(model,profile,role,sleeveTint){
     shader.uniforms.sleeveTint={value:sleeveTint};
     shader.fragmentShader='uniform vec3 sleeveTint;\n'+shader.fragmentShader;
    }
-   shader.vertexShader=decl+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertex);
+   shader.vertexShader=decl+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertex+(complexion?'vSkinPos=position;':''));
    shader.fragmentShader=decl+'uniform vec3 irisTint;\n'+shader.fragmentShader;
    const fragment=eye?`
      vec2 iris=vIris-performancePose.zw;
@@ -71,8 +72,18 @@ export function portraitFace(model,profile,role,sleeveTint){
      knit*=1.-.32*(1.-smoothstep(.0,.003,abs(vSleeve.y-.012)));
      diffuseColor.rgb=mix(diffuseColor.rgb,knit,smoothstep(.21,.7,vSleeve.x));
    `:'';
-   if(fragment)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+fragment);
+   const shading=complexion?[
+     'float faceY=vSkinPos.y-'+eyeY+';',
+     'float edge=abs(vSkinPos.x);',
+     'float maskFace=smoothstep(.075,.121,vSkinPos.z);',
+     'float cheek=1.-smoothstep(.004,.032,length(vec2(edge-.044,faceY+.034)));',
+     'float orbit=1.-smoothstep(.005,.024,length(vec2((edge-.032)*.8,faceY+.005)));',
+     'float lips=1.-smoothstep(.004,.014,length(vec2(edge*.43,vSkinPos.y-'+lipY+')));',
+     'diffuseColor.rgb*=1.+maskFace*(vec3(.05,-.093,-.071)*cheek-vec3(.19)*orbit+vec3(.013,-.19,-.12)*lips);'
+    ].join(' '):'';
+   if(complexion)shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=.68-.105*maskFace*(1.-smoothstep(.008,.033,edge));');
+   if(fragment||shading)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+fragment+shading);
   };
-  m.customProgramCacheKey=()=>['portrait-face-2',profile,skin&&sleeves?role:'',skin?'skin':eye?'eye':lash?'lash':'brow'].join('-');
+  m.customProgramCacheKey=()=>['portrait-face-3',complexion,profile,skin&&sleeves?role:'',skin?'skin':eye?'eye':lash?'lash':'brow'].join('-');
  };
 }

@@ -1,5 +1,5 @@
-import {portraitFace} from './portrait-face.mjs?v=0950';
-import {outfit} from './portrait-props.mjs?v=0950';
+import {portraitFace} from './portrait-face.mjs?v=0952';
+import {outfit} from './portrait-props.mjs?v=0952';
 import * as T from 'three';
 const textures=new Map();
 const detailMaps=new Map();
@@ -46,6 +46,20 @@ const tailoring={
     vec3 inner=cut.x<2.?vec3(.38,.39,.377):vec3(.021,.029,.037);
     base=mix(base,mix(wool,inner,insert),front);
   }
+  float aa=clamp(1.-fwidth(y)*65.,0.,1.);
+  if(cut.x>2.5){
+    vec2 weaveUV=vec2(vCloth.x+.31*vCloth.z,y)*12.;
+    vec2 pin=1.-smoothstep(vec2(.015),vec2(.053)+fwidth(weaveUV),abs(fract(weaveUV)-.5));
+    float plaid=pin.x+pin.y-.52*(cos(6.283*weaveUV.x)+cos(6.283*weaveUV.y));
+    base*=1.+.16*aa*plaid*(1.-insert*front);
+    float shirt=front*insert;
+    vec3 lining=cut.x>3.5?vec3(.049,.043,.035):vec3(.384,.362,.302);
+    base=mix(base,lining,shirt);
+    float button=length(vec2(u-.022,mod(y+.031,.078)-.039));
+    base=mix(base,vec3(.032,.029,.025),front*(1.-smoothstep(.004,.008+fwidth(y),button))*(1.-step(1.169,y)));
+  }
+  float pocket=abs(y-1.09-.48*(u-.112));
+  base*=1.-.42*front*smoothstep(.064,.08,u)*(1.-smoothstep(.002,.007+fwidth(y),pocket));
   diffuseColor.rgb=base*textileLight;`,
  ed:`
   float trim=1.-smoothstep(.002,.004,abs(vCloth.x));
@@ -124,17 +138,20 @@ export function streetWardrobe(model,profile,enhanced=true){
    face(m,name);
   }
  });
+ const accessories=enhanced?outfit(model,'street',profile):null;
  return (ped,identity)=>{
+  const seed=ped.visualIdentity||0,older=ped.style==='older';
+  accessories?.(seed,older);
   if(ped.coat)knit.copy(ped.coat);else knit.setHex(identity.coat);
   if(enhanced&&!requested){
    requested=true;
    detailMap(files[profile].skin,'skin').then((skin)=>{for(const m of faces){m.map=skin;m.needsUpdate=true}}).catch(()=>{requested=false});
   }
-  cut.x=ped.style==='older'?1:(ped.visualIdentity||0)%3;
+  cut.x=older?3:seed%5;
   if(enhanced)knit.lerp(new T.Color(0x343233),.14);
   for(const c of coats)c.copy(knit);
   for(const c of trousers)if(ped.trousers)c.copy(ped.trousers);else c.setHex(identity.trousers);
-  for(const c of hair)c.setHex(identity.hair).multiplyScalar(6.5);
+  for(const c of hair)c.setHex(older?0x827970:identity.hair).multiplyScalar(older?4:6.5);
   const tint=ped.skin||reference;
   for(const c of skin)c.setRGB(tint.r/reference.r,tint.g/reference.g,tint.b/reference.b);
  };

@@ -211,6 +211,10 @@ export function updatePedestrianCrossing(pedestrian, {
       const from = side * (crossing.halfWidth + pedestrian.off);
       const length = Math.abs(from) * 2;
       current = { crossing, edge: pedestrian.e, anchor, from, length, distance: 0, since: time, entered: false };
+      const kerb=pedestrianPose(current,false);
+      if(Number.isFinite(pedestrian.x)&&Math.hypot(kerb.x-pedestrian.x,kerb.z-pedestrian.z)>speed*dt+.15){
+        current=null;continue;
+      }
       let traversable=true;
       // Both kerbs can be clear while a bollard/wall blocks the middle. Do not
       // reserve a crossing that the pedestrian cannot finish (and lock traffic).

@@ -1,8 +1,13 @@
 {
-  "version": "0.9.5.1",
+  "version": "0.9.5.2",
   "date": "2026-12-24",
-  "base": "c8b748b",
+  "base": "2888f8f",
   "changes": [
+    "off-camera-street-streaming",
+    "kerb-joins-and-phased-walking",
+    "street-portraits-and-wool",
+    "grandtourer-crosscountry-heritage",
+    "surveyed-arcade-piers-and-roof-clearance",
     "static-host-skip-lan-relay",
     "independent-cab-master",
     "street-tailoring-and-umbrella-grip",
@@ -96,5 +101,5 @@
     "transition-mist-and-night-bounce",
     "conservative-street-occlusion"
   ],
-  "build": "0951a"
+  "build": "0952"
 }

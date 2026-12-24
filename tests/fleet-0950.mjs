@@ -18,6 +18,7 @@ localTest('coach geometry keeps the existing hull lengths, right-hand drive, rol
  assert.deepEqual([0,1,2,3].map(n=>bodyStyle('car',n)),['saloon','estate','hatch','saloon']);
  for(const [style,length,width,wheelbase] of [
    ['saloon',4.55,2.25,2.73],['estate',4.55,2.25,2.73],['hatch',4.55,2.25,2.73],
+   ['grandtourer',4.55,2.25,2.73],['crosscountry',4.55,2.25,2.73],['heritage',4.55,2.25,2.73],
    ['patrol',4.55,2.25,2.73],['cab',4.74,2.33,2.88],['van',5.48,2.47,3.4],
    ['routemaster',8.82,3.16,4.6],['bus',11.4,3.21,7.2]
  ]){
@@ -155,4 +156,39 @@ localTest('independent cab loads once, preserving the existing axles, seats and 
  }
  globalThis.location.search='?street=classic';
  assert.equal(makeCoach('cab',0).getObjectByName('Coach / paint').geometry,old);
+});
+
+localTest('street collection stays stable between traffic and possession',async()=>{
+ const {bodyStyle}=await fleet();
+ const kinds=Array.from({length:120},(_,i)=>bodyStyle('car',i+1));
+ assert.equal(new Set(kinds).size,6);
+ assert.equal(bodyStyle('car'), 'saloon');
+ for(const k of ['van','cab','moto','bus','patrol'])assert.equal(bodyStyle(k,8),k);
+});
+
+test('a displaced crossing cannot snap a walker or reserve an unreachable signal',async()=>{
+ const {updatePedestrianCrossing}=await import('../dist/living/traffic-signals.mjs');
+ const crossing={x:18,z:0,tx:1,tz:0,halfWidth:3,waiters:new Set(),crossers:new Set()};
+ const p={x:0,z:-4,s:5,fwd:true,side:1,off:1,v:1,e:{len:20,crossings:[{at:5,crossing}]}};
+ const ctx={time:1,dt:.025};
+ assert.equal(updatePedestrianCrossing(p,ctx),null);
+ assert.equal(crossing.crossers.size+crossing.waiters.size,0);
+ p.x=18;
+ const pose=updatePedestrianCrossing(p,ctx);
+ assert.ok(Math.hypot(pose.x-p.x,pose.z-p.z)<.026);
+});
+
+localTest('arcade survey is tied to the footprint, skips water, and keeps passage clearance',async()=>{
+ const T=await import('three'),{facadeBases,installArcades}=await import('../dist/living/arcades.mjs');
+ const buildings=[],scene=new T.Scene(),hits=[];
+ buildings[3924]={ring:[[-745.7,188.4]],m:36.2};
+ assert.equal(facadeBases(buildings).size,1);
+ buildings[3924].ring[0][0]+=1;
+ assert.equal(facadeBases(buildings).size,0);
+ buildings[2058]={ring:[[-1093,576.7]]};
+ installArcades(T,scene,buildings,(...p)=>hits.push(p),()=>true,null);
+ assert.equal(scene.children.length,0);
+ installArcades(T,scene,buildings,(...p)=>hits.push(p),()=>false,null);
+ assert.ok(hits.length>=2);
+ assert.equal(hits.length,scene.children[0].count);
 });

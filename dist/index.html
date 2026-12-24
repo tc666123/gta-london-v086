@@ -246,7 +246,7 @@ window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本
   <div id="toast"></div>
 </div>
 <script src="city-data.js"></script>
-<script src="city-models.js?v=0940"></script>
+<script src="city-models.js?v=0952"></script>
 <script src="city-traffic.js"></script>
 <script src="city-landmarks.js?v=0940"></script>
 <script type="importmap">
@@ -293,10 +293,11 @@ import {installPavilion} from './living/pavilion.mjs?v=0940';
 import {loadArchangel} from './living/archangel.mjs?v=0940';
 import {arrivalStage} from './living/arrival-stage.mjs';
 import {titleMenu} from './living/title-menu.mjs?v=0950a';
-import {StreetFleet,makeCoach,bodyStyle} from './living/coachwork.mjs?v=0951';
+import {installArcades,facadeBases} from './living/arcades.mjs?v=0952';
+import {StreetFleet,makeCoach,bodyStyle} from './living/coachwork.mjs?v=0952';
 import {updateDrivenVehicle} from './living/vehicle-motion.mjs?v=0950';
 import {createLocationBanner} from './living/location-banner.mjs?v=0940';
-import {installNearCivilians} from './living/near-civilians.mjs?v=0951';
+import {installNearCivilians} from './living/near-civilians.mjs?v=0952';
 import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs?v=0900';
 import {installMobileControls} from './living/mobile-controls.mjs?v=0930';
@@ -308,7 +309,7 @@ import {createCycleRouter,laneHasCapacity} from './living/route-network.mjs?v=08
 import {junctionTurn,sampleJunctionTurn} from './living/junction-turn.mjs?v=0892';
 import {createRouteValidator} from './living/route-feasibility.mjs?v=0892';
 import {createFrameCapture} from './living/frame-capture.mjs?v=089p1';
-import {axisFor,bindTrafficControls,clearPedestrianCrossing,crossingHasTraffic,followingSpeed,lightAt,pedestrianLightAt,signalLampMask,speedAtStop,stepTrafficSpeed,stoppingGap,updatePedestrianCrossing} from './living/traffic-signals.mjs?v=0892';
+import {axisFor,bindTrafficControls,clearPedestrianCrossing,crossingHasTraffic,followingSpeed,lightAt,pedestrianLightAt,signalLampMask,speedAtStop,stepTrafficSpeed,stoppingGap,updatePedestrianCrossing} from './living/traffic-signals.mjs?v=0952';
 import {FootRoutes} from './living/foot-route.mjs?v=0940';
 import {StreetNavigation} from './living/navigation.mjs?v=0934';
 import { IntroSwoop } from './game/intro.js';
@@ -1008,6 +1009,7 @@ function roofTris(buf,ring,holes,y,col){const contour=ring.map(p=>new THREE.Vect
   for(const t of tris){const a=all[t[0]],b=all[t[1]],c=all[t[2]];const cr=(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1]);if(cr>=0)buf.i.p3(base+t[0],base+t[1],base+t[2]);else buf.i.p3(base+t[0],base+t[2],base+t[1]);}}
 let NB=0,landmarks;
 async function buildBuildings(){
+  const bases=facadeBases(BLD);
   let sliceAt=performance.now();
   const footprint=landmarks.towerFootprint;
   if(footprint)for(let i=0;i<footprint.length;i++){
@@ -1064,7 +1066,8 @@ async function buildBuildings(){
     const localFront=Math.hypot(cx,cz)<400;
     const reliefEdges=localFront?edges:(!landmarkStyle&&!b.sky&&!b.pt&&!onWater&&minH===0&&wallTop>4?edges.filter(e=>e.et===1&&e.L>=5):[]);
     if(reliefEdges.length)b.renderFacade={st,flH:Math.round(flH*100)/100,gH:Math.round((minH>.5?0:gH)*10)/10,top:Math.round(wallTop*10)/10,minH,para:flatPara?.9:0,vari,seed,jit,bay:S.b,edges:reliefEdges,landmark:landmarkStyle,isShop,isResid,onWater,profile:paraVari};
-    for(const e of (Math.hypot(cx+103,cz)<150?edges.flatMap(cutGateEdge):edges)){const floor=e.portal?Math.max(minH,4.7):minH;if(!e.portal&&minH<2.5&&!b.sky)addSegment(e.a[0],e.a[1],e.c[0],e.c[1]);const nb=Math.max(0,Math.floor((e.L-0.9)/S.b));const span=nb*S.b;const margin=(e.L-span)/2;
+    const skirt=bases.get(b)??minH;
+    for(const e of (Math.hypot(cx+103,cz)<150?edges.flatMap(cutGateEdge):edges)){const floor=e.portal?Math.max(skirt,4.7):skirt;if(!e.portal&&minH<2.5&&!b.sky)addSegment(e.a[0],e.a[1],e.c[0],e.c[1]);const nb=Math.max(0,Math.floor((e.L-0.9)/S.b));const span=nb*S.b;const margin=(e.L-span)/2;
       const gt=e.et===1?(isShop?1:isResid?2:0):0;const F=[Math.round(flH*100),Math.round(S.b*100),Math.round(span*10),seed];
       const facadeFlags=e.et+gt*4+(landmarkStyle==='courts'?16:0);
       const G=[Math.round(wallTop*10),Math.round((minH>0.5?0:gH)*10),facadeFlags,paraVari];
@@ -1085,14 +1088,22 @@ async function buildBuildings(){
         if(gt===1){const fc=[[10,40,25],[8,8,8],[18,24,60],[90,12,18],[200,195,175],[130,20,12],[45,55,62]][Math.floor(h3*7)%7];ledge(gH-0.85,gH-0.05,0.22,fc);}}
       // 烟囱
       if(!landmarkStyle&&e.et===2&&(st===1||st===2||st===3)&&e.L>3.2&&roofKind!=='dome'&&wallTop<30&&hash2(Math.round(e.a[0]*7),Math.round(e.a[1]*7))<0.55){const mx=(e.a[0]+e.c[0])/2-nA*0.45,mz=(e.a[1]+e.c[1])/2-nZ*0.45;const len=Math.min(e.L*0.5,rr(1.6,2.6));
-        const y=roofKind==='mansard'?wallTop+mansH:wallTop;STACKS.push([mx,y,mz,Math.atan2(-(e.c[1]-e.a[1]),e.c[0]-e.a[0]),len]);const np=Math.max(2,Math.floor(len/0.42));
+        const y=roofKind==='mansard'?wallTop+mansH:wallTop;const seat=wallTop-(flatPara?.9:0)-.025;STACKS.push([mx,seat,mz,Math.atan2(-(e.c[1]-e.a[1]),e.c[0]-e.a[0]),len,y+1.45-seat]);const np=Math.max(2,Math.floor(len/0.42));
         for(let k=0;k<np;k++){const t=(k+0.5)/np-0.5;POTS.push([mx+(e.c[0]-e.a[0])/e.L*t*len,y+1.45,mz+(e.c[1]-e.a[1])/e.L*t*len]);}}}
     // 屋顶
     const roofCol=b.rc?toByte(parseColor(b.rc)||[0.4,0.4,0.42]):toByte(st===4?[0.36,0.38,0.4]:pick([[0.33,0.33,0.34],[0.38,0.37,0.36],[0.42,0.4,0.38],[0.28,0.29,0.31],[0.36,0.42,0.3]]));
     if(roofKind==='flat'){roofTris(ch.roof,ring,b.holes,flatPara?wallTop-0.9:wallTop,roofCol);
       if(flatPara)for(const e of edges){if(e.isHole)continue;const a=e.a,c=e.c,ia=[a[0]-e.nx*0.32,a[1]-e.nz*0.32],ic=[c[0]-e.nx*0.32,c[1]-e.nz*0.32];ch.trim.quad([a[0],wallTop,a[1]],[c[0],wallTop,c[1]],[ic[0],wallTop,ic[1]],[ia[0],wallTop,ia[1]],[0,1,0],toByte(TRIM[st]));}
       if(!landmarkStyle&&!b.sky&&area>250&&st!==2&&st!==3){const n=Math.min(5,Math.floor(area/300)+1);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of ring){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1]);}
-        for(let k=0;k<n*3&&PLANT.length<40000;k++){const x=rr(x0,x1),z=rr(z0,z1);if(!pointInRing(x,z,ring))continue;PLANT.push([x,wallTop-0.9,z,rr(1.5,5),rr(1.2,3.2),rr(1.5,4),Math.atan2(-(ring[1][1]-ring[0][1]),ring[1][0]-ring[0][0])]);if(k>n)break;}}}
+        for(let k=0;k<n*3&&PLANT.length<40000;k++){const x=rr(x0,x1),z=rr(z0,z1);if(!pointInRing(x,z,ring))continue;const unit=[x,wallTop-0.915,z,rr(1.5,5),rr(1.2,3.2),rr(1.5,4),Math.atan2(-(ring[1][1]-ring[0][1]),ring[1][0]-ring[0][0])];
+          // Keep the RNG stream independent of which units pass the footprint test.
+          const c=Math.cos(unit[6]),s=Math.sin(unit[6]);
+          unit.valid=flatPara&&!b.pt;
+          for(let u=-1;u<=1&&unit.valid;u++)for(let v=-1;v<=1&&unit.valid;v++){
+            const a=u*(unit[3]*.5+.36),b0=v*(unit[5]*.5+.36),px=x+c*a+s*b0,pz=z-s*a+c*b0;
+            unit.valid=pointInRing(px,pz,ring)&&!b.holes?.some(h=>pointInRing(px,pz,h));
+          }
+          PLANT.push(unit);if(k>n)break;}}}
     else if(roofKind==='mansard'){const inner=insetRing(ring,1.5,-sgn);if(!inner){roofTris(ch.roof,ring,[],wallTop,roofCol);}
       else{const mb=ch.w[7];const slate=[90,96,104];for(let i=0;i<ring.length;i++){const a=ring[i],c=ring[(i+1)%ring.length],ia=inner[i],ic=inner[(i+1)%ring.length];const L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<0.3)continue;
           const e=edges.find(q=>q.a===a);const nA=e?e.nx:0,nZ=e?e.nz:0;const ny=0.47,k=Math.sqrt(1-ny*ny);const nb=Math.max(0,Math.floor((L-1.5)/SP[7].b));const span=nb*SP[7].b,mg=(L-span)/2;const sl=Math.hypot(1.5,mansH);
@@ -1109,7 +1120,7 @@ async function buildBuildings(){
       const m1=[(r4[o][0]+r4[o+1][0])/2,(r4[o][1]+r4[o+1][1])/2],m2=[(r4[(o+2)%4][0]+r4[(o+3)%4][0])/2,(r4[(o+2)%4][1]+r4[(o+3)%4][1])/2];const yR=wallTop+roofH;
       const quads=[[r4[(o+1)%4],r4[(o+2)%4],m2,m1],[r4[(o+3)%4],r4[o%4],m1,m2]];for(const q of quads){const i0=ch.roof.v(q[0][0],wallTop,q[0][1],0,1,0,roofCol),i1=ch.roof.v(q[1][0],wallTop,q[1][1],0,1,0,roofCol),i2=ch.roof.v(q[2][0],yR,q[2][1],0,1,0,roofCol),i3=ch.roof.v(q[3][0],yR,q[3][1],0,1,0,roofCol);ch.roof.i.p3(i0,i1,i2);ch.roof.i.p3(i0,i2,i3);ch.roof.i.p3(i0,i2,i1);ch.roof.i.p3(i0,i3,i2);}
       for(const [p0,p1,m] of [[r4[o%4],r4[(o+1)%4],m1],[r4[(o+2)%4],r4[(o+3)%4],m2]]){const i0=ch.roof.v(p0[0],wallTop,p0[1],0,0,1,tint),i1=ch.roof.v(p1[0],wallTop,p1[1],0,0,1,tint),i2=ch.roof.v(m[0],yR,m[1],0,0,1,tint);ch.roof.i.p3(i0,i1,i2);ch.roof.i.p3(i0,i2,i1);}}
-    if(minH>0.5&&roofKind!=='mansard')roofTris(ch.roof,ring,b.holes,minH,[60,60,62]);
+    if(minH>0.5&&roofKind!=='mansard')roofTris(ch.roof,ring,b.holes,skirt,[60,60,62]);
     NB++;}
   // 生成网格
   const roofMat=buildingMaterial({map:texPlain('#a5a39d',30),vertexColors:true,roughness:0.9,side:THREE.DoubleSide});
@@ -1121,14 +1132,16 @@ async function buildBuildings(){
   // 烟囱 / 烟囱帽 / 屋顶设备
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),cc=new THREE.Color();
   const stackGeo=new THREE.BoxGeometry(1,1,1);stackGeo.translate(0,0.5,0);const si=new THREE.InstancedMesh(stackGeo,buildingMaterial({map:FAC_TEX[1],color:0xc49080}),STACKS.length);
-  STACKS.forEach((a,i)=>{q.setFromAxisAngle(UP,a[3]);p.set(a[0],a[1],a[2]);s.set(a[4],1.45,0.7);m4.compose(p,q,s);si.setMatrixAt(i,m4);});
+  STACKS.forEach((a,i)=>{q.setFromAxisAngle(UP,a[3]);p.set(a[0],a[1],a[2]);s.set(a[4],a[5],0.7);m4.compose(p,q,s);si.setMatrixAt(i,m4);});
   const potGeo=new THREE.CylinderGeometry(0.11,0.14,0.55,8);
   // The bottom cap is seated 5 mm inside the masonry. Retain the rim and sides.
   const bottom=potGeo.groups[2];potGeo.setIndex(Array.from(potGeo.index.array.slice(0,bottom.start)));
   potGeo.clearGroups();potGeo.translate(0,0.27,0);const pi=new THREE.InstancedMesh(potGeo,buildingMaterial({color:0xa8583a,roughness:0.8}),POTS.length);
   POTS.forEach((a,i)=>{p.set(a[0],a[1],a[2]);m4.makeTranslation(p.x,p.y,p.z);pi.setMatrixAt(i,m4);});
   const plGeo=new THREE.BoxGeometry(1,1,1);plGeo.translate(0,0.5,0);const pl=new THREE.InstancedMesh(plGeo,std({color:0x8e9196,roughness:0.6,metalness:0.3}),PLANT.length);
-  PLANT.forEach((a,i)=>{q.setFromAxisAngle(UP,a[6]);p.set(a[0],a[1],a[2]);s.set(a[3],a[4],a[5]);m4.compose(p,q,s);pl.setMatrixAt(i,m4);pl.setColorAt(i,cc.setScalar(rr(0.7,1.05)));});
+  pl.count=0;
+  PLANT.forEach(a=>{const shade=rr(0.7,1.05);if(!a.valid)return;const i=pl.count++;q.setFromAxisAngle(UP,a[6]);p.set(a[0],a[1],a[2]);s.set(a[3],a[4],a[5]);m4.compose(p,q,s);pl.setMatrixAt(i,m4);pl.setColorAt(i,cc.setScalar(shade));});
+  pl.name='Rooftop equipment';pl.userData.candidates=PLANT.length;si.name='Seated chimney stacks';
   for(const m of [si,pi,pl]){m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();scene.add(m);}
 }
 
@@ -1382,7 +1395,7 @@ function addPedInstance(p,x,y,z){
   _m4.compose(_p.set(x,y,z),_q,_s.set(p.width,p.height,p.width));
   mesh.setMatrixAt(i,_m4);
   mesh.setColorAt(i,p.coat);
-  mesh.geometry.attributes.walk.setXYZ(i,p.walking===false?0:p.v*((p.panicUntil||0)>uTime.value?1.8:1)*(p.style==='child'?7.9:5.05),p.phase,p.stoop);
+  mesh.geometry.attributes.walk.setXYZ(i,p.gait,p.cadence,p.stoop);
   mesh.geometry.attributes.skin.setXYZ(i,p.skin.r,p.skin.g,p.skin.b);
   mesh.geometry.attributes.trousers.setXYZ(i,p.trousers.r,p.trousers.g,p.trousers.b);
 }
@@ -1559,7 +1572,7 @@ function routePose(e,fwd,lane,s,kind){
   return {x:routePoint.x+tz*offset,z:routePoint.z-tx*offset,yaw:Math.atan2(tx,tz)};
 }
 const staticRouteClear=createRouteValidator((r,s,kind)=>routePose(r.e,r.fwd,r.lane,s,kind),(kind,pose)=>staticVehicleBlocked(actorBox(kind,pose)));
-function placeOnRoute(v,choose,attempts){
+function placeOnRoute(v,choose,attempts,allow){
   for(let i=0;i<attempts;i++){
     const e=choose();
     if(!e||!permitsVehicle(v.k,e.r)||e.len<v.len+3)continue;
@@ -1567,7 +1580,7 @@ function placeOnRoute(v,choose,attempts){
     if(!staticRouteClear({e,fwd,lane},v.k)||!cycleRoute({e,fwd,lane,k:v.k,len:v.len})||!laneHasCapacity({e,fwd,lane},vehicles,v.len,v))continue;
     const margin=v.len*0.5+4;if(e.len<margin*2+1)continue;const s=rr(margin,e.len-margin);
     const pose=routePose(e,fwd,lane,s,v.k);
-    if(vehicleBlocked(v.k,pose,v)||crossingPedSpace.hit(actorBox(v.k,pose))||turnReservations.hit(actorBox(v.k,pose)))continue;
+    if((allow&&!allow(pose.x,pose.z))||vehicleBlocked(v.k,pose,v)||crossingPedSpace.hit(actorBox(v.k,pose))||turnReservations.hit(actorBox(v.k,pose)))continue;
     releaseTurn(v);
     Object.assign(v,{e,fwd,lane,s,v:0,next:null,turn:null,hold:0,stuck:0});
     setActorPose(v,pose);
@@ -1582,7 +1595,26 @@ function nearEdge(G,x,z,r,minLen,filter){
   }
   return null;
 }
+const footSample={x:0,z:0,y:0,yaw:0};
+function footPose(e,fwd,s,side,off){
+  edgeAt(e,fwd?s:e.len-s,_o);
+  const tx=fwd?_o.tx:-_o.tx,tz=fwd?_o.tz:-_o.tz,r=e.r;
+  const lo=side*(r.kind==='car'?r.w/2+off:Math.min(off*.5,r.w/2-.3));
+  footSample.x=_o.x+tz*lo;footSample.z=_o.z-tx*lo;footSample.yaw=Math.atan2(tx,tz);
+  footSample.y=r.kind==='car'?.07:.03;return footSample;
+}
+const streamBounds=new THREE.Sphere(new THREE.Vector3(),9);
 function streamLife(anchors,r){
+  if(multipleLifeViews())return;
+  camera.updateMatrixWorld();
+  lifeView.setFromProjectionMatrix(lifeProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  // Only recycle behind the visible boundary. Check both endpoints, including lane offsets.
+  const unseen=(x,z)=>{
+    if(near(x,z,110))return false;
+    streamBounds.center.set(x,1,z);
+    const d2=camera.position.distanceToSquared(streamBounds.center);
+    return d2>720**2||(d2>110**2&&!lifeView.intersectsSphere(streamBounds));
+  };
   const near=(px,pz,range)=>anchors.some(p=>(px-p.x)**2+(pz-p.z)**2<range**2);
   for(let k=0;k<22;k++){
     streamI=(streamI+1)%(vehicles.length+peds.length);
@@ -1590,18 +1622,20 @@ function streamLife(anchors,r){
     if(streamI<vehicles.length){
       const v=vehicles[streamI];
       if(v.held||v.station||v.parked||!v.e)continue;
-      if(!v.suppressed&&near(v.px,v.pz,r*1.28))continue;
-      if(placeOnRoute(v,()=>nearEdge(CARG,x,z,r,isBus(v.k)?40:16,road=>permitsVehicle(v.k,road)),3)){
+      if(!v.suppressed&&(near(v.px,v.pz,r*1.28)||!unseen(v.px,v.pz)))continue;
+      if(placeOnRoute(v,()=>nearEdge(CARG,x,z,r,isBus(v.k)?40:16,road=>permitsVehicle(v.k,road)),3,unseen)){
         v.parked=false;v.suppressed=false;
       }
     }else{
       const p=peds[streamI-vehicles.length];
       if(p.crossing)continue;
       edgeAt(p.e,p.fwd?p.s:p.e.len-p.s,_o);
-      if(near(_o.x,_o.z,r*1.1))continue;
+      if(near(_o.x,_o.z,r*1.1)||!unseen(p.x??_o.x,p.z??_o.z)||p.health<=0||p.downUntil>uTime.value)continue;
       const e=nearEdge(PEDG,x,z,r,6);
       if(e&&!(e.r.kind==='foot'&&isBld(e.mx,e.mz))){
-        p.e=e;p.s=rand()*e.len;p.fwd=rand()<0.5;p.x=p.z=p.yaw=undefined;
+        const s=rand()*e.len,fwd=rand()<.5,pose=footPose(e,fwd,s,p.side,p.off);
+        if(!unseen(pose.x,pose.z)||isBld(pose.x,pose.z)||isWater(pose.x,pose.z)||walkOccupied(pose.x,pose.z))continue;
+        Object.assign(p,pose,{e,s,fwd,wait:0,join:null,unplaced:false});
       }
     }
   }
@@ -1772,10 +1806,15 @@ function updateLife(dt){
     }
     for(const {mesh} of Object.values(pedMeshes).flat())mesh.count=0;
     const crossingStep={time:uTime.value,dt,speed:0,clear:crossingClearForPedestrian,walkable:walkableCrossingPoint};
+    const gaitBlend=1-Math.exp(-dt*10);
     for(const p of peds){
+      const walking=p.walking!==false&&(p.health??100)>0&&!(p.downUntil>uTime.value);
+      const rate=p.v*((p.panicUntil||0)>uTime.value?1.8:1)*(p.style==='child'?7.9:5.05);
+      p.gait=(p.gait??0)+(+walking-(p.gait??0))*gaitBlend;
+      p.cadence=((p.cadence??p.phase)+dt*rate*p.gait)%(2*Math.PI);
       if((p.downUntil||0)>uTime.value||p.health<=0){
         clearPedestrianCrossing(p);crossingPedSpace.remove(p);p.crossingId=null;
-        if((p.downUntil||0)>uTime.value||Math.hypot(p.x-camera.position.x,p.z-camera.position.z)<45){
+        if((p.downUntil||0)>uTime.value||Math.hypot(p.x-camera.position.x,p.z-camera.position.z)<110){
           p.walking=false;addPedInstance(p,p.x,p.y||0,p.z);continue;
         }
       }
@@ -1784,7 +1823,7 @@ function updateLife(dt){
       const speed=p.v*(1+world.rain*.2)*(panic?1.8:1);
       const wasCrossing=p.crossing?.entered;
       crossingStep.speed=speed;
-      const crossing=updatePedestrianCrossing(p,crossingStep);
+      const crossing=!p.join&&p.x!==undefined&&updatePedestrianCrossing(p,crossingStep);
       if(crossing){
         const {yaw,...pose}=crossing;Object.assign(p,pose);
         p.yaw=(p.yaw??yaw)+angleDelta(p.yaw??yaw,yaw)*Math.min(1,dt*12);p.wait=0;
@@ -1795,27 +1834,45 @@ function updateLife(dt){
       if(wasCrossing)crossingPedSpace.remove(p);
       p.crossingId=null;
       p.state=panic?'fleeing':world.rain>.3?'walking-in-rain':'walking';
-      let e=p.e,fwd=p.fwd;
-      let s=p.s+speed*dt;
-      if(s>=e.len){
+      let {e,fwd,s,side}=p.join||p;
+      const step=speed*dt;
+      if(!p.join)s+=step;
+      if(!p.join&&s>=e.len){
         const node=fwd?e.b:e.a,n=nextEdge(PEDG,node,e);
         if(n){e=n.e;fwd=n.fwd;}else fwd=!fwd;
         s=0;
+        if(p.x!==undefined){
+          // Match the physical kerb, not the sign of the old edge's normal.
+          const gap=k=>{const q=footPose(e,fwd,s,k,p.off);return Math.hypot(q.x-p.x,q.z-p.z)};
+          if(gap(-side)<gap(side))side=-side;
+        }
       }
-      edgeAt(e,fwd?s:e.len-s,_o);
-      const tx=fwd?_o.tx:-_o.tx,tz=fwd?_o.tz:-_o.tz,r=e.r;
-      const lo=r.kind==='car'?(r.w/2+p.off)*p.side:p.side*Math.min(p.off*0.5,r.w/2-0.3);
-      const x=_o.x+tz*lo,z=_o.z-tx*lo,yaw=Math.atan2(tx,tz);
+      let {x,z,y,yaw}=footPose(e,fwd,s,side,p.off);
+      const gap=p.x===undefined?0:Math.hypot(x-p.x,z-p.z);
+      if(gap>3.2){
+        p.join=null;p.s=p.e.len-p.s;p.fwd=!p.fwd;p.side=-p.side;p.wait=0;
+        addPedInstance(p,p.x,p.y,p.z);continue;
+      }
+      if(gap>step+1e-5){
+        const dx=x-p.x,dz=z-p.z;
+        yaw=Math.atan2(dx,dz);x=p.x+dx*step/gap;z=p.z+dz*step/gap;
+        p.join??={e,fwd,s,side};
+      }else p.join=null;
       p.walking=!walkOccupied(x,z)&&!isBld(x,z)&&!isWater(x,z);
-      const y=r.kind==='car'?0.07:0.03;
+      if(p.x===undefined&&p.walking&&p.unplaced){
+        streamBounds.center.set(x,1,z);
+        if(camera.position.distanceToSquared(streamBounds.center)<110**2||lifeView.intersectsSphere(streamBounds))p.walking=false;
+      }
       if(p.walking){
+        p.unplaced=false;
         p.wait=0;
-        p.x=x;p.z=z;p.y=y;p.s=s;p.e=e;p.fwd=fwd;
+        p.x=x;p.z=z;p.y=y;
+        if(!p.join){p.s=s;p.e=e;p.fwd=fwd;p.side=side;}
         p.yaw=(p.yaw??yaw)+angleDelta(p.yaw??yaw,yaw)*Math.min(1,dt*12);
       }else if(p.x===undefined){
-        p.s=s;p.e=e;p.fwd=fwd;
+        p.unplaced=true;p.s=s;p.e=e;p.fwd=fwd;
       }else if((p.wait=(p.wait||0)+dt)>2.5){
-        p.wait=0;p.s=p.e.len-p.s;p.fwd=!p.fwd;p.side=-p.side;
+        p.join=null;p.wait=0;p.s=p.e.len-p.s;p.fwd=!p.fwd;p.side=-p.side;
       }
       if(p.x!==undefined)addPedInstance(p,p.x,p.y,p.z);
     }
@@ -3117,6 +3174,7 @@ async function init(){
   buildGround();await nextFrame();buildWater();await nextFrame();buildRoads();await nextFrame();buildBridges();await nextFrame();buildRail();
   setLoad(i18n('load3',BLD.length),0.38);await nextFrame();
   await buildBuildings();
+  installArcades(THREE,scene,BLD,addCircle,isWater,FAC_TEX[0]);
   hunyuanPalace=installHunyuanPalace(scene,renderer,{legacy:palaceLegacy,pbr:PBR});
   setLoad(i18n('load4'),0.7);await nextFrame();
   try{scannedTreeLODs=await loadScannedTrees();}catch(e){console.error('Scanned tree import: '+e.message);}

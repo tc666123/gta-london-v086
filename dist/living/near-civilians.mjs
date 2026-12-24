@@ -1,5 +1,5 @@
 import {gaitMixer,portraitMotion,walkingStance} from './portrait-motion.mjs?v=0950';
-import {applyPortraitLook,streetWardrobe} from './portrait-look.mjs?v=0951';
+import {applyPortraitLook,streetWardrobe} from './portrait-look.mjs?v=0952';
 import {loadMaya} from './story-characters.mjs?v=0950';
 import {applyCivilianIdentity,civilianIdentity} from './civilian-identity.mjs?v=0900';
 import * as THREE from 'three';
@@ -108,7 +108,7 @@ function release(slot){
 
 function assign(slot,ped,lod,maya){
  slot.ped=ped;
- slot.turnYaw=ped.yaw||0;slot.poseAge=0;
+ slot.turnYaw=ped.yaw||0;slot.glance=0;slot.poseAge=0;
  const seed=ped.visualIdentity??=(Math.round((ped.phase||ped.x||1)*9973)^Math.round((ped.z||0)*7919))>>>0;
  slot.identity=civilianIdentity(seed);
  slot.variation=(seed%101)/50-1;
@@ -262,7 +262,20 @@ function poseActor(slot,dt,camera,world,time){
  slot.turnYaw+=turn*(1-Math.exp(-dt*13));
  const glance=Math.sin(phase+time*.93);
  const waiting=ped.state==='waiting-signal'||ped.state==='waiting-gap';
- const interest=waiting?.52*glance:.13*glance*(.5+.5*Math.cos(phase+time*.42));
+ // A passing look leads the shoulders. Release attention after the passer has gone by.
+ const dx=camera.position.x-ped.x,dz=camera.position.z-ped.z;
+ const bearing=Math.atan2(dx,dz)-slot.turnYaw;
+ const local=Math.atan2(Math.sin(bearing),Math.cos(bearing));
+ const proximity=1-THREE.MathUtils.smoothstep(Math.hypot(dx,dz),1.6,5.1);
+ const notice=proximity*(1-THREE.MathUtils.smoothstep(Math.abs(local),.55,1.41))*(.5+.5*Math.sin(time*1.62+phase));
+ const look=waiting?.52*glance:.13*glance*(.5+.5*Math.cos(phase+time*.42));
+ const interest=slot.glance=THREE.MathUtils.damp(slot.glance,look+notice*local*.54,6,dt);
+ const stride=ped.cadence??phase+time*speed*5;
+ const step=slot.walkBlend*(1-fall);
+ j.spine_03.rotateZ(.025*step*Math.cos(stride)+.037*sway*side);
+ j.spine_03.rotateY(.041*step*Math.sin(stride-.26)+.19*interest*(1-fall));
+ j.head.rotateZ(-.018*step*Math.cos(stride)-.028*sway*side);
+ j.head.rotateX(.016*Math.sin(time*2.04+phase)*(1-fall)-notice*.051);
  const blink=(time+phase)%(4.06+.81*slot.variation);
  variant.model.userData.expression.set(
   THREE.MathUtils.smoothstep(blink,.01,.065)*(1-THREE.MathUtils.smoothstep(blink,.065,.169)),
