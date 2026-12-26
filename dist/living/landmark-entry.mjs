@@ -1,8 +1,8 @@
 // Architectural portals, aligned to retained GIS facades rather than the nearest
 // arbitrary free cell. Coordinate provenance: assets/map-audit/osm-buildings.geojson.
 export const LANDMARK_ENTRIES=Object.freeze({
- westminster:{building:'game-building-576',facade:{x:-644.5,z:1254},normal:{x:.1776887018,z:-.9840867468},localNorthDoorZ:36.6,source:'https://www.parliament.uk/visiting/access/disabled-access/getting-in/'},
- stpauls:{building:'game-building-18458',facade:{x:1138,z:-258},normal:{x:-1,z:0},localNorthDoorZ:72,source:'https://www.stpauls.co.uk/visit'}
+ westminster:{building:'game-building-576',facade:{x:-643.8514,z:1250.4081},normal:{x:.1776887018,z:-.9840867468},localNorthDoorZ:36.6,source:'https://www.parliament.uk/visiting/access/disabled-access/getting-in/'},
+ stpauls:{building:'game-building-18458',facade:{x:1136.75,z:-258},normal:{x:-1,z:0},localNorthDoorZ:72,source:'https://www.stpauls.co.uk/visit'}
 });
 export function facadeEntrance(spec,{clear=()=>true}={}){
  const n=spec.normal,length=Math.hypot(n.x,n.z);if(length<.99||length>1.01)throw Error('Invalid facade normal');

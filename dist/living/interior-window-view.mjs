@@ -4,7 +4,7 @@ import * as T from 'three';
 export async function installCityWindowView(room,W){
  if(!room.door||room.windowTarget)return;const candidates=[];room.scene.traverse(o=>{if(o.isMesh&&['Exterior daylight','Window daylight'].includes(o.material?.name))candidates.push(o);});if(!candidates.length)return;
  const renderer=W.renderer,visibility=W.living.visibility,enabled=visibility?.enabled,target=renderer.getRenderTarget(),shadowAuto=renderer.shadowMap.autoUpdate,shadowUpdate=renderer.shadowMap.needsUpdate;
- const size=matchMedia('(pointer: coarse)').matches?128:256,rt=new T.WebGLCubeRenderTarget(size,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});const camera=new T.CubeCamera(.3,2400,rt);const d=room.door;camera.position.set(d.x+d.nx*3,room.id===3?10.5:room.id===4?10:2.1,d.z+d.nz*3);camera.layers.set(0);
+ const size=matchMedia('(pointer: coarse)').matches?128:256,rt=new T.WebGLCubeRenderTarget(size,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});const camera=new T.CubeCamera(.3,2400,rt);const d=room.door,offset=room.id===6?-54:3;camera.position.set(d.x+d.nx*offset,room.id===3?10.5:room.id===4?10:room.id===6?7:2.1,d.z+d.nz*offset);camera.layers.set(0);
  camera.updateMatrixWorld();camera.coordinateSystem=renderer.coordinateSystem;camera.updateCoordinateSystem();
  // Cull the exact same instances against each cube face, and yield between
  // faces. Restore renderer/visibility state before every yield and on failure.

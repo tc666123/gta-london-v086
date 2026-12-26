@@ -48,7 +48,11 @@ export async function buildObservationWheel(scene,project){
  const caps=Array.from({length:32},(_,i)=>{const a=i*Math.PI/16;const pivot=new T.Object3D();pivot.position.set(62.35*Math.cos(a),62.35*Math.sin(a),0);wheel.add(pivot);return pivot});
  const parts=[];let capMat;
  pod.traverse(o=>{if(!o.isMesh)return;const batch=new T.InstancedMesh(o.geometry,o.material,32);batch.castShadow=batch.receiveShadow=true;
-  if(o.material.name==='Capsule glazing'){capMat=o.material;capMat.emissive.set(0xb49d7e)}parts.push(batch);group.add(batch);batch.frustumCulled=false;});
+  if(o.material.name==='Capsule glazing'){capMat=o.material;capMat.emissive.set(0xb49d7e)}parts.push(batch);group.add(batch);
+  // The complete swept capsule volume, valid at every wheel angle, in group space.
+  o.geometry.computeBoundingSphere();
+  const b=o.geometry.boundingSphere;
+  batch.boundingSphere=new T.Sphere(wheel.position.clone(),62.35+b.center.length()+b.radius);});
  support.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
  // Illuminate the original steel mesh, including the spokes. No overlay ring.
  const steel=new Set(),legs=new Set();

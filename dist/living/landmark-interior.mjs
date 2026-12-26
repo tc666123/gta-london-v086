@@ -1,5 +1,6 @@
-import {LANDMARK_ENTRIES,facadeEntrance,venueWorldFrame} from './landmark-entry.mjs?v=0930';
-import {installCityWindowView} from './interior-window-view.mjs?v=0931';
+import {galleryAxis,threshold} from './civic-plan.mjs?v=0954';
+import {LANDMARK_ENTRIES,facadeEntrance,venueWorldFrame} from './landmark-entry.mjs?v=0954';
+import {installCityWindowView} from './interior-window-view.mjs?v=0954';
 import * as T from 'three';
 import {createEntrancePortal} from './entrance-portal.mjs?v=0934';
 import {createCivilianHost} from './near-civilians.mjs?v=0950';
@@ -14,4 +15,25 @@ export function registerStPauls(I){
  const room={id:4,name:"St Paul's Cathedral",landmark:true,scene:null,door:access,worldFrame:venueWorldFrame(spec),detailState:'unloaded'};
  room.load=async()=>{const {createStPaulsInterior}=await import('./st-pauls.mjs?v=0910');Object.assign(room,await createStPaulsInterior({renderer:W.renderer,quality:matchMedia('(pointer: coarse)').matches?'mobile':'desktop'}));const host=await createCivilianHost({identity:5,role:'guide'});host.root.position.set(room.npcPosition.x,0,room.npcPosition.z);room.scene.add(host.root);room.npc=host.root;room.host=host;const exit=new T.Group();exit.position.set(room.exit.x,0,room.exit.z);exit.rotation.y=Math.PI;room.scene.add(exit);room.exitPortal=createEntrancePortal(exit,{exit:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});};
  I.rooms.push(room);I.makeDoor(room);I.wayfinding.add(room);W.living.gps.roomGroup.append(new Option(room.name,String(room.id)));W.living.gps.refreshInteriors();return room;
+}
+
+export function registerCollection(I){
+ const W=I.W,south=W.scene.getObjectByName('Somerset House · south courtyard pavilion');
+ for(const [id,name,spec] of [
+  [5,'National Gallery',{...threshold(galleryAxis,7.54),building:'game-building-3889',localNorthDoorZ:12,source:'https://www.nationalgallery.org.uk/visiting/floorplans/level-2/portico-entrance'}],
+  [6,"Seamen’s Hall",{...threshold({...south.position,yaw:south.rotation.y},.58),building:'game-building-3605',localNorthDoorZ:12,source:'https://www.somersethouse.org.uk/visit-us/general-information'}]
+ ]){
+  const door=facadeEntrance(spec,{clear:(x,z)=>!W.isBuilding(x,z)&&!W.collideCircle(x,z,.4).hit&&!W.isWater(x,z)});
+  const room={id,name,landmark:true,scene:null,door,worldFrame:venueWorldFrame(spec),detailState:'unloaded'};
+  room.load=async()=>{
+   const {roomStudy}=await import('./venue-rooms.mjs?v=0954');
+   const [study,host]=await Promise.all([roomStudy(W,id===5,I.bridge.pbr),createCivilianHost({identity:id+1,role:'guide'})]);
+   Object.assign(room,study);if(id===6)await installCityWindowView(room,W);room.host=host;room.npc=host.root;
+   host.root.position.set(0,0,-3.9);room.scene.add(host.root);
+   const exit=new T.Group();exit.position.set(0,0,room.exit.z);exit.rotation.y=Math.PI;room.scene.add(exit);
+   room.exitPortal=createEntrancePortal(exit,{exit:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+  };
+  I.rooms.push(room);I.makeDoor(room);I.wayfinding.add(room);W.living.gps.roomGroup.append(new Option(name,String(id)));
+ }
+ W.living.gps.refreshInteriors();
 }

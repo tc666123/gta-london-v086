@@ -1,6 +1,6 @@
-# GTA London 0.9.5.3
+# GTA London 0.9.5.4
 
-[进入伦敦](https://tc666123.github.io/gta-london-v086/?v=0953&lang=zh) · [Play in English](https://tc666123.github.io/gta-london-v086/?v=0953&lang=en) · [更新实测与限制](docs/RELEASE-0953.md)
+[进入伦敦](https://tc666123.github.io/gta-london-v086/?v=0954&lang=zh) · [Play in English](https://tc666123.github.io/gta-london-v086/?v=0954&lang=en) · [更新实测与限制](docs/RELEASE-0954.md)
 
 Follow the river from Waterloo towards Blackfriars to watch the passenger boats. Choose Explore for a free flight, or Story to follow the Thames Covenant.
 

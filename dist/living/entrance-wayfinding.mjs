@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {entryInfo} from './entrance-catalog.mjs?v=0910';
+import {entryInfo} from './entrance-catalog.mjs?v=0954';
 const lang=()=>globalThis.GtaPresentation?.language==='en'?'en':'zh';
 const text=(zh,en)=>lang()==='en'?en:zh;
 export class EntranceWayfinding{

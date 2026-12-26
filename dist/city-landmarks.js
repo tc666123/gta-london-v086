@@ -381,7 +381,9 @@ function createCityLandmarks({THREE, mergeGeometries, buildings, names, roofs, p
       [51.5109463,-0.1175603,2.00,'West Wing'],
     ]) {
       const [lat,lon,angle,name]=entrance, [px,pz]=project(lat,lon);
+      // Align the west order to the projecting middle bay, not the recessed wall behind it.
       const portico=model('Somerset House · '+name,px,pz,angle), wall=portico.frame();
+      if(name==='West Wing')portico.root.position.set(-107.35,0,60.32);
       const south=name==='South Wing';
       wall.box(15.15,13.3,0.29,0,6.66,0.15,limestone);
       for (const sx of [-4.45,0,4.45]) {
@@ -389,6 +391,11 @@ function createCityLandmarks({THREE, mergeGeometries, buildings, names, roofs, p
         opening(wall,sx,6.08,0.32,1.87,3.48,0.51,{border:0.15,fill:darkGlass,lit:true});
         wall.box(2.07,0.12,0.29,sx,6.03,0.43,lightStone);
         wall.box(0.065,2.8,0.105,sx,7.53,0.50,shadeStone);
+      }
+      for(const sx of [-4.45,0,4.45]){
+        for(const dx of [-.87,-.44,0,.44,.87])wall.box(.046,3.85,.058,sx+dx,2.21,.493,shadeStone);
+        for(const h of [1.36,2.75,3.68,7.75])wall.box(h>5?1.78:2.59,.065,.057,sx,h,.506,shadeStone);
+        wall.box(.06,2.9,.09,sx,7.65,.54,lightStone);
       }
       for (const sx of [-6.71,-2.25,2.25,6.71]) {
         column(wall,sx,0.22,0.62,south?0.55:0.38,11.95,lightStone);
