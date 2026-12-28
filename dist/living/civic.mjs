@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {pools,galleryAxis,festival} from './civic-plan.mjs?v=0954';
+import {pools,galleryAxis} from './civic-plan.mjs?v=0954';
+import {installFestival} from './festival-lights.mjs?v=0955';
 const evening={value:0};
 const pi=Math.PI,tau=2*pi,ash=0xc4b69e,cream=0xe4d9c2,shade=0x897f70,bronze=0x384441,lead=0x54595c;
 let stoneSet;
@@ -216,35 +217,13 @@ function treasury(scene,ring,mat){
  k.turn(0,0,0,[[.1,.045],[8.4,.045],[8.4,.06],[8.69,.06],[8.69,.04],[22,.04]],0xb6ab9b,72);
  k.finish('Treasury · circular court',225);
 }
-// Street-specific decorations. Fine wire tracery, not solid billboards.
-function lights(scene){
- const gold=new T.MeshBasicMaterial({color:new T.Color(2.9,1.82,.73),vertexColors:true,transparent:true,depthWrite:false});
- const rows=[];
- for(const [regent,x,z,yaw] of [[true,-1709,-180,.538],[false,-1560,-465,.162]]){
-  const row=frame(scene,x,z,yaw),k=craft(row,gold);
-  const wire=(pts,r=.036)=>k.part(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),24,r,4),0,0,0,0xfff4d9);
-  const across=regent?0:pi/2;
-  for(let i=-2;i<=2;i++){
-   const z=i*33;
-   wire([[-18,13.6,z],[0,11.4,z],[18,13.6,z]],.024);
-   if(regent){
-    for(const s of [-1,1])for(let n=0;n<11;n++){
-     const a=n*.35;
-     wire([[0,10.8,z],[s*2,11.6-a*.45,z-.4],[s*6,12.96-a,z-.8],[s*(10-a*1.3),12.44-a*1.13,z-.9]],.052);
-    }
-    k.orb(0,11.41,z,.32,.35,.31,0xfff4cc);
-    for(let n=-3;n<=3;n++)wire([[0,11,z],[n*.14,9.95,z],[n*.32,8.3,z-.46],[n*.54,7.7,z-1.4]],.066);
-   }else for(const h of [-8,-4,0,4,8]){
-    const pts=[];for(let j=0;j<=10;j++){const a=j*pi/5,r=j%2?.37:1.02;pts.push([h+r*Math.sin(a),10+h*h*.007+r*Math.cos(a),z])}wire(pts,.06);wire([[h,11.4+h*h*.007,z],[h,11.2+h*h*.007,z],[h,11+h*h*.007,z]],.018);
-   }
-  }
-  const m=k.finish(regent?'Spirit lights · Regent St':'Stars · Oxford St',285);m.rotation.y=across;m.castShadow=false;rows.push(row);
- }
- return (date,alt)=>{evening.value=1-T.MathUtils.smoothstep(alt,-6,4);gold.opacity=T.MathUtils.clamp(.87-alt*.04,.13,.93);for(const row of rows)row.visible=festival(date)};
-}
 export function installCivic(scene,buildings,rings,solid,clock,pbr){
  const mat=material(pbr);
  gallery(scene,mat,solid);memorial(scene,mat,solid);fountains(scene,mat,rings,solid,clock,pbr);
  treasury(scene,buildings[4268].holes.find(h=>h.length===45),mat);
- return lights(scene);
+ const winter=installFestival(scene,clock,buildings);
+ return (date,alt,camera)=>{
+  evening.value=1-T.MathUtils.smoothstep(alt,-6,4);
+  winter(date,evening.value,camera);
+ };
 }

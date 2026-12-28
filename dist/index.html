@@ -287,7 +287,8 @@ import {installInteriorView} from './living/interior-view.mjs?v=0934';
 import {installJourneyHUD} from './living/journey-hud.mjs?v=0950';
 import {CampaignDirector} from './living/campaign-director.mjs?v=0950';
 import {civicPlan,civicRoofs,inBasin,courtStreet} from './living/civic-plan.mjs?v=0954';
-import {installCivic} from './living/civic.mjs?v=0954';
+import {installCivic} from './living/civic.mjs?v=0955';
+import {festivePower,westEnd,washWalls,washStreet} from './living/festival-lights.mjs?v=0955';
 let civicLight;
 import {registerCollection,registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0954';
 import {CovenantJournal} from './living/covenant-journal.mjs?v=0950';
@@ -780,8 +781,8 @@ function buildRoads(){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P.out(),3));g.setAttribute('aRU',new THREE.BufferAttribute(RU.out(),2));g.setAttribute('aRP',new THREE.BufferAttribute(RP.out(),3));g.setIndex(new THREE.BufferAttribute(I.out(),1));
   const nor=new Float32Array(g.attributes.position.count*3);for(let i=1;i<nor.length;i+=3)nor[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(nor,3));
   const m=std({color:0xffffff,roughness:0.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
-  m.onBeforeCompile=sh=>{streetShader(sh);sh.uniforms.noiseMap={value:NOISE};sh.uniforms.uNight=uNight;sh.uniforms.uWet=uWet;sh.uniforms.uPuddles=uPuddles;Object.assign(sh.uniforms,{llAsphalt:{value:PBR.asphalt.diff},llRoadNormal:{value:PBR.asphalt.normal},llRoadRough:{value:PBR.asphalt.rough}});
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D llAsphalt;uniform sampler2D llRoadNormal;uniform sampler2D llRoadRough;\n'+NORMAL_GLSL);
+  m.onBeforeCompile=sh=>{streetShader(sh);sh.uniforms.noiseMap={value:NOISE};sh.uniforms.uNight=uNight;sh.uniforms.uWet=uWet;sh.uniforms.uPuddles=uPuddles;Object.assign(sh.uniforms,{winterLight:festivePower,llAsphalt:{value:PBR.asphalt.diff},llRoadNormal:{value:PBR.asphalt.normal},llRoadRough:{value:PBR.asphalt.rough}});
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+westEnd+'\nuniform sampler2D llAsphalt;uniform sampler2D llRoadNormal;uniform sampler2D llRoadRough;\n'+NORMAL_GLSL);
 
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n\nvec3 llPerturb(vec3 n, float height){\n  vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);\n  vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);\n  return normalize(abs(det)*n-sign(det)*(dFdx(height)*r1+dFdy(height)*r2));\n}\n').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 llN=texture2D(llRoadNormal,vWP.xz/4.0).xyz*2.0-1.0;llN.xy*=0.45*(1.0-uWet*0.8);normal=llNormalMap(normal,llN,vWP.xz/4.0);');
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aRU;attribute vec3 aRP;varying vec2 vRU;varying vec3 vRP;varying vec3 vWP;')
@@ -805,7 +806,7 @@ function buildRoads(){
           if(mod(floor(fl/2.0),2.0)>0.5){float bl=step(e,3.2)*step(0.7,e);col=mix(col,vec3(0.45,0.1,0.08)*(0.8+0.3*n),bl*0.85);}}
         col=mix(col,lc*(0.85+0.15*n),L*(1.0-far*0.7));}
       diffuseColor.rgb=col*mix(1.0,0.57,uWet);`)
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uNight*0.05;')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uNight*0.05;\n'+washStreet)
       .replace('#include <opaque_fragment>','vec4 street=pavingLight(vWP,uWet,clamp(.5+llN.x*2.+pud*.28,0.,1.),1.);outgoingLight=outgoingLight*street.a+street.rgb;\n#include <opaque_fragment>');};
   ENVMATS.push(m);const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;scene.add(mesh);
   const kg=new THREE.BufferGeometry();kg.setAttribute('position',new THREE.BufferAttribute(K.out(),3));kg.setAttribute('normal',new THREE.BufferAttribute(KN.out(),3));kg.setIndex(new THREE.BufferAttribute(KI.out(),1));
@@ -973,17 +974,17 @@ const FMAT=[];
 function facadeMaterial(style){
   const m=std({roughness:style===4?0.3:0.88,metalness:0});
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{wallMap:{value:FAC_TEX[style]},uTile:{value:TILE[style]},uStyle:{value:style},uNight:streetLight,uNeon,uTrim:{value:new THREE.Vector3(...TRIM[style])},uFrame:{value:new THREE.Vector3(...FRAME[style])},uGlass:{value:new THREE.Vector3(0.16,0.2,0.24)}});
-    Object.assign(sh.uniforms,{llBrickNormal:{value:PBR.brick.normal},llBrickRough:{value:PBR.brick.rough},llStoneNormal:{value:PBR.stone.normal},llStoneRough:{value:PBR.stone.rough}});
+    Object.assign(sh.uniforms,{winterLight:festivePower,llBrickNormal:{value:PBR.brick.normal},llBrickRough:{value:PBR.brick.rough},llStoneNormal:{value:PBR.stone.normal},llStoneRough:{value:PBR.stone.rough}});
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D llBrickNormal;uniform sampler2D llBrickRough;uniform sampler2D llStoneNormal;uniform sampler2D llStoneRough;\n'+NORMAL_GLSL);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aU;attribute vec4 aF;attribute vec4 aG;attribute vec4 aT;varying vec3 vRoomRay;varying vec2 vU;varying vec4 vF;varying vec4 vG;varying vec3 vT;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvU=aU;vF=aF;vG=aG;vT=aT.rgb;vec3 sight=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;vec3 outWall=mat3(modelMatrix)*normal;vRoomRay=vec3((aT.w*2.-1.)*dot(sight.xz,vec2(outWall.z,-outWall.x)),sight.y,-dot(sight,outWall));');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRoomRay;varying vec2 vU;varying vec4 vF;varying vec4 vG;varying vec3 vT;uniform sampler2D wallMap;uniform float uTile;uniform float uStyle;uniform float uNight;uniform float uNeon;uniform vec3 uTrim;uniform vec3 uFrame;uniform vec3 uGlass;\n'+FACADE_GLSL)
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vWinter;attribute vec2 aU;attribute vec4 aF;attribute vec4 aG;attribute vec4 aT;varying vec3 vRoomRay;varying vec2 vU;varying vec4 vF;varying vec4 vG;varying vec3 vT;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvU=aU;vF=aF;vG=aG;vT=aT.rgb;vec3 sight=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;vWinter=sight.xz+cameraPosition.xz;vec3 outWall=mat3(modelMatrix)*normal;vRoomRay=vec3((aT.w*2.-1.)*dot(sight.xz,vec2(outWall.z,-outWall.x)),sight.y,-dot(sight,outWall));');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRoomRay;varying vec2 vU;varying vec4 vF;varying vec4 vG;varying vec3 vT;varying vec2 vWinter;\n'+westEnd+'\nuniform sampler2D wallMap;uniform float uTile;uniform float uStyle;uniform float uNight;uniform float uNeon;uniform vec3 uTrim;uniform vec3 uFrame;uniform vec3 uGlass;\n'+FACADE_GLSL)
       .replace('#include <map_fragment>',FACADE_MAIN)
       .replace('#include <common>','#include <common>\n\nvec3 llPerturb(vec3 n, float height){\n  vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);\n  vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);\n  return normalize(abs(det)*n-sign(det)*(dFdx(height)*r1+dFdy(height)*r2));\n}\n')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat llHeight=texture2D(wallMap,vU/uTile).r*0.012*(1.0-fGlass);normal=llPerturb(normal,llHeight);if((uStyle==1.0||uStyle==6.0)&&fGlass<0.5){vec3 llN=texture2D(llBrickNormal,vU/uTile).xyz*2.0-1.0;llN.xy*=0.5;normal=llNormalMap(normal,llN,vU/uTile);}if(uStyle==0.0&&fGlass<0.5){vec3 llS=texture2D(llStoneNormal,vU/uTile).xyz*2.0-1.0;llS.xy*=.35;normal=llNormalMap(normal,llS,vU/uTile);}')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(uStyle==0.0)roughnessFactor=texture2D(llStoneRough,vU/uTile).r;if(uStyle==1.0||uStyle==6.0)roughnessFactor=texture2D(llBrickRough,vU/uTile).r;roughnessFactor=clamp(roughnessFactor+fDirt*0.12-0.04,0.0,1.0);roughnessFactor=mix(roughnessFactor,0.08,fGlass);')
       .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,0.0,fGlass);')
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=fEm;');};
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+washWalls+'\ntotalEmissiveRadiance+=fEm;');};
   m.customProgramCacheKey=()=>'fac'+style;ENVMATS.push(m);return m;}
 function buildingMaterial(options){
   const material=std(options);
@@ -2701,7 +2702,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{
 });
 function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);if(graphicsSuspended)return;renderer.info.reset();const elapsed=clk.getDelta();const realDt=Math.min(elapsed,0.1);const dt=((living?.photo&&!living?.photoActor)||living?.paused)?0:Math.min(elapsed,0.05);
   world.playing=timePlaying&&(!living?.photo||living?.photoActor)&&!living?.paused;world.timeScale=timeSpeed*60;world.update(((living?.photo&&!living?.photoActor)||living?.paused)?0:realDt);hours=world.hours;uWet.value=world.wetness;uPuddles.value=world.puddles;
-  living?.update(realDt,elapsed);if(living?.interiors?.loading)return;uTime.value+=dt;frameNo++;civicLight?.(world.date,world.solar?.altitude??20);
+  living?.update(realDt,elapsed);if(living?.interiors?.loading)return;uTime.value+=dt;frameNo++;civicLight?.(world.date,world.solar?.altitude??20,camera.position);
   lightTick+=realDt;if(lightTick>0.5){lightTick=0;document.getElementById('time').value=hours;updateLighting();}
   if(SIG_MATS){
     signalBanks.forEach((bank,axis)=>{const lamps=signalLampMask(lightAt(uTime.value,axis));bank.forEach((mat,i)=>mat.emissiveIntensity=lamps[i]?4:.045);});

@@ -1,8 +1,10 @@
 {
-  "version": "0.9.5.4",
-  "date": "2026-12-26",
-  "base": "b46cfc4",
+  "version": "0.9.5.5",
+  "date": "2026-12-28",
+  "base": "1393a99",
   "changes": [
+    "west-end-anchored-lights",
+    "seasonal-street-lighting",
     "grounded-architectural-entrances",
     "trafalgar-collection-and-court",
     "seamens-hall-and-west-end-lights",
@@ -108,5 +110,5 @@
     "transition-mist-and-night-bounce",
     "conservative-street-occlusion"
   ],
-  "build": "0954"
+  "build": "0955"
 }
