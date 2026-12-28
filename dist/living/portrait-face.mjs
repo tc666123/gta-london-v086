@@ -19,13 +19,13 @@ export function portraitFace(model,profile,role,sleeveTint){
    m.alphaTest=.027;m.transparent=true;m.depthWrite=false;
    m.opacity=brow?.91:.85;m.roughness=.82;m.envMapIntensity=.26;
   }
-  if(skin){m.metalness=0;m.roughness=.55;m.envMapIntensity=.58;m.specularIntensity=.47;}
+  if(skin){m.metalness=0;m.roughness=.61;m.envMapIntensity=.44;m.specularIntensity=.32;}
   if(eye){m.metalness=0;m.roughness=.23;m.envMapIntensity=.88;m.specularIntensity=.7;}
   const lids=`
     float relY=position.y-${eyeY};
     float dx=abs(position.x)-.0313;
     float mask=(1.-smoothstep(.013,.020,abs(dx)))*(1.-smoothstep(.006,.013,abs(relY)))*smoothstep(${front},${front}+.009,position.z);
-    float lid=mask*performancePose.x;
+    float lid=mask*(performancePose.x+.126*(1.-performancePose.x));
     transformed.y+=(-.0014-relY)*lid;
     transformed.z+=lid*.0016;`;
   const mouth=`
@@ -46,7 +46,7 @@ export function portraitFace(model,profile,role,sleeveTint){
   const vertex=skin?lids+mouth+(sleeves?sleeve:''):lash?lids:brow?
     'transformed.y+=performancePose.y*.0012;transformed.z+=.0007;':
     'transformed.z-=.002*performancePose.x;vIris=vec2(position.x-sign(position.x)*.0313,position.y-'+eyeY+');';
-  const complexion=skin&&role==='street';
+  const complexion=skin, principal=skin&&role!=='street'&&role!=='civilian';
   const extra=(complexion?'varying vec3 vSkinPos;':'')+(eye?'varying vec2 vIris;':skin&&sleeves?'varying vec2 vSleeve;':'');
   m.onBeforeCompile=shader=>{
    shader.uniforms.performancePose={value:state};shader.uniforms.irisTint={value:eyes};
@@ -62,14 +62,15 @@ export function portraitFace(model,profile,role,sleeveTint){
      float radius=length(iris);
      float pupil=smoothstep(.0022,.003,radius);
      float rim=1.-smoothstep(.0044,.0055,radius);
-     vec3 pigment=irisTint*(.26+.9*rim)*pupil;
+     float spokes=cos(atan(iris.y,iris.x+.0000001)*27.+radius*915.);
+     vec3 pigment=irisTint*(.12+rim*(.95+.15*spokes))*pupil;
      float inner=1.-smoothstep(.0054,.0062,radius);
-     vec3 sclera=mix(vec3(.52,.46,.42),diffuseColor.rgb,.43);
+     vec3 sclera=mix(vec3(.37,.316,.286),diffuseColor.rgb,.37);
      diffuseColor.rgb=mix(sclera,pigment,inner)*(.96-.54*smoothstep(.001,.006,vIris.y));
      diffuseColor.rgb+=vec3(.58)*(1.-smoothstep(.0001,.0012,length(iris-vec2(.0017,.0018))));
    `:skin&&sleeves?`
-     vec3 knit=${sleeveTint?'sleeveTint':role==='mara'?'vec3(.023,.049,.059)':'vec3(.31,.184,.122)'};
-     knit*=1.-.32*(1.-smoothstep(.0,.003,abs(vSleeve.y-.012)));
+     vec3 knit=${sleeveTint?'sleeveTint':role==='mara'?'vec3(.023,.049,.059)':'vec3(.11,.067,.042)'};
+     knit*=1.+.062*sin(vSleeve.y*301.+sin(vSleeve.y*74.))-.32*(1.-smoothstep(.0,.003,abs(vSleeve.y-.012)));
      diffuseColor.rgb=mix(diffuseColor.rgb,knit,smoothstep(.21,.7,vSleeve.x));
    `:'';
    const shading=complexion?[
@@ -82,8 +83,41 @@ export function portraitFace(model,profile,role,sleeveTint){
      'diffuseColor.rgb*=1.+maskFace*(vec3(.05,-.093,-.071)*cheek-vec3(.19)*orbit+vec3(.013,-.19,-.12)*lips);'
     ].join(' '):'';
    if(complexion)shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=.68-.105*maskFace*(1.-smoothstep(.008,.033,edge));');
-   if(fragment||shading)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+fragment+shading);
+   // All masks follow the rest mesh through head turns, speech and blinks.
+   const detail=principal?`
+    float temple=abs(edge-.032);
+    float cheekbone=maskFace*(1.-smoothstep(.029,.066,abs(faceY+.024)));
+    float browHeight=.0135+.006*exp(-pow(abs(edge-.041)*60.,2.))-.004*smoothstep(.044,.064,edge);
+    float width=mix(.005,.0018,smoothstep(.029,.058,edge));
+    float filament=sin((edge*.41+faceY)*4120.+sin(edge*237.));
+    float hairs=1.-smoothstep(width*.24,width+fwidth(faceY),abs(faceY-browHeight+.00054*filament));
+    hairs*=smoothstep(.007,.02,edge)*(1.-smoothstep(.047,.061,edge));
+    float eyelid=faceY-.0045+.003*pow(temple*70.,2.);
+    float lashLine=(1.-smoothstep(.0003,.002+fwidth(faceY),abs(eyelid)))*(1.-smoothstep(.01,.016,temple));
+    float hollow=1.-smoothstep(.0001,.006,abs(faceY+.009-.003*pow(temple*60.,2.)));
+    float philtrum=1.-smoothstep(.001,.006,abs(edge-.004));
+    float nose=(1.-smoothstep(.003,.011,abs(faceY+.043)))*philtrum;
+    vec2 seed=floor(vSkinPos.xy*1140.+vSkinPos.z*280.);
+    vec3 hash=fract(seed.xyx*vec3(.1031,.103,.0973));hash+=dot(hash,hash.yzx+33.33);
+    float noise=fract((hash.x+hash.y)*hash.z);
+    float fade=1.-smoothstep(.0004,.0024,fwidth(faceY));
+    vec3 albedo=diffuseColor.rgb;
+    albedo*=1.-.14*hollow*orbit-.09*nose-.45*lashLine-.12*orbit;
+    albedo*=vec3(1.007,.998,.994)+vec3(.021,-.016,-.008)*cheek+vec3(.029,-.057,-.033)*lips;
+    albedo*=1.+(noise-.5)*fade*.123;
+    albedo=mix(albedo,vec3(.029,.014,.009),hairs*(.56+.13*filament*fade));
+    ${female?'albedo*=1.-.17*cheekbone*smoothstep(.88,.987,noise)*fade;':`
+      float stubble=(1.-smoothstep(-.049,-.03,faceY-.024*smoothstep(.042,.072,edge)))*(1.-lips);
+      albedo*=1.-vec3(.26,.223,.189)*stubble*(.73+noise*fade);
+    `}
+    diffuseColor.rgb=mix(diffuseColor.rgb,albedo,maskFace*smoothstep(-.116,-.072,faceY));
+   `:'';
+   if(principal)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+     float grazing=1.-max(0.,dot(normal,normalize(vViewPosition)));
+     outgoingLight+=diffuseColor.rgb*vec3(.068,.045,.038)*maskFace*(.26+grazing);
+     #include <opaque_fragment>`);
+   if(fragment||shading)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+fragment+shading+detail);
   };
-  m.customProgramCacheKey=()=>['portrait-face-3',complexion,profile,skin&&sleeves?role:'',skin?'skin':eye?'eye':lash?'lash':'brow'].join('-');
+  m.customProgramCacheKey=()=>['portrait-face-4',complexion,profile,skin?role:'',skin?'skin':eye?'eye':lash?'lash':'brow'].join('-');
  };
 }

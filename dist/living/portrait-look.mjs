@@ -1,4 +1,5 @@
-import {portraitFace} from './portrait-face.mjs?v=0952';
+import {sweep} from './portrait-fringe.mjs?v=0956';
+import {portraitFace} from './portrait-face.mjs?v=0956';
 import {outfit} from './portrait-props.mjs?v=0952';
 import * as T from 'three';
 const textures=new Map();
@@ -84,10 +85,16 @@ const tailoring={
   diffuseColor.rgb=mix(wardrobeDye,canvas,apron)*textileLight;`,
  sam:`
   float lapel=abs(vCloth.x)-max(0.,(vCloth.y-1.18)*.34);
-  float shirt=(1.-smoothstep(-.003,.0,lapel))*step(.04,vCloth.z);
+  float shirt=(1.-smoothstep(-.003,.0,lapel))*smoothstep(.019,.043,vCloth.z);
   float edge=1.-smoothstep(.002,.008,abs(lapel-.009));
   vec3 tweed=mix(wardrobeDye,wardrobeDye*.48,edge*step(.035,vCloth.z));
-  vec3 silk=mix(vec3(.52,.51,.4),vec3(.107,.033,.029),1.-smoothstep(.014,.016,abs(vCloth.x)));
+  vec3 silk=mix(vec3(.29,.33,.32),vec3(.107,.033,.029),1.-smoothstep(.014,.016,abs(vCloth.x)));
+  float u=abs(vCloth.x),v=vCloth.y;
+  float chin=1.-smoothstep(.001,.006,abs(v-1.42+u*.87));
+  float seam=1.-smoothstep(.001,.004,abs(u-.059-.31*(v-1.22)));
+  float herringbone=sin((u+.41*v)*814.)*sin((u-.4*v)*840.);
+  tweed*=1.-.41*seam+.11*herringbone*(1.-smoothstep(.0009,.0024,fwidth(v)));
+  silk*=1.-.3*chin;
   diffuseColor.rgb=mix(tweed,silk,shirt)*textileLight;`
 };
 function dye(m,colour,role,cut){
@@ -105,7 +112,7 @@ function dye(m,colour,role,cut){
    float textileLight=.5+clamp(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))*2.,0.,1.3);
    float crease=sin(113.*vCloth.y+3.5*sin(18.*vCloth.x+vCloth.y*5.)+5.*vCloth.z);
    float weave=(sin(1050.*vCloth.x)*sin(1100.*vCloth.y))*(1.-smoothstep(.0007,.0028,fwidth(vCloth.y)));
-   textileLight*=1.+.055*weave+.059*crease*(1.-smoothstep(.015,.04,fwidth(vCloth.y)));
+   textileLight*=1.+.079*weave+.091*crease*(1.-smoothstep(.015,.04,fwidth(vCloth.y)));
    ${pattern||'diffuseColor.rgb=wardrobeDye*textileLight;'}`);
  };
  m.customProgramCacheKey=()=> 'portrait-textile-'+(role||'base');
@@ -176,7 +183,7 @@ export async function applyPortraitLook(model,{profile='maya',role='nora',detail
       transformed.z+=tie*.014;
     `);};
     m.customProgramCacheKey=()=>'nora-tied-hair';
-    m.color.setHex(0x694833);
+    m.color.setHex(0xbb8d70);
    }
    if(role==='mara')m.color.setHex(0xebbb87);
    if(role==='ed'&&name.includes('short01')){
@@ -184,9 +191,22 @@ export async function applyPortraitLook(model,{profile='maya',role='nora',detail
      transformed.y-=.037*smoothstep(1.67,1.754,position.y);
      transformed.z-=.016*smoothstep(1.67,1.742,position.y);`);};
     m.customProgramCacheKey=()=>'ed-compressed-hair';
+   }
+   if(m.map&&detail&&role!=='civilian'&&role!=='street'){
+    const style=m.onBeforeCompile,tag=m.customProgramCacheKey();
+    m.onBeforeCompile=shader=>{
+     style.call(m,shader);
+     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      float strand=sin(vMapUv.x*1750.+8.*sin(vMapUv.y*38.));
+      float locks=sin(vMapUv.x*177.+3.*sin(vMapUv.y*13.));
+      diffuseColor.rgb=diffuseColor.rgb*1.19+vec3(.024,.013,.008)*(.82+.37*locks+.29*strand);
+     `);
+    };
+    m.customProgramCacheKey=()=>tag+'-fibres';
    }}
-  else if(/full-length top|original top|tailored trousers|original bottom/.test(name)){if(maps.normal)m.normalMap=maps.normal;if(role==='civilian'){m.roughness=.9;m.metalness=0;}else dye(m,/trousers|bottom/.test(name)?0x333b3c:role==='mara'?0x21504b:role==='sam'?0x594635:role==='ed'?0x344e53:role==='ellis'?0x475a68:0x9d7453,/top/.test(name)?role:null);}
+  else if(/full-length top|original top|tailored trousers|original bottom/.test(name)){if(maps.normal)m.normalMap=maps.normal;if(role==='civilian'){m.roughness=.9;m.metalness=0;}else dye(m,/trousers|bottom/.test(name)?0x333b3c:role==='mara'?0x21504b:role==='sam'?0x44362d:role==='ed'?0x344e53:role==='ellis'?0x475a68:0x644431,/top/.test(name)?role:null);}
   else if(/shoes|ankle/.test(name)){m.roughness=.65;m.metalness=0;}
   face(m,name);m.needsUpdate=true;
- }});outfit(model,role,profile);model.userData.portraitRole=role;model.userData.portraitDetail=!!maps.skin;
+ }});if(profile==='maya')sweep(model,role);outfit(model,role,profile);model.userData.portraitRole=role;model.userData.portraitDetail=!!maps.skin;
 }

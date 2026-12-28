@@ -36,7 +36,7 @@ async function kit(renderer){
  const extrude=(sh,d,x,y,z,m=cut,ry=0,bevel=.025)=>{const g=new T.ExtrudeGeometry(sh,{depth:d,steps:1,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:1,curveSegments:16});transform(uv(g,m===stone?3.5:2),m,x,y,z,ry);};
  const archPath=(w,h,x=0,y=0)=>{const p=new T.Path(),r=w/2;p.moveTo(x-r,y);p.lineTo(x+r,y);p.lineTo(x+r,y+h-r);p.absarc(x,y+h-r,r,0,Math.PI,false);p.closePath();return p;};
  const archBand=(r,base,t,d,x,z,m=cut,ry=0)=>{const sh=new T.Shape();for(let i=0;i<=36;i++){const a=i*Math.PI/36;const X=Math.cos(a)*(r+t),Y=base+Math.sin(a)*(r+t);if(i===0)sh.moveTo(X,Y);else sh.lineTo(X,Y);}for(let i=36;i>=0;i--){const a=i*Math.PI/36;sh.lineTo(Math.cos(a)*r,base+Math.sin(a)*r);}sh.closePath();extrude(sh,d,x,0,z-d/2,m,ry,.022);};
- const archRing=(w,h,t,d,x,y,z,m=cut,ry=0)=>{const sh=new T.Shape(archPath(w,h).getPoints(40));sh.holes.push(archPath(w-t*2,h-t,0,t));extrude(sh,d,x,y,z,m,ry,.02);};
+ const archRing=(w,h,t,d,x,y,z,m=cut,ry=0)=>{const sh=new T.Shape(archPath(w,h).getPoints(40));sh.holes.push(archPath(w-t*2,h-t,0,t));extrude(sh,d,x,y,z,m,ry,m===wood?0:.02);};
  const openingWall=(w,h,d,x,y,z,holes=[],ry=0,m=stone)=>{const sh=new T.Shape();sh.moveTo(-w/2,0);sh.lineTo(w/2,0);sh.lineTo(w/2,h);sh.lineTo(-w/2,h);sh.closePath();for(const a of holes)sh.holes.push(archPath(...a));extrude(sh,d,x,y,z,m,ry,0);};
  const column=(x,y,z,h,r=.65,m=cut,capital=true)=>{
   lathe([[r*1.42,0],[r*1.42,.15],[r*1.2,.28],[r*1.14,.42],[r,.58],[r*.94,h-.9],[r*1.03,h-.82],[r*1.06,h-.68]],x,y,z,m,24);
@@ -170,8 +170,8 @@ export async function createStPaulsInterior({renderer,quality='desktop'}={}){
   const positions=[],indices=[],uvs=[];for(let j=0;j<=16;j++)for(let i=0;i<=32;i++){const x=-7.5+i*15/32,dz=-8+j;positions.push(x,22.2+Math.sqrt(Math.max(0,7.5**2-x*x))+.8*(1-(dz/8)**2)*(1-(x/7.5)**2),z+dz);uvs.push(i/8,j/8);}for(let j=0;j<16;j++)for(let i=0;i<32;i++){const a=j*33+i,b=a+1,c=a+33,d=c+1;indices.push(a,c,b,b,c,d);}const dome=new T.BufferGeometry();dome.setAttribute('position',new T.Float32BufferAttribute(positions,3));dome.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));dome.setIndex(indices);dome.computeVertexNormals();k.add(dome,choir?quireInside:vaultInside);
   for(const dz of [-7.9,7.9]){archBand(7.5,22.2,.75,.75,0,z+dz,cut);archBand(7.66,22.2,.085,.8,0,z+dz,gold);for(let i=0;i<15;i++){const a=(i+.5)*Math.PI/15,r=7.9,sh=new T.BoxGeometry(.52,.055,.48);sh.rotateZ(a-Math.PI/2);sh.translate(Math.cos(a)*r,22.2+Math.sin(a)*r,z+dz-.45);k.add(sh,choir?gold:darkStone);}}
   const vy=(x,dz)=>22.2+Math.sqrt(Math.max(0,7.5**2-x*x))+.8*(1-(dz/8)**2)*(1-(x/7.5)**2)-.085;
-  for(const x of [-6.7,-4.4,-2.2,0,2.2,4.4,6.7]){const points=[];for(let j=0;j<=8;j++){const dz=-7.5+j*15/8;points.push(new T.Vector3(x,vy(x,dz),z+dz));}k.add(new T.TubeGeometry(new T.CatmullRomCurve3(points),8,choir?.055:.075,4,false),choir?gold:cut);}
-  for(const dz of [-5.5,-2.75,0,2.75,5.5]){const points=[];for(let i=0;i<=20;i++){const x=-7.0+i*.7;points.push(new T.Vector3(x,vy(x,dz),z+dz));}k.add(new T.TubeGeometry(new T.CatmullRomCurve3(points),20,choir?.055:.075,4,false),choir?gold:cut);}
+  if(!choir)for(const x of [-6.7,-4.4,-2.2,0,2.2,4.4,6.7]){const points=[];for(let j=0;j<=8;j++){const dz=-7.5+j*15/8;points.push(new T.Vector3(x,vy(x,dz),z+dz));}k.add(new T.TubeGeometry(new T.CatmullRomCurve3(points),8,choir?.055:.075,4,false),choir?gold:cut);}
+  if(!choir)for(const dz of [-5.5,-2.75,0,2.75,5.5]){const points=[];for(let i=0;i<=20;i++){const x=-7.0+i*.7;points.push(new T.Vector3(x,vy(x,dz),z+dz));}k.add(new T.TubeGeometry(new T.CatmullRomCurve3(points),20,choir?.055:.075,4,false),choir?gold:cut);}
  };
  for(const z of [32,48,63])vault(z);for(const z of [-32,-48,-63])vault(z,true);
  for(const side of [-1,1])for(const z of [-56,-40,32,48,63]){const g=new T.SphereGeometry(4.8,24,10,0,Math.PI*2,0,Math.PI/2);g.scale(1,.72,1.58);g.translate(side*13.5,21,z);k.add(g,vaultInside);}
@@ -182,7 +182,7 @@ export async function createStPaulsInterior({renderer,quality='desktop'}={}){
   k.openingWall(34,28.8,1.1,s*36.3,0,0,[[6.5,15,0,9]],s*Math.PI/2);for(const z of [-17.2,17.2])box(20.7,27.8,1.1,s*26,13.9,z,stone);
   const sh=new T.Shape(archPath(6.5,15).getPoints(40));extrude(sh,.03,s*35.65,9,0,glass,s*Math.PI/2,0);archRing(7.4,15.4,.35,.25,s*35.5,8.8,0,cut,s*Math.PI/2);
   for(const x of [22,33]){archBand(11.3,18,1.0,1.1,s*x,0,cut,Math.PI/2);}
-  const gg=new T.SphereGeometry(11.7,24,12,0,Math.PI*2,0,Math.PI/2);gg.scale(1,.35,1.45);gg.rotateY(Math.PI/2);gg.translate(s*25,28,0);k.add(gg,vaultInside);
+  box(20.8,.6,34.8,s*26.4,30,0,vaultInside,0,0);const gg=new T.SphereGeometry(11.7,24,12,0,Math.PI*2,0,Math.PI/2);gg.scale(1,.32,.81);gg.rotateY(Math.PI/2);gg.translate(s*26.5,28,0);k.add(gg,vaultInside);
  }
  // Octagonal pendentive transition around an unblocked 32.6m crossing.
  for(let i=0;i<8;i++){
@@ -199,29 +199,16 @@ export async function createStPaulsInterior({renderer,quality='desktop'}={}){
   const sh=new T.Shape(archPath(2.9,10.0).getPoints(40));extrude(sh,.025,Math.sin(a+Math.PI/24)*18.2,34.7,Math.cos(a+Math.PI/24)*18.2,glass,a+Math.PI/24,0);
   archRing(3.2,10.5,.15,.2,Math.sin(a+Math.PI/24)*18.0,34.5,Math.cos(a+Math.PI/24)*18.0,cut,a+Math.PI/24);
  }
- // Dome itself is actual curved geometry viewed from below. Eight understated
- // sepia/stone sectors and gilt borders stand in for the un-reproduced murals.
- const innerDome=new T.SphereGeometry(17.35,64,32,0,Math.PI*2,0,Math.PI/2);innerDome.translate(0,47.4,0);for(let i=0;i<innerDome.attributes.uv.count;i++)innerDome.attributes.uv.setY(i,(innerDome.attributes.uv.getY(i)-.5)*2);
- const domeMat=darkStone.clone();domeMat.name='St Pauls / original sepia ornament, not mural reproduction';domeMat.color.setHex(0xc2bca9);domeMat.side=T.BackSide;
- const painting=document.createElement('canvas');painting.width=2048;painting.height=1024;const pc=painting.getContext('2d'),gradient=pc.createLinearGradient(0,0,0,1024);gradient.addColorStop(0,'#b4ad92');gradient.addColorStop(.4,'#8e8872');gradient.addColorStop(1,'#a19a7e');pc.fillStyle=gradient;pc.fillRect(0,0,2048,1024);
- // Original low-contrast classical ornament gives scale to the painted surface.
- // It is explicitly not a photographic/facsimile Thornhill fresco texture.
- let seed=731;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
- for(let i=0;i<5200;i++){pc.fillStyle=rnd()>.5?'rgba(230,221,190,.018)':'rgba(53,53,43,.025)';pc.beginPath();pc.ellipse(rnd()*2048,rnd()*1024,4+rnd()*28,2+rnd()*15,rnd()*3,0,Math.PI*2);pc.fill();}
- for(let sector=0;sector<8;sector++){
-  const cx=128+sector*256;pc.save();pc.strokeStyle='rgba(201,185,131,.6)';pc.lineWidth=3;pc.beginPath();pc.ellipse(cx,565,100,345,0,0,Math.PI*2);pc.stroke();pc.strokeStyle='rgba(51,51,43,.35)';pc.lineWidth=5;pc.beginPath();pc.ellipse(cx,565,89,328,0,0,Math.PI*2);pc.stroke();
-  // Architectural vignette and draped, small allegorical silhouettes.
-  pc.fillStyle='rgba(62,62,51,.25)';for(const dx of [-49,-24,24,49])pc.fillRect(cx+dx-4,550,8,180);pc.beginPath();pc.moveTo(cx-75,550);pc.lineTo(cx+75,550);pc.lineTo(cx,490);pc.closePath();pc.fill();pc.fillRect(cx-78,728,156,10);
-  for(let j=0;j<4;j++){const x=cx-52+j*35,y=445+(j%2)*62;pc.fillStyle=j%2?'rgba(202,189,153,.42)':'rgba(54,54,44,.33)';pc.beginPath();pc.ellipse(x,y,11,14,0,0,7);pc.fill();pc.beginPath();pc.moveTo(x-8,y+12);pc.quadraticCurveTo(x-29,y+53,x-21,y+109);pc.quadraticCurveTo(x,y+126,x+22,y+108);pc.quadraticCurveTo(x+29,y+45,x+8,y+12);pc.closePath();pc.fill();}
-  for(const side of [-1,1])for(let j=0;j<12;j++){const y=265+j*47,x=cx+side*(69+Math.sin(j*.6)*10);pc.strokeStyle='rgba(215,199,145,.32)';pc.lineWidth=2;pc.beginPath();pc.moveTo(x,y);pc.bezierCurveTo(x+side*23,y-13,x+side*27,y+19,x,y+28);pc.stroke();}pc.restore();
- }
- const paintedTexture=new T.CanvasTexture(painting);paintedTexture.colorSpace=T.SRGBColorSpace;paintedTexture.anisotropy=4;domeMat.map=paintedTexture;k.materials.push(domeMat);k.add(innerDome,domeMat);
- quireInside.map=paintedTexture;quireInside.color.setHex(0xc9c1a3);quireInside.roughness=.87;
+ // SphereGeometry already maps the cut hemisphere to the entire UV interval.
+ const innerDome=new T.SphereGeometry(17.35,96,40,0,Math.PI*2,0,Math.PI/2);
+ innerDome.translate(0,47.4,0);
+ const {sacredFabric}=await import('./sacred-fabric.mjs?v=0956');
+ const releaseFabric=await sacredFabric(k,innerDome,darkStone.clone(),quireInside);
  for(let i=0;i<8;i++){
   const a=i*Math.PI/4,pts=[];for(let j=0;j<24;j++){const t=j*Math.PI/48;pts.push(new T.Vector3(Math.sin(a)*17.2*Math.sin(t),47.4+17.2*Math.cos(t),Math.cos(a)*17.2*Math.sin(t)));}k.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.14,5,false),gold);
  }
  for(const r of [5.4,10.4,15.0])torus(r,.10,0,47.4+Math.sqrt(17.12**2-r*r),0,gold,false,0,64);
- torus(2.3,.18,0,64.0,0,gold);const oculus=new T.CircleGeometry(2.2,40);oculus.rotateX(Math.PI/2);oculus.translate(0,64,0);k.add(oculus,glass);
+ torus(2.3,.18,0,64.0,0,gold);const oculus=new T.CircleGeometry(2.45,40);oculus.rotateX(Math.PI/2);oculus.translate(0,64,0);k.add(oculus,glass);
  // White/dark stone geometric pavement, distinct nave axis and crossing.
  for(const side of [-1,1]){box(.22,.012,139,side*5.7,.01,0,black,0,0);box(.12,.014,139,side*6.2,.01,0,black,0,0);}
  for(const z of [-64,-48,-32,24,40,56,70])box(13,.013,.22,0,.01,z,black,0,0);
@@ -252,7 +239,7 @@ export async function createStPaulsInterior({renderer,quality='desktop'}={}){
  for(const e of ST_PAULS_LAYOUT.evidence){const{x,z}=e.position;box(.95,.06,.5,x,.96,z,wood);box(.04,.94,.04,x,.47,z,iron);box(.5,.035,.35,x,.02,z,iron);blocks.push({x,z,w:.95,d:.5});label(e.title,x,1.19,z+.2);}
  box(1.8,.85,.65,12.2,.425,58.8,wood);blocks.push({x:12.2,z:58.8,w:1.8,d:.65});label('VISITOR INFORMATION',12.2,1.12,59.15);
  k.finish();scene.add(root);const environmentTarget=k.environment(scene);
- const sky=new T.HemisphereLight(0xd8e6ef,0x596d80,.9),ceiling=new T.AmbientLight(0xddd9ca,.14),key=new T.DirectionalLight(0xfff4df,2.5);key.position.set(-40,68,20);key.target.position.set(5,0,-12);key.castShadow=true;key.shadow.mapSize.set(quality==='mobile'?1024:2048,quality==='mobile'?1024:2048);Object.assign(key.shadow.camera,{left:-65,right:65,top:64,bottom:-64,near:1,far:180});key.shadow.normalBias=.028;scene.add(sky,ceiling,key,key.target);
- const fillLights=[];for(const z of [52,30,0,-32,-55]){const l=new T.PointLight(0xffedd0,z===0?850:320,46,2);l.position.set(0,z===0?28:16,z);scene.add(l);fillLights.push(l);}
- return {scene,blocks,...structuredClone(ST_PAULS_LAYOUT),sky,ceiling,key,environmentTarget,detailState:'ready',materials:k.materials,updateLighting(alt=30){const sun=T.MathUtils.clamp((alt+6)/35,0,1);key.intensity=2.5*sun;sky.intensity=.55+.35*sun;ceiling.intensity=.14;},dispose(){scene.traverse(o=>o.geometry?.dispose());k.materials.forEach(m=>m.dispose());paintedTexture.dispose();environmentTarget?.dispose();}};
+ const sky=new T.HemisphereLight(0xfff2df,0x6a6061,.9),ceiling=new T.AmbientLight(0xddd9ca,.14),key=new T.DirectionalLight(0xfff4df,2.5);key.position.set(-40,68,20);key.target.position.set(5,0,-12);key.castShadow=true;key.shadow.mapSize.set(quality==='mobile'?1024:2048,quality==='mobile'?1024:2048);Object.assign(key.shadow.camera,{left:-65,right:65,top:64,bottom:-64,near:1,far:180});key.shadow.normalBias=.028;scene.add(sky,ceiling,key,key.target);
+ const fillLights=[];for(const z of [52,30,0,-32,-55]){const l=new T.PointLight(0xffdbac,z===0?720:z<0?210:290,44,2);l.position.set(0,z===0?24:z<0?13:16,z);scene.add(l);fillLights.push(l);}
+ return {scene,blocks,...structuredClone(ST_PAULS_LAYOUT),sky,ceiling,key,environmentTarget,detailState:'ready',materials:k.materials,updateLighting(alt=30){const sun=T.MathUtils.clamp((alt+6)/35,0,1);key.intensity=1.68*sun;sky.intensity=.38+.32*sun;ceiling.intensity=.14;},dispose(){scene.traverse(o=>o.geometry?.dispose());k.materials.forEach(m=>m.dispose());releaseFabric();environmentTarget?.dispose();}};
 }

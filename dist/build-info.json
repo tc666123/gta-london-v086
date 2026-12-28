@@ -1,8 +1,11 @@
 {
-  "version": "0.9.5.5",
+  "version": "0.9.5.6",
   "date": "2026-12-28",
-  "base": "1393a99",
+  "base": "57e83de",
   "changes": [
+    "st-pauls-crossing-and-quire",
+    "story-portrait-materials",
+    "free-camera-tidal-flow",
     "west-end-anchored-lights",
     "seasonal-street-lighting",
     "grounded-architectural-entrances",
@@ -110,5 +113,5 @@
     "transition-mist-and-night-bounce",
     "conservative-street-occlusion"
   ],
-  "build": "0955"
+  "build": "0956"
 }

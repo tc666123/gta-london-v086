@@ -279,7 +279,7 @@ import {palaceRoofHeight} from './living/palace-roof.mjs?v=0897';
 let hunyuanTower=null,hunyuanPalace=null,palaceSite=null,palaceLegacy=null;
 import {applyGeometryPlan,minimumHeight,installBlackfriars,installGeometryInspector} from './living/geometry-consistency.mjs?v=0900';
 import {installRiverTraffic} from './living/river-craft.mjs?v=0950';
-import {installRiverFlow} from './living/river-flow.mjs?v=0953';
+import {installRiverFlow} from './living/river-flow.mjs?v=0956';
 import {streetShader,streetLight,prepareCityLight} from './living/city-light.mjs?v=0953';
 import {VehicleAvatar} from './living/vehicle-avatar.mjs?v=0940a';
 import {installFloatingStructures} from './living/floating-structures.mjs?v=0900';
@@ -715,6 +715,8 @@ function buildGround(){
   const geo=new THREE.PlaneGeometry(2*RH,2*RH);geo.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(geo,m);mesh.receiveShadow=true;scene.add(mesh);
   const outer=new THREE.Mesh(new THREE.RingGeometry(RH*1.0,40000,64,1),std({color:0x7e7a72,roughness:1}));outer.rotation.x=-Math.PI/2;outer.position.y=-0.2;scene.add(outer);
 }
+// Free camera stops actor simulation, but river motion still belongs in a recorded shot.
+const riverClock={value:0};
 let waterNormal,waterMat,riverFlow,riverTraffic;
 function buildWater(){
   waterNormal=texWaterNormal();waterNormal.repeat.set(0.071,0.071);
@@ -728,7 +730,7 @@ function buildWater(){
     mapN.xy+=(n2.xy*.62+n3.xy*.34*fineFade)*normalScale;
     normal=normalize(tbn*mapN);`)};
   riverTraffic=installRiverTraffic(scene);
-  riverFlow=installRiverFlow(waterMat,uTime,riverFlowBytes);
+  riverFlow=installRiverFlow(waterMat,riverClock,riverFlowBytes);
   const geos=[];for(const w of WATER){const sh=new THREE.Shape(w.map(p=>new THREE.Vector2(p[0],-p[1])));for(const h of WHOLES){if(pointInRing(h[0][0],h[0][1],w))sh.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],-p[1]))));}
     const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const uv=g.attributes.uv,pp=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pp.getX(i),pp.getZ(i));geos.push(g);}
   if(geos.length){const m=new THREE.Mesh(mergeGeometries(geos),waterMat);m.position.y=-3.6;m.receiveShadow=true;scene.add(m);}
@@ -2702,7 +2704,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{
 });
 function frame(priming=false){if(priming!==true)requestAnimationFrame(frame);if(graphicsSuspended)return;renderer.info.reset();const elapsed=clk.getDelta();const realDt=Math.min(elapsed,0.1);const dt=((living?.photo&&!living?.photoActor)||living?.paused)?0:Math.min(elapsed,0.05);
   world.playing=timePlaying&&(!living?.photo||living?.photoActor)&&!living?.paused;world.timeScale=timeSpeed*60;world.update(((living?.photo&&!living?.photoActor)||living?.paused)?0:realDt);hours=world.hours;uWet.value=world.wetness;uPuddles.value=world.puddles;
-  living?.update(realDt,elapsed);if(living?.interiors?.loading)return;uTime.value+=dt;frameNo++;civicLight?.(world.date,world.solar?.altitude??20,camera.position);
+  living?.update(realDt,elapsed);if(living?.interiors?.loading)return;uTime.value+=dt;if(!living?.paused)riverClock.value+=realDt;frameNo++;civicLight?.(world.date,world.solar?.altitude??20,camera.position);
   lightTick+=realDt;if(lightTick>0.5){lightTick=0;document.getElementById('time').value=hours;updateLighting();}
   if(SIG_MATS){
     signalBanks.forEach((bank,axis)=>{const lamps=signalLampMask(lightAt(uTime.value,axis));bank.forEach((mat,i)=>mat.emissiveIntensity=lamps[i]?4:.045);});

@@ -1,5 +1,5 @@
 import {gaitMixer,portraitMotion,walkingStance} from './portrait-motion.mjs?v=0950';
-import {applyPortraitLook,streetWardrobe} from './portrait-look.mjs?v=0952';
+import {applyPortraitLook,streetWardrobe} from './portrait-look.mjs?v=0956';
 import {loadMaya} from './story-characters.mjs?v=0950';
 import {applyCivilianIdentity,civilianIdentity} from './civilian-identity.mjs?v=0900';
 import * as THREE from 'three';
