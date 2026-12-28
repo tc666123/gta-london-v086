@@ -1,8 +1,10 @@
 {
-  "version": "0.9.5.6",
+  "version": "0.9.5.7",
   "date": "2026-12-28",
-  "base": "57e83de",
+  "base": "59ab880",
   "changes": [
+    "pendentives-and-choir-lights",
+    "portrait-fixations",
     "st-pauls-crossing-and-quire",
     "story-portrait-materials",
     "free-camera-tidal-flow",
@@ -113,5 +115,5 @@
     "transition-mist-and-night-bounce",
     "conservative-street-occlusion"
   ],
-  "build": "0956"
+  "build": "0957"
 }

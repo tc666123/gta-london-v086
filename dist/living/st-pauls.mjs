@@ -174,7 +174,7 @@ export async function createStPaulsInterior({renderer,quality='desktop'}={}){
   if(!choir)for(const dz of [-5.5,-2.75,0,2.75,5.5]){const points=[];for(let i=0;i<=20;i++){const x=-7.0+i*.7;points.push(new T.Vector3(x,vy(x,dz),z+dz));}k.add(new T.TubeGeometry(new T.CatmullRomCurve3(points),20,choir?.055:.075,4,false),choir?gold:cut);}
  };
  for(const z of [32,48,63])vault(z);for(const z of [-32,-48,-63])vault(z,true);
- for(const side of [-1,1])for(const z of [-56,-40,32,48,63]){const g=new T.SphereGeometry(4.8,24,10,0,Math.PI*2,0,Math.PI/2);g.scale(1,.72,1.58);g.translate(side*13.5,21,z);k.add(g,vaultInside);}
+ for(const side of [-1,1])for(const z of [-56,-40,32,48,63]){const g=new T.CylinderGeometry(5.48,5.48,16,28,1,true,-Math.PI/2,Math.PI);g.rotateX(-Math.PI/2);g.scale(1,.67,1);g.translate(side*13.5,21,z);k.add(g,vaultInside);}
  // Open crossing and transept arms beneath the great dome.
  for(const x of [-12.9,12.9])for(const z of [-12.9,12.9])pier(x,z,5.1,5.1);
  for(const s of [-1,1]){archBand(6.65,20.15,.85,1.2,0,s*16.5,cut);archBand(6.65,20.15,.85,1.2,s*16.5,0,cut,Math.PI/2);}
@@ -202,7 +202,7 @@ export async function createStPaulsInterior({renderer,quality='desktop'}={}){
  // SphereGeometry already maps the cut hemisphere to the entire UV interval.
  const innerDome=new T.SphereGeometry(17.35,96,40,0,Math.PI*2,0,Math.PI/2);
  innerDome.translate(0,47.4,0);
- const {sacredFabric}=await import('./sacred-fabric.mjs?v=0956');
+ const {sacredFabric}=await import('./sacred-fabric.mjs?v=0957');
  const releaseFabric=await sacredFabric(k,innerDome,darkStone.clone(),quireInside);
  for(let i=0;i<8;i++){
   const a=i*Math.PI/4,pts=[];for(let j=0;j<24;j++){const t=j*Math.PI/48;pts.push(new T.Vector3(Math.sin(a)*17.2*Math.sin(t),47.4+17.2*Math.cos(t),Math.cos(a)*17.2*Math.sin(t)));}k.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.14,5,false),gold);
@@ -241,5 +241,16 @@ export async function createStPaulsInterior({renderer,quality='desktop'}={}){
  k.finish();scene.add(root);const environmentTarget=k.environment(scene);
  const sky=new T.HemisphereLight(0xfff2df,0x6a6061,.9),ceiling=new T.AmbientLight(0xddd9ca,.14),key=new T.DirectionalLight(0xfff4df,2.5);key.position.set(-40,68,20);key.target.position.set(5,0,-12);key.castShadow=true;key.shadow.mapSize.set(quality==='mobile'?1024:2048,quality==='mobile'?1024:2048);Object.assign(key.shadow.camera,{left:-65,right:65,top:64,bottom:-64,near:1,far:180});key.shadow.normalBias=.028;scene.add(sky,ceiling,key,key.target);
  const fillLights=[];for(const z of [52,30,0,-32,-55]){const l=new T.PointLight(0xffdbac,z===0?720:z<0?210:290,44,2);l.position.set(0,z===0?24:z<0?13:16,z);scene.add(l);fillLights.push(l);}
- return {scene,blocks,...structuredClone(ST_PAULS_LAYOUT),sky,ceiling,key,environmentTarget,detailState:'ready',materials:k.materials,updateLighting(alt=30){const sun=T.MathUtils.clamp((alt+6)/35,0,1);key.intensity=1.68*sun;sky.intensity=.38+.32*sun;ceiling.intensity=.14;},dispose(){scene.traverse(o=>o.geometry?.dispose());k.materials.forEach(m=>m.dispose());releaseFabric();environmentTarget?.dispose();}};
+ return {scene,blocks,...structuredClone(ST_PAULS_LAYOUT),sky,ceiling,key,environmentTarget,detailState:'ready',materials:k.materials,
+  // Retain the interactive room and decoded sources for revisits, not its GPU allocation.
+  // Only this kit owns these batches. Never dispose the avatar, guide or global environment.
+  parkGraphics(){
+   const maps=new Set();
+   for(const m of k.materials)for(const t of [m.map,m.normalMap,m.roughnessMap,m.emissiveMap])if(t)maps.add(t);
+   maps.forEach(t=>t.dispose());
+   root.children.forEach(batch=>batch.geometry?.dispose());
+   if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null;}
+   this.heroPrepared=false;
+  },
+  updateLighting(alt=30){const sun=T.MathUtils.clamp((alt+6)/35,0,1);key.intensity=1.68*sun;sky.intensity=.38+.32*sun;ceiling.intensity=.14;},dispose(){scene.traverse(o=>o.geometry?.dispose());k.materials.forEach(m=>m.dispose());releaseFabric();environmentTarget?.dispose();}};
 }

@@ -14,18 +14,21 @@ export async function sacredFabric(k,dome,paint,vault){
   }catch{ /* The masonry stays navigable offline even with a missing finish. */ }
   return m;
  }
- const [mural,drum,trim,wing,saucer,apse,glass,capital]=await Promise.all([
+ const [mural,drum,trim,wing,saucer,apse,glass,capital,pendentive,casework,fret]=await Promise.all([
   surface('grisaille',.85,paint),surface('drum',.76),surface('frieze',.56),
   surface('spandrel',.62),surface('saucer',.85),surface('apse',.56),
-  surface('east-glass',.76),surface('carving',.49)]);
+  surface('east-glass',.76),surface('carving',.49),surface('pendentive',.54),
+  surface('organ-case',.44),surface('choir-fret',.45)]);
  add(dome,mural);
  vault.color.set(0x43312b);vault.roughness=.81;
  gold.color.set(0xdfad5c);gold.metalness=.72;gold.roughness=.39;gold.emissive.set(0x9c6425);gold.emissiveIntensity=.19;
- shade.emissive.set(0xff7921);shade.emissiveIntensity=1.28;
- shade.onBeforeCompile=shader=>{shader.vertexShader='varying float rimHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrimHeight=position.y;');
-  shader.fragmentShader='varying float rimHeight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-   float hem=1.-smoothstep(2.08,2.132,rimHeight);
-   outgoingLight.rgb*=vec3(.91,.68,.42)+hem*vec3(1.3,2.1,4.);
+ shade.emissive.set(0xff7921);shade.emissiveIntensity=.95;
+ shade.onBeforeCompile=shader=>{shader.vertexShader='varying vec3 lampPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlampPos=position;');
+  shader.fragmentShader='varying vec3 lampPos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   float hem=1.-smoothstep(2.10,2.15,lampPos.y);
+   float silk=.79+.21*max(0.,dot(normal,normalize(vViewPosition)));
+   outgoingLight*=silk*(.95+.047*sin(floor(lampPos.z*1.16)*5.14));
+   outgoingLight.rgb*=vec3(.96,.47,.26)+hem*vec3(2.,3.4,7.);
    #include <opaque_fragment>`);};
  // Contact shade baked in room coordinates. No extra shadow pass or per-lamp lights.
  for(const material of [k.stone,k.cut,k.floor,k.wood,k.black]){
@@ -101,6 +104,17 @@ export async function sacredFabric(k,dome,paint,vault){
    torus(radius,.092,0,y,z,gold,false,0,64);
   }
   beltAt(z);
+  // Join each circular saucer to a rectangular barrel bay, with tangential painting UVs.
+  const skirt=new T.PlaneGeometry(1,1,80,9),sp=skirt.attributes.position,uvs=skirt.attributes.uv;
+  for(let i=0;i<sp.count;i++){
+   const a=uvs.getX(i)*2*pi,dx=Math.cos(a),dz=Math.sin(a),f=uvs.getY(i);
+   const radius=6.12+f*(Math.min(7.5/Math.abs(dx),7.96/Math.abs(dz))-6.12);
+   const x=radius*dx,d=radius*dz;
+   const ceiling=22.2+Math.sqrt(Math.max(0,56.25-x*x))+.8*(1-(d/8)**2)*(1-(x/7.5)**2);
+   const y=Math.min(ceiling-.065,26.94+f*(ceiling-26.94)-.38*Math.sin(pi*f));
+   sp.setXYZ(i,x,y,z+d);uvs.setXY(i,.5+x/15,.5+d/16);
+  }
+  skirt.computeVertexNormals();add(skirt,pendentive);
  }
  function beltAt(z){
   const edge=new T.CylinderGeometry(5.79,6.22,.63,64,1,true),uv=edge.attributes.uv;
@@ -173,10 +187,29 @@ export async function sacredFabric(k,dome,paint,vault){
   for(const x of [2.44,2.91,3.45])box(.089,.014,38,t*x,.034,-42,black,0,0);
   for(let j=0;j<19;j++)box(.275,.012,.275,t*2.67,.034,-24-2*j,black,pi/4,0);
  }
+ // Small pendant fixtures over the stalls, clear of the processional aisle.
+ const lit=k.glass.clone();lit.emissive.setHex(0xffdda2);lit.emissiveIntensity=2.6;k.materials.push(lit);
+ for(const t of [-1,1])for(const z of [-34,-46,-58]){
+  const x=4.81*t;
+  cylinder(.021,.021,21,x,18.31,z,gold,6);
+  lathe([[.01,0],[.19,.24],[.11,.42],[.082,.91],[.22,1.19],[.055,1.45]],x,6.85,z,gold,14);
+  torus(.61,.034,x,7.36,z,gold,false,0,24);
+  for(let j=0;j<10;j++){
+   const a=j*pi*.2,c=Math.cos(a),s=Math.sin(a);
+   const curve=new T.QuadraticBezierCurve3(new T.Vector3(x,7.51,z),new T.Vector3(x+c*.51,6.8,z+s*.51),new T.Vector3(x+c*.61,7.4,z+s*.61));
+   add(new T.TubeGeometry(curve,7,.025,5),gold);
+   cylinder(.05,.074,.26,x+c*.61,7.53,z+s*.61,lit,8);
+   lathe([[.01,-.54],[.048,-.39],[.018,-.32],[.014,-.05]],x+c*.61,7.36,z+s*.61,lit,6);
+  }
+ }
  // Paired organ cases, dark stall backs, carved rails and reading lights.
  for(const t of [-1,1]){
   const panel=(x,y,z,w,h,d,m=wood)=>box(w,h,d,t*x,y,z,m,0,0);
   panel(5.47,8.77,-24,3.02,9.46,4.12);
+  for(let q=-1;q<=1;q++){
+   sheet(.97,2.11,t*(5.47+q*.976),6.16,-21.911,casework);
+   sheet(1.26,2.11,t*3.95,6.16,-24+q*1.29,casework,-t*pi/2);
+  }
   for(const y of [4.7,5.1,7.14,12.52,13.39]){
    panel(5.47,y,-24,3.69,.27,4.63);
    panel(5.47,y+.15,-24,3.72,.048,4.68,gold);
@@ -201,6 +234,11 @@ export async function sacredFabric(k,dome,paint,vault){
   for(let j=0;j<15;j++){
    panel(6.02,4.54,-23-j*2.8,.46,.07,2.79,gold);
    const z=-23-j*2.8;
+   for(const offset of [-.89,0,.89]){
+    sheet(.68,2.32,t*5.93,2.56,z+offset,fret,-t*pi/2);
+    panel(5.91,2.6,z+offset+.39,.11,2.41,.102);
+    panel(5.93,3.74,z+offset,.18,.071,.74);
+   }
    panel(6.06,2.64,z+1.28,.34,4.46,.24);
    for(const y of [1.25,3.47,4.21,4.8])panel(6.06,y,z+1.28,.46,.105,.4);
    lathe([[.16,0],[.052,.23],[.125,.35],[.014,.58]],t*6.06,4.81,z+1.28,wood,10);
@@ -210,6 +248,8 @@ export async function sacredFabric(k,dome,paint,vault){
     lathe([[.103,0],[.074,.06],[.036,.09],[.03,.93],[.096,1]],t*3.85,1.08,z+dz,gold,8);
     if(dz)cylinder(.088,.209,.292,t*3.85,2.23,z+dz,shade,14);
     cylinder(.21,.21,.021,t*3.85,2.084,z+dz,shade,14);
+    cylinder(.091,.091,.019,t*3.85,2.379,z+dz,gold,12);
+    cylinder(.038,.038,.06,t*3.85,2.399,z+dz,gold,8);
    }
   }
  }

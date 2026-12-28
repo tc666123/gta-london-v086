@@ -6,7 +6,7 @@ const root=new URL('../dist/',import.meta.url),read=p=>fs.readFileSync(new URL(p
 test('cathedral relief finishes ship locally, without original photographs',()=>{
  const code=read('living/sacred-fabric.mjs');
  const names=[...code.matchAll(/surface\('([\w-]+)'/g)].map(m=>m[1]);
- assert.equal(new Set(names).size,8);
+ assert.equal(new Set(names).size,11);
  for(const name of names){
   const b=fs.readFileSync(new URL('assets/landmarks/stpauls/'+name+'.webp',root));
   assert.equal(b.toString('ascii',8,12),'WEBP');

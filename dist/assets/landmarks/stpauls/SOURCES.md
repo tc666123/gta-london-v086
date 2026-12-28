@@ -1,7 +1,7 @@
 # St Paul's Cathedral candidate — sources, license and limits
 
 This is authored Three.js geometry with generic CC0 detail textures and architectural
-surface samples. The eight WebP finishes added in 0.9.5.6 derive from the
+surface samples. The eleven WebP finishes added in 0.9.5.6–7 derive from the
 project owner's supplied interior references, separate from the CC0 materials.
 Only building details are used. The three visible painted bays repeat around
 the dome. The sampler does not reconstruct unseen paintings or visitor faces. It is not

@@ -1,6 +1,6 @@
 import {installCityWindowView} from './interior-window-view.mjs?v=0931';
 import {finishRoomArchitecture,batchRoomStatic} from './interior-architecture.mjs?v=0940';
-import {createStoryPerson} from './story-characters.mjs?v=0950';
+import {createStoryPerson} from './story-characters.mjs?v=0957';
 import * as T from 'three';
 import {fitEmber} from './ember-fittings.mjs?v=0940';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -8,6 +8,36 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const base=new URL('../assets/interiors/cafe/',import.meta.url);
 let bundle;
+const roomEnvironments=new WeakMap();
+function indoorReflection(renderer){
+ if(!roomEnvironments.has(renderer)){
+  const source=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer);
+  try{roomEnvironments.set(renderer,pmrem.fromScene(source,.04));}
+  finally{source.dispose();pmrem.dispose();}
+ }
+ return roomEnvironments.get(renderer);
+}
+// Record the static kit before the hero or interview subjects can join the graph.
+// Keep decoded sources and shared tiling materials resident. Re-upload through the
+// normal entrance prewarm on a revisit, without rebuilding the room or NPC state.
+function recordRoomKit(room,shared){
+ const textures=new Set(),geometries=new Set();
+ room.scene.traverse(o=>{
+  if(!o.isMesh||o.isSkinnedMesh)return;
+  geometries.add(o.geometry);
+  for(const mat of Array.isArray(o.material)?o.material:[o.material]){
+   for(const t of Object.values(mat)){
+    if(t?.isTexture&&!t.isRenderTargetTexture&&!shared.has(t.source)&&
+       (t.image?.width||0)*(t.image?.height||0)>=512*512)textures.add(t);
+   }
+  }
+ });
+ room.parkGraphics=()=>{
+  textures.forEach(t=>t.dispose());
+  geometries.forEach(g=>g.dispose());
+  room.heroPrepared=false;
+ };
+}
 const load=()=>bundle??=Promise.all([
  ...['croissant','potted_plant_01','CoffeeCart_01'].map(id=>new GLTFLoader().loadAsync(new URL(`${id}/${id}.gltf`,base).href).then(g=>g.scene)),
  ...['wood_floor','painted_plaster_wall'].map(async id=>{const maps=await Promise.all(['diff','nor_gl','rough'].map(k=>new T.TextureLoader().loadAsync(new URL(`${id}/${k}.jpg`,base).href)));for(const [i,t]of maps.entries()){t.colorSpace=i===0?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;}return maps;})
@@ -27,8 +57,7 @@ export async function refineInterior(room,renderer,camera){
   else if(p.height===3.7)mesh.material=walls;
   else if(p.width===4.1&&p.height===1)mesh.material=joinery;
  }
- const source=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer),env=pmrem.fromScene(source,.04);
- source.dispose();pmrem.dispose();room.scene.environment=env.texture;room.environmentTarget=env;
+ room.scene.environment=indoorReflection(renderer).texture;
  const metal=new T.MeshStandardMaterial({color:0xc4b18a,metalness:.9,roughness:.27,envMapIntensity:.6}),dark=new T.MeshStandardMaterial({color:0x191f22,metalness:.7,roughness:.3}),ceramic=new T.MeshStandardMaterial({color:0xe9dfcd,roughness:.24});
  function rounded(w,h,d,x,y,z,mat,r=.02){const m=new T.Mesh(new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/3,h/3,d/3)),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;group.add(m);return m;}
  // Panel mouldings and foot rail give the counter believable construction and scale.
@@ -84,5 +113,7 @@ export async function refineInterior(room,renderer,camera){
  }
  // A sign inside the room must not tell the player to enter the same room again.
  for(const mesh of room.scene.children){if(mesh.isMesh&&mesh.geometry.type==='PlaneGeometry'&&mesh.geometry.parameters.width===4&&mesh.position.z< -5.8)mesh.removeFromParent();}
- room.scene.add(group);finishRoomArchitecture(room,{wood,plaster});if(room.id===0){try{const host=await createStoryPerson('nora');host.root.position.copy(room.npc.position);room.npc.removeFromParent();room.scene.add(host.root);room.npc=host.root;room.host=host;}catch(error){room.actorError=error.message;}}await installCityWindowView(room,room.world);batchRoomStatic(room);room.detailState='ready';return group;
+ room.scene.add(group);finishRoomArchitecture(room,{wood,plaster});
+ if(room.id===0)recordRoomKit(room,new Set([...wood,...plaster].map(t=>t.source)));
+ if(room.id===0){try{const host=await createStoryPerson('nora');host.root.position.copy(room.npc.position);room.npc.removeFromParent();room.scene.add(host.root);room.npc=host.root;room.host=host;}catch(error){room.actorError=error.message;}}await installCityWindowView(room,room.world);batchRoomStatic(room);room.detailState='ready';return group;
 }

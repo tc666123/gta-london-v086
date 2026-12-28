@@ -5,7 +5,7 @@ import {createEntrancePortal} from './entrance-portal.mjs?v=0934';
 import {dressDoor} from './stone-door.mjs?v=0954';
 import {EntranceWayfinding} from './entrance-wayfinding.mjs?v=0954';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {refineInterior,preloadInteriorAssets} from './interior-detail.mjs?v=0950';
+import {refineInterior,preloadInteriorAssets} from './interior-detail.mjs?v=0957';
 import {roomMove} from './room-physics.mjs?v=0910';
 import {createCivilianHost} from './near-civilians.mjs?v=0950';
 export class Interiors{
@@ -98,7 +98,7 @@ const sky=new THREE.HemisphereLight(0xd8e9ee,0x413629,1);scene.add(sky);return {
 
   const e=room.entry||{x:0,y:1.65,z:4.5,yaw:0};this.p.set(e.x,e.y,e.z);this.yaw=e.yaw||0;this.pitch=0;this.bridge.clearInput();document.body.classList.add('in-interior');document.body.dataset.venue=String(room.id);this.W.camera.fov=67;this.W.camera.updateProjectionMatrix();this.update(.001);this.wayfinding.exit.textContent='↩ '+(globalThis.GtaPresentation?.language==='en'?'Return to street':'返回街道');
  }
- exit(){if(this.loading){this.loadTicket=(this.loadTicket||0)+1;this.loading=null;this.loadingOverlay.hidden=true;this.W.living.paused=false;return;}if(!this.active)return;this.W.living.campaign?.close();this.active=false;this.bridge.clearInput();this.W.living.restorePose(this.saved);document.body.classList.remove('in-interior');delete document.body.dataset.venue;this.wayfinding.exit.hidden=true;if(this.dialog.open)this.dialog.close();this.W.living.paused=false;}
+ exit(){if(this.loading){this.loadTicket=(this.loadTicket||0)+1;this.loading=null;this.loadingOverlay.hidden=true;this.W.living.paused=false;return;}if(!this.active)return;this.W.living.campaign?.close();this.active.parkGraphics?.();this.active=false;this.bridge.clearInput();this.W.living.restorePose(this.saved);document.body.classList.remove('in-interior');delete document.body.dataset.venue;this.wayfinding.exit.hidden=true;if(this.dialog.open)this.dialog.close();this.W.living.paused=false;}
  talk(){const r=this.active;if(!r)return;if(this.W.living.campaign?.talk(r))return;this.W.living.experience.menu(false);this.W.living.paused=true;this.bridge.clearInput();document.exitPointerLock?.();const stage=this.progress.stage;this.dialog.innerHTML=`<small>${r.name} · 虚构场所</small><h2>${['店主 Nora','店员 Ellis','档案员 Sam'][r.id]}</h2><p>${r.id===0?'欢迎来到 Ember。窗边能看见街上的灯光；想歇歇，可以点杯热茶。这里也常有摄影爱好者交换伦敦的取景地点。':r.id===1?'店里有护甲供应。配送报酬可以用来添置护甲。':'这里是社区档案与失物登记处。你可以听听建筑的历史，或看看市民留下的失物。'}</p><div>${r.id===0?'<button data-choice="tea">热茶 · £2 · 恢复生命</button>':r.id===1?'<button data-choice="armour">护甲 50 · £10</button>':''}<button data-choice="close">结束交谈</button></div><output></output>`;if(r.id===5||r.id===6){
  const en=globalThis.GtaPresentation?.language==='en',art=r.id===5;
  this.dialog.querySelector('small').textContent=r.name;

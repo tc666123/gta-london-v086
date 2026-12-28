@@ -1,4 +1,4 @@
-import {sweep} from './portrait-fringe.mjs?v=0956';
+import {sweep} from './portrait-fringe.mjs?v=0957';
 import {portraitFace} from './portrait-face.mjs?v=0956';
 import {outfit} from './portrait-props.mjs?v=0952';
 import * as T from 'three';

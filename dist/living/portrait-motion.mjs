@@ -96,10 +96,13 @@ export function portraitMotion(model,root,role){
   }
   const expression=model.userData.expression;
   if(expression){
-   const blink=(age+phase)% (3.2+amplitude*1.6);
+   // Slightly aperiodic blinks and held eye fixations without moving the head off the listener.
+   const blink=(age+phase+.16*Math.sin(.91*age+phase))% (3.2+amplitude*1.6);
+   const refocus=Math.tanh(6*Math.sin(3.4*age+phase+.5*Math.sin(4.17*age)));
+   const tinyShift=.00037*refocus*(1.-glance);
    expression.set(smoothstep(blink,.01,.067)*(1-smoothstep(blink,.067,.167)),
     speech*active*(.5+.36*Math.sin(beat*6.4)+.12*Math.sin(beat*3.1)),
-    clamp(.0026*gaze+.0008*Math.sin(phase+age*1.12),-.002,.002),-.0016*glance-.0008*duck);
+    clamp(.0026*gaze+.00053*Math.sin(phase+age*1.12)+tinyShift,-.002,.002),-.0016*glance-.0008*duck+tinyShift*.34);
   }
   model.position.y=floorOffset;
   if(motion<.999){
