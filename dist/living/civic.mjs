@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {pools,galleryAxis} from './civic-plan.mjs?v=0954';
-import {installFestival} from './festival-lights.mjs?v=0955';
+import {installFestival} from './festival-lights.mjs?v=0955b';
 const evening={value:0};
 const pi=Math.PI,tau=2*pi,ash=0xc4b69e,cream=0xe4d9c2,shade=0x897f70,bronze=0x384441,lead=0x54595c;
 let stoneSet;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {installations,installFestival,weave,festivePower} from '../dist/living/festival-lights.mjs';
+import {wallIds,installations,installFestival,weave,festivePower} from '../dist/living/festival-lights.mjs';
 import {Scene} from '../dist/vendor/three/build/three.module.js';
 const map=JSON.parse(readFileSync(new URL('../dist/city-data.js',import.meta.url),'utf8').trim().replace(/^window\.CITY=/,'').replace(/;$/,''));
 function distance(x,z,ring){
@@ -14,18 +14,25 @@ function distance(x,z,ring){
  return d;
 }
 test('spans follow the named road corridors and mounts meet mapped walls',()=>{
- const walls=map.b.filter(b=>b.p[0]<-9500).map(b=>({p:b.p.concat(b.p.slice(0,2))}));
- for(const [x,z,yaw,rows] of installations){
+ const walls=map.b.slice();
+ const repairs=JSON.parse(readFileSync(new URL('../dist/assets/map-audit/building-repairs.json',import.meta.url),'utf8'));
+ for(const patch of repairs){
+  const src=map.b[patch.parentIndex];
+  if(!src||!patch.sourceFirstPoint||src.p.length!==patch.sourceVertices||src.p[0]!==patch.sourceFirstPoint[0]||src.p[1]!==patch.sourceFirstPoint[1])continue;
+  walls.push({p:patch.geometry.coordinates[0].flat().map(n=>n*10)});
+ }
+ for(const [site,[x,z,yaw,rows]] of installations.entries()){
   const name=rows[0].length===3?'Oxford Street':z===297?"Regent Street St James's":'Regent Street';
   const roads=map.roads.filter(r=>map.names[r.n]===name);
   const c=Math.cos(yaw),s=Math.sin(yaw);
-  for(const [station,...reach] of rows){
+  for(const [k,[station,...reach]] of rows.entries()){
    const d=Math.min(...roads.map(r=>distance(x+s*station,z+c*station,r.p)));
    assert(d<6,name+' offset '+d);
    reach.forEach((v,i)=>{
     const t=station-(i>=2?5.65:0),u=i%2?v:-v;
     const a=x+u*c+t*s,b=z-u*s+t*c;
-    assert(walls.some(w=>distance(a,b,w.p)<.065),name+' wall '+[a,b]);
+    const ring=walls[wallIds[site][k][i]].p;
+    assert(distance(a,b,ring.concat(ring.slice(0,2)))<.065,name+' wall '+[a,b]);
    });
   }
  }

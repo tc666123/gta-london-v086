@@ -198,12 +198,12 @@ export function weave(row,variant,stars=false,walls=[]){
 // Additive optical profiles use a compact hot centre and a dim aureole.
 // Attenuate the energy of unresolved LEDs before bloom, especially where
 // further spans overlap in the perspective down the street.
-function material(points,clock,motion){
+function material(points,clock,motion,pixels){
  return new T.ShaderMaterial({
-  uniforms:{clock,lit:festivePower,motion},transparent:true,depthWrite:false,
-  blending:T.AdditiveBlending,vertexColors:true,
+  uniforms:{clock,lit:festivePower,motion,pixels},transparent:true,depthWrite:false,
+  blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,vertexColors:true,
   vertexShader:`
-   uniform float clock,lit,motion;
+   uniform float clock,lit,motion,pixels;
    varying vec3 energy;
    `+(points?'attribute float phase;':'')+`
    void main(){
@@ -211,19 +211,21 @@ function material(points,clock,motion){
     gl_Position=projectionMatrix*v;
     float d=max(1.,-v.z);
     float fade=1.-smoothstep(130.,230.,d);
-    float res=clamp(24./d,.01,1.);
+    float scale=clamp(pixels*projectionMatrix[1][1]/1620.,.36,1.52);
+    float res=clamp(24.*max(.72,scale)/d,.01,1.);
     `+(points?`
     float along=(modelMatrix*vec4(position,1.)).z;
     float wave=.5+.5*sin(clock*1.32+.135*along+.58*abs(position.x));
     float blink=.5+.5*sin(clock*(1.72+phase*2.)+phase*437.);
     float peak=motion*pow(blink,14.)*pow(wave,3.);
-    gl_PointSize=clamp(2.65+91./d,2.7,14.)*(1.+peak*.33);
-    energy=color*(.04+lit*(2.15+peak*3.2))*fade*pow(res,1.85);
+    gl_PointSize=clamp((2.65+91./d)*max(.57,scale),2.,15.)*(1.+peak*.33);
+    energy=color*(.04+lit*((2.15+peak*3.2)*min(1.,.57+.43*scale)))*fade*pow(res,1.85);
     `:`
-    energy=color*fade*res*(.36+.88*lit)*sqrt(res);
+    energy=color*fade*res*(.22+1.02*lit)*sqrt(res)*min(1.,scale);
     `)+`
    }`,
   fragmentShader:`
+   uniform float lit;
    varying vec3 energy;
    void main(){
     float f=1.;
@@ -232,7 +234,7 @@ function material(points,clock,motion){
     float q=dot(p,p);
     f=(exp(-18.*q)+.142*exp(-4.7*q))*(1.-smoothstep(.66,1.,q));
     `:'')+`
-    gl_FragColor=vec4(energy*f,1.);
+    gl_FragColor=vec4(energy*f,`+(points?'0.':'(1.-lit)*smoothstep(.0001,.004,energy.r)*.43')+`);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`
@@ -240,7 +242,10 @@ function material(points,clock,motion){
 }
 export function installFestival(scene,clock,buildings=[]){
  const motion={value:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:1};
- const bulbs=material(true,clock,motion),filaments=material(false,clock,motion);
+ // Use the current pass resolution, which also follows the game's quality scale.
+ const pixels={value:900};
+ const measure=renderer=>{pixels.value=renderer.getRenderTarget()?.height??renderer.domElement.height};
+ const bulbs=material(true,clock,motion,pixels),filaments=material(false,clock,motion,pixels);
  const group=new T.Group();group.name='West End Â· Winter';scene.add(group);
  const unit=new T.CylinderGeometry(1,1,1,8);
  const alloy=new T.MeshStandardMaterial({color:0xb49e7c,metalness:.56,roughness:.35,emissive:0x463322});
@@ -272,7 +277,7 @@ export function installFestival(scene,clock,buildings=[]){
     if(points)g.setAttribute('phase',new T.Float32BufferAttribute(seeds,1));
     const obj=points?new T.Points(g,bulbs):new T.LineSegments(g,filaments);
     obj.name=(stars?'Oxford Â· stars ':'Regent Â· spirit ')+i+(points?' lights':' tracery');
-    obj.position.z=row[0];obj.raycast=()=>{};root.add(obj);
+    obj.position.z=row[0];obj.onBeforeRender=measure;obj.raycast=()=>{};root.add(obj);
    }
  }
  function fallback(){
@@ -286,7 +291,7 @@ export function installFestival(scene,clock,buildings=[]){
   group.add(root);built.set(site,root);
   if(!worker&&!local){
    try{
-    worker=new Worker(new URL('./festival-worker.mjs?v=0955',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./festival-worker.mjs?v=0955b',import.meta.url),{type:'module'});
     worker.onmessage=({data:{key,data}})=>{
      const job=pending.get(key);
      if(!job)return;

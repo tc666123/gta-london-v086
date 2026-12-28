@@ -1,4 +1,4 @@
-import {weave} from './festival-lights.mjs?v=0955';
+import {weave} from './festival-lights.mjs?v=0955b';
 self.onmessage=({data:{key,args}})=>{
  const data=weave(...args),transfer=[];
  for(const k of ['wires','wc','beads','bc','seeds']){

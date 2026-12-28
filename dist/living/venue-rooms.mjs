@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {craft,ashlar} from './civic.mjs?v=0955';
+import {craft,ashlar} from './civic.mjs?v=0955b';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 function sign(text){

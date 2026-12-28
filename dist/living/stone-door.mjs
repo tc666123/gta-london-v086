@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {craft,ashlar} from './civic.mjs?v=0955';
+import {craft,ashlar} from './civic.mjs?v=0955b';
 // Jamb depth overlaps the sculpted plinth, with no paving tile outside the facade.
 export function dressDoor(g,id,pbr){
  const monumental=id>=3,deep=id===3?3.42:id===4?2.9:1.1;
