@@ -3,6 +3,7 @@ const osm = 'https://www.openstreetmap.org/copyright';
 // Margins define gameplay arrival zones in metres around retained map features.
 // Only issue titles for named features in this map. No nearest-name fallback.
 const civic = [
+ ['British Museum','大英博物馆'],['Wilkins Building','伦敦大学学院 · 威尔金斯主楼'],
  ["St Paul's Cathedral",'圣保罗大教堂'],['Royal Courts of Justice','皇家司法院'],
  ['Royal Festival Hall','皇家节日音乐厅'],['Tate Modern','泰特现代美术馆'],
  ['Charing Cross Railway Station','查令十字车站'],['St Martin-in-the-Fields','圣马田教堂'],

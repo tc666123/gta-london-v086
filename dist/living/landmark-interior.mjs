@@ -1,3 +1,4 @@
+import {abbeyDoor,abbeyFrame} from './abbey-plan.mjs?v=0958';
 import {galleryAxis,threshold} from './civic-plan.mjs?v=0954';
 import {LANDMARK_ENTRIES,facadeEntrance,venueWorldFrame} from './landmark-entry.mjs?v=0954';
 import {installCityWindowView} from './interior-window-view.mjs?v=0954';
@@ -35,5 +36,15 @@ export function registerCollection(I){
   };
   I.rooms.push(room);I.makeDoor(room);I.wayfinding.add(room);W.living.gps.roomGroup.append(new Option(name,String(id)));
  }
+ const door=facadeEntrance(abbeyDoor,{clear:(x,z)=>!W.isBuilding(x,z)&&!W.collideCircle(x,z,.4).hit&&!W.isWater(x,z)});
+ const room={id:7,name:'Westminster Abbey',landmark:true,scene:null,door,worldFrame:abbeyFrame,detailState:'unloaded'};
+ room.load=async()=>{
+  const [{createAbbey},host]=await Promise.all([import('./abbey.mjs?v=0958'),createCivilianHost({identity:7,role:'guide'})]);
+  Object.assign(room,createAbbey());room.host=host;room.npc=host.root;
+  host.root.position.set(room.npcPosition.x,0,room.npcPosition.z);room.scene.add(host.root);
+  const exit=new T.Group();exit.position.set(0,0,room.exit.z);room.scene.add(exit);
+  room.exitPortal=createEntrancePortal(exit,{exit:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+ };
+ I.rooms.push(room);I.makeDoor(room);I.wayfinding.add(room);W.living.gps.roomGroup.append(new Option(room.name,String(room.id)));
  W.living.gps.refreshInteriors();
 }

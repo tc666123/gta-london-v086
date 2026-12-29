@@ -77,8 +77,16 @@ class JourneyHUD{
   const room=this.L.interiors.active;if(!room)return;const ctx=this.ctx,b=room.bounds||{minX:-4.7,maxX:4.7,minZ:-5.7,maxZ:5.7},yaw=room.worldFrame?.yaw||0,co=Math.cos(yaw),si=Math.sin(yaw),rotate=(x,z)=>[co*x+si*z,-si*x+co*z];
   const corners=[[b.minX,b.minZ],[b.maxX,b.minZ],[b.maxX,b.maxZ],[b.minX,b.maxZ]].map(q=>rotate(...q)),xs=corners.map(q=>q[0]),zs=corners.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,scale=300/Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
   const to=(x,z)=>{const q=rotate(x,z);return[180+(q[0]-cx)*scale,180+(q[1]-cz)*scale];},polygon=points=>{ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(...to(...q)):ctx.moveTo(...to(...q)));ctx.closePath();};ctx.clearRect(0,0,360,360);ctx.fillStyle='#10242d';ctx.fillRect(0,0,360,360);
-  polygon([[b.minX,b.minZ],[b.maxX,b.minZ],[b.maxX,b.maxZ],[b.minX,b.maxZ]]);ctx.fillStyle='#65736a';ctx.fill();ctx.strokeStyle='#c5c8a7';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#283b3c';for(const o of room.blocks){polygon([[o.x-o.w/2,o.z-o.d/2],[o.x+o.w/2,o.z-o.d/2],[o.x+o.w/2,o.z+o.d/2],[o.x-o.w/2,o.z+o.d/2]]);ctx.fill();}
-  const diamond=(x,z,color,size=7)=>{const q=to(x,z);ctx.beginPath();ctx.moveTo(q[0],q[1]-size);ctx.lineTo(q[0]+size,q[1]);ctx.lineTo(q[0],q[1]+size);ctx.lineTo(q[0]-size,q[1]);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#10242d';ctx.lineWidth=2;ctx.stroke();};const exit=room.exit||{x:0,z:5.05};diamond(exit.x,exit.z,'#9be0cd');
+  polygon(room.floorPlan||[[b.minX,b.minZ],[b.maxX,b.minZ],[b.maxX,b.maxZ],[b.minX,b.maxZ]]);ctx.fillStyle='#65736a';ctx.fill();ctx.strokeStyle='#c5c8a7';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#283b3c';for(const o of room.blocks){polygon([[o.x-o.w/2,o.z-o.d/2],[o.x+o.w/2,o.z-o.d/2],[o.x+o.w/2,o.z+o.d/2],[o.x-o.w/2,o.z+o.d/2]]);ctx.fill();}
+  const diamond=(x,z,color,size=7)=>{const q=to(x,z);ctx.beginPath();ctx.moveTo(q[0],q[1]-size);ctx.lineTo(q[0]+size,q[1]);ctx.lineTo(q[0],q[1]+size);ctx.lineTo(q[0]-size,q[1]);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#10242d';ctx.lineWidth=2;ctx.stroke();};if(room.floorPlan){
+   ctx.textAlign='center';ctx.font='bold 16px Georgia, serif';ctx.fillStyle='#f7e7bb';
+   ctx.strokeStyle='#14282d';ctx.lineWidth=4;
+   for(const [x,z,zh,en] of [[-54,-22,'中殿','Nave'],[54,-18,'圣母礼拜堂','Lady Chapel'],[-43,39,'大回廊','Cloister'],[36,52,'议事厅','Chapter House']]){
+    const q=to(x,z),label=this.tr(zh,en);ctx.strokeText(label,...q);ctx.fillText(label,...q);
+   }
+   diamond(room.npcPosition.x,room.npcPosition.z,'#f7cd84',4);
+  }
+  const exit=room.exit||{x:0,z:5.05};diamond(exit.x,exit.z,'#9be0cd');
   if(target&&target.space!=='world'){const q=target.position;ctx.beginPath();ctx.moveTo(...to(p.x,p.z));ctx.lineTo(...to(q[0],q[2]));ctx.strokeStyle='#e9c98b';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);diamond(q[0],q[2],'#f0d59b');}
   ctx.save();ctx.translate(...to(p.x,p.z));ctx.rotate(heading-yaw);ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(8,9);ctx.lineTo(0,5);ctx.lineTo(-8,9);ctx.closePath();ctx.fillStyle='#fff2d3';ctx.fill();ctx.strokeStyle='#12282f';ctx.lineWidth=2;ctx.stroke();ctx.restore();
   this.map.querySelector('small').textContent=this.tr('室内平面 · 出口 ◆','FLOORPLAN · EXIT ◆');this.map.querySelector('.jh-map-scale').textContent=Math.round(60/scale)+' m';

@@ -1,8 +1,12 @@
 {
-  "version": "0.9.5.7",
-  "date": "2026-12-28",
-  "base": "59ab880",
+  "version": "0.9.5.8",
+  "date": "2026-12-29",
+  "base": "e7aec78",
   "changes": [
+    "bloomsbury-south-portico-and-court",
+    "abbey-north-door-and-cloisters",
+    "wilkins-quad",
+    "shared-masonry-profiles",
     "pendentives-and-choir-lights",
     "portrait-fixations",
     "st-pauls-crossing-and-quire",
@@ -115,5 +119,5 @@
     "transition-mist-and-night-bounce",
     "conservative-street-occlusion"
   ],
-  "build": "0957"
+  "build": "0958"
 }

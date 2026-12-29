@@ -17,7 +17,7 @@ export function installArcades(T,scene,buildings,addCircle,isWater,stone){
  let spans=0;
  for(const [id,x,z,height,r,points] of survey){
   const b=buildings[id];
-  if(!b||b.geometrySuppressed||b.hp||b.ring?.[0]?.[0]!==x||b.ring[0][1]!==z)continue;
+  if(!b||b.authoredRoof||b.geometrySuppressed||b.hp||b.ring?.[0]?.[0]!==x||b.ring[0][1]!==z)continue;
   const dry=points.filter(([px,pz])=>!isWater(px,pz));
   if(dry.length<2)continue;
   spans++;
