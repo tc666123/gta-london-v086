@@ -1,4 +1,4 @@
-import {uiText,applyTranslations} from './sacred-experience.mjs?v=089p4';
+import {uiText,applyTranslations} from './sacred-experience.mjs?v=0959';
 // Concept art belongs to the title/loading screen, never to in-game screenshots.
 const overlay=document.getElementById('loading');
 if(overlay){
@@ -22,7 +22,7 @@ if(overlay){
  const crest=document.createElement('div');crest.className='edition-crest';crest.setAttribute('aria-hidden','true');crest.innerHTML='<svg viewBox="0 0 180 70" fill="none"><path d="M87 51C62 10 31 45 5 13c8 23 25 24 42 27-17 0-27-2-35-9 10 18 29 17 45 18-10 3-20 3-28 0 13 11 31 5 44 10M93 51c25-41 56-6 82-38-8 23-25 24-42 27 17 0 27-2 35-9-10 18-29 17-45 18 10 3 20 3 28 0-13 11-31 5-44 10" stroke="currentColor" stroke-width="1.4"/><path d="m90 25 8 18-8 24-8-24 8-18Z" stroke="currentColor"/><ellipse cx="90" cy="15" rx="15" ry="4" stroke="currentColor"/></svg>';
  overlay.querySelector('main').prepend(crest);
  let index=0,front=0,sequence=0,paused=reduced;
- function pauseLabel(){pause.textContent=paused?uiText('播放','Play'):uiText('暂停','Pause');pause.setAttribute('aria-label',paused?uiText('播放背景轮换','Play background sequence'):uiText('暂停背景轮换','Pause background sequence'));pause.setAttribute('aria-pressed',String(paused))}
+ function pauseLabel(){nav.setAttribute('aria-label',uiText('加载背景画面','Loading artwork'));buttons.forEach((b,i)=>b.setAttribute('aria-label',uiText('切换背景：'+scenes[i][1],'Show artwork: '+scenes[i][2])));pause.textContent=paused?uiText('播放','Play'):uiText('暂停','Pause');pause.setAttribute('aria-label',paused?uiText('播放背景轮换','Play background sequence'):uiText('暂停背景轮换','Pause background sequence'));pause.setAttribute('aria-pressed',String(paused))}
  pause.onclick=()=>{paused=!paused;pauseLabel()};addEventListener("gta-ui-language",pauseLabel);pauseLabel();
  async function show(next){
   const request=++sequence,scene=scenes[next],slot=images[1-front];slot.src=url(scene[0]);slot.style.objectPosition=scene[3];

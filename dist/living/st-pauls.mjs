@@ -202,7 +202,7 @@ export async function createStPaulsInterior({renderer,quality='desktop'}={}){
  // SphereGeometry already maps the cut hemisphere to the entire UV interval.
  const innerDome=new T.SphereGeometry(17.35,96,40,0,Math.PI*2,0,Math.PI/2);
  innerDome.translate(0,47.4,0);
- const {sacredFabric}=await import('./sacred-fabric.mjs?v=0957');
+ const {sacredFabric}=await import('./sacred-fabric.mjs?v=0959');
  const releaseFabric=await sacredFabric(k,innerDome,darkStone.clone(),quireInside);
  for(let i=0;i<8;i++){
   const a=i*Math.PI/4,pts=[];for(let j=0;j<24;j++){const t=j*Math.PI/48;pts.push(new T.Vector3(Math.sin(a)*17.2*Math.sin(t),47.4+17.2*Math.cos(t),Math.cos(a)*17.2*Math.sin(t)));}k.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.14,5,false),gold);

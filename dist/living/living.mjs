@@ -4,8 +4,8 @@ import {CityAudio} from './audio.mjs?v=0950';
 
 import {addStreetDetails} from './details.mjs';
 import {WeatherSchedule} from './world-state.mjs?v=0950';
-import {ExperienceUI} from './experience-ui.mjs?v=0953';
-import {buildFacadeRelief} from './architecture.mjs?v=0950';
+import {ExperienceUI} from './experience-ui.mjs?v=0959';
+import {buildFacadeRelief} from './architecture.mjs?v=0959';
 export const PHOTO_PLACES=[
   {name:'Strand · 国王学院',lat:51.5115,lon:-0.1160,offset:[70,55,90]},
   {name:'Somerset House · 萨默塞特宫',lat:51.5110775,lon:-0.1171475,offset:[-28,60,-68]},
@@ -56,7 +56,7 @@ export class LivingLondon{
     const clock=()=>{const c=this.bridge.getClock();this.bridge.setClock(el('date').value,+el('time').value,c.playing,+el('speed').value/60);};
     el('date').onchange=()=>{try{clock();el('date').setCustomValidity('')}catch{el('date').setCustomValidity('请输入有效日期');el('date').reportValidity();}};el('time').oninput=clock;el('speed').onchange=()=>{this.state.realTime=el('speed').value==='1';clock();};
     el('play').onclick=()=>{const c=this.bridge.getClock();this.bridge.setClock(this.state.date,this.state.hours,!c.playing,c.speed);};
-    el('weather').onchange=()=>{el('auto-weather').checked=false;this.state.setWeather(el('weather').value,{},this.photo);for(const k of ['rain','cloud','wind'])el(k).value=this.state.target[k];if(this.photo)this.bridge.refreshLight();};
+    el('weather').onchange=()=>{el('auto-weather').checked=false;this.state.setWeather(el('weather').value,{},this.photo);this.weatherCue=this.photo?0:5;for(const k of ['rain','cloud','wind'])el(k).value=this.state.target[k];if(this.photo)this.bridge.refreshLight();};
     for(const k of ['rain','cloud','wind'])el(k).oninput=()=>{this.state.setWeather(this.state.weather,{...this.state.target,[k]:+el(k).value},this.photo);if(this.photo)this.bridge.refreshLight();};
     el('terrain').onclick=()=>{this.interiors?.exit();this.terrainInspector?.open()};el('photo').onclick=()=>this.togglePhoto();el('capture').onclick=()=>this.capture();el('place').onchange=()=>{this.interiors?.exit();if(el('place').value==='')return;if(!this.photo)this.togglePhoto();const p=PHOTO_PLACES[+el('place').value];this.bridge.setFocus(p.lat,p.lon,p.offset);};
     el('save-pose').onclick=()=>{this.savedPose=this.pose();try{localStorage.setItem('livingLondonPose',JSON.stringify(this.savedPose))}catch{};};
@@ -116,6 +116,13 @@ export class LivingLondon{
     }finally{document.body.classList.remove('ll-hide-tools');if(!wasHidden)document.body.classList.remove('hidden-ui');}
   }
   update(dt,elapsed){
+    // A deliberate sky selection settles over a few seconds. Automatic fronts
+    // retain the original, much slower transition and the wet road history.
+    if(this.weatherCue>0&&!this.paused){
+      this.weatherCue=Math.max(0,this.weatherCue-dt);
+      const mix=1-Math.exp(-dt);
+      for(const key of ['cloud','wind','rain','mist'])this.state[key]+=(this.state.target[key]-this.state[key])*mix;
+    }
     this.experience.update(dt);this.progressAge=(this.progressAge||0)+dt;
     if(this.progressAge>3){this.progressAge=0;this.saveProgress?.();}
     if(this.progress?.driving?.state==='active'&&!this.photo&&!this.paused){const pos=this.drive.getMode()==='strand'?this.drive.car.position:this.W.player.group?.position;const moving=['strand','drive'].includes(this.drive.getMode());const d=moving&&pos&&this.lastChallengePos?Math.hypot(pos.x-this.lastChallengePos.x,pos.z-this.lastChallengePos.z):0;const crashed=this.challengeCrashed||this.inventory.health<this.challengeHealth||this.crimes.stars>this.challengeStars;if(this.progress.drive(dt,d,crashed)){this.bridge.reward?.(10);this.saveProgress?.();}this.lastChallengePos=pos?{x:pos.x,z:pos.z}:null;this.challengeHealth=this.inventory.health;this.challengeCrashed=false;}

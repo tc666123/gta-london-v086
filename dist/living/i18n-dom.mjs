@@ -136,6 +136,13 @@ const D = {
   '游戏主界面': 'Game HUD', '玩家状态': 'Player status', '武器选择': 'Weapon select', '点击后启用原创环境配乐；场景变化时柔和过渡': 'Enable the original ambient score; it shifts softly with the scene', '语言': 'Language',
 };
 // Longest entry first so composite strings win over their parts.
+Object.assign(D,{
+'正在准备异步场景 Shader…':'Preparing shaders…','正在异步准备场景 Shader…':'Preparing shaders…','正在准备第一帧画面…':'Preparing the first frame…','正在准备武器特效…':'Preparing weapon effects…','正在准备驾驶与街景材质…':'Preparing street and vehicle materials…','正在连接游戏资源…':'Connecting to game assets…','正在载入伦敦街区…':'Loading London…','正在解析街道与建筑数据…':'Reading street and building data…','正在铺设路面、泰晤士河与桥梁…':'Laying roads, the Thames and bridges…','正在种树、安装路灯与街道设施…':'Placing trees and street furniture…','正在放出行人和车辆…':'Releasing traffic and pedestrians…','重新连接并加载 / Retry':'Retry','脚本下载失败，请检查网络后重试':'Script download failed. Check the network and retry.','资源下载停滞，可重新连接；不会清除存档':'Download stalled. Reconnect to retry. Saved progress is safe.','进入伦敦':'Enter London','角色图鉴':'Character gallery',
+
+'游戏主界面':'Main menu','正在准备室内 · Preparing the interior…':'Preparing the interior…','返回街道 / Cancel':'Cancel','室内加载失败，已保留街道位置。请重试。':'Could not load this interior. You are still on the street. Please try again.', '剧情模式 · 河潮之誓':'Story · The Thames Covenant','正在计算可通行步道…':'Finding a walking route…',' · 确认后开始导航':' · Confirm to start navigation','附近可达处':'Nearby access','这处没有可达路面，请选择岸边或街道':'Select an accessible bank or street','E 交互 / 上车 · Q 展翼 · F1 操作手册':'E Interact / Board · Q Fly · F1 Guide','E 下车 · V / C 驾驶视角':'E Exit · V / C Camera',
+'大本钟 · Elizabeth Tower':'Elizabeth Tower · Big Ben','议会大厦 · Parliament Square':'Parliament Square','威斯敏斯特教堂 · 北门':'Westminster Abbey · North door','威斯敏斯特教堂 · 西门':'Westminster Abbey · West door','大英博物馆 · Great Russell Street':'British Museum · Great Russell Street','UCL · 主庭院':'UCL · Main Quad','伦敦眼 · 河岸步道':'London Eye · Riverside','Somerset House · 中庭':'Somerset House · Courtyard','特拉法加广场 · Trafalgar Square':'Trafalgar Square','摄政街 · Regent Street':'Regent Street','牛津街 · Oxford Street':'Oxford Street','苏豪广场 · Soho Square':'Soho Square',
+'短按左键轻击 · 按住右键蓄力':'Click to strike · Hold right to charge','动作回收中':'Recovering','松开右键':'Release right mouse button','目击者报警 · 警方正在响应':'Witness report · Police responding','警方正在追捕':'Police in pursuit','打开装备列表':'Open equipment','当前没有配送目标':'No active delivery','城市导航':'City navigation','游戏工具':'Tools','关闭地图':'Close map','无限使用':'Unlimited','剧情模式 · 河潮之誓 · F2 提示':'The Thames Covenant · F2 for hints','选择武器':'Select weapon','松开 Tab 返回':'Release Tab to return','武器选择':'Select weapon','返回主菜单':'Back to main menu','切换语言':'Switch language','地图标记':'Map pin','自然天气演变（每 3–5 分钟决策）':'Automatic weather every 3–5 minutes'
+});
 const KEYS = Object.keys(D).sort((a, b) => b.length - a.length);
 const CJK = /[㐀-鿿]/;
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CANVAS', 'SVG']);
@@ -145,6 +152,9 @@ const attrOrig = new WeakMap();         // element -> {attr: zh}
 let lang = 'zh';
 
 const RX = [
+ [/\s*·\s*确认后开始导航/g,' · Confirm to start navigation'],[/\s*·\s*附近可达处/g,' · Nearby access'],
+ [/正在上传材质/g,'Uploading materials'],[/正在建造 (\d+) 栋建筑/g,'Building $1 buildings'],[/网络响应较慢 · 已下载/g,'Slow network · Downloaded'],[/加载未完成：/g,'Could not finish loading: '],
+ [/警方搜索中/g,'Police searching'],[/蓄力 /g,'Charging '],
   [/(\d+) 张 · (\d+) 传说 · (\d+) 史诗 · (\d+) 稀有/g, '$1 shots · $2 Legendary · $3 Epic · $4 Rare'],
   [/· 距你 (\d+) m/g, '· $1 m away'],
   [/直线 (\d+) m/g, 'Straight line $1 m'],
@@ -152,7 +162,14 @@ const RX = [
   [/底片收件单/g, 'Film receipt'], [/底片/g, 'film'], [/收件单/g, 'Receipt'], [/太阳 /g, 'Sun '], [/湿度 /g, 'Humidity '], [/积水 /g, 'Puddles '],
   [/· 驾驶 /g, '· Driving '], [/取件 · /g, 'Pickup · '], [/导航 · /g, 'Navigate · '], [/送达 · /g, 'Deliver · '],
 ];
-function translateString(s) {
+const memo=new Map();
+function translateString(s){
+ if(memo.has(s))return memo.get(s);
+ const v=translateOnce(s);
+ if(memo.size>=1536)memo.clear();
+ memo.set(s,v);return v;
+}
+function translateOnce(s) {
   const trimmed = s.trim();
   if (!trimmed) return s;
   if (D[trimmed] != null) return s.replace(trimmed, D[trimmed]);
@@ -209,7 +226,7 @@ function syncUiPairs(root) {            // elements that carry their own zh/en p
 }
 function walk(root) {
   if (!root) return;
-  syncUiPairs(root);
+  if(root.nodeType!==3)syncUiPairs(root);
   if (root.nodeType === 3) { doText(root); return; }
   if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
   if (root.nodeType === 1) { if (SKIP.has(root.tagName.toUpperCase())||root.closest('[data-no-i18n]')) return; doAttrs(root); }
@@ -228,10 +245,10 @@ const mo = new MutationObserver(list => {
   if (lang !== 'en') return;
   for (const m of list) {
     if (m.type === 'characterData') pending.add(m.target);
-    else if (m.type === 'attributes') pending.add(m.target);
+    else if (m.type === 'attributes') doAttrs(m.target);
     else for (const a of m.addedNodes) pending.add(a);
   }
-  if (!scheduled && pending.size) { scheduled = true; requestAnimationFrame(flush); }
+  if (!scheduled && pending.size) { scheduled = true; queueMicrotask(flush); }
 });
 function start() {
   mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
@@ -246,7 +263,7 @@ const spots = [
   ['#arrival-study header', 'prepend-close'], ['#ex-menu .ex-menu-head', 'prepend-close'], ['.pm-top', 'after-tag'],
   ['.pm-album-in header', 'append'], ['.ex-tools', 'append'], ['#ll-panel header', 'prepend-close'],
 ];
-function labelBtn(b) { b.textContent = lang === 'en' ? '中文' : 'EN'; b.setAttribute('data-no-i18n', ''); b.title = lang === 'en' ? 'Switch to Chinese' : 'Switch to English'; }
+function labelBtn(b) { b.textContent = lang === 'en' ? 'ZH' : 'EN'; b.setAttribute('data-no-i18n', ''); b.title = lang === 'en' ? 'Switch to Chinese' : 'Switch to English'; }
 function ensureButtons() {
   for (const [sel, how] of spots) {
     for (const host of document.querySelectorAll(sel)) {
@@ -273,6 +290,8 @@ export function t(zh, en) { return lang === 'en' ? (en ?? D[zh] ?? zh) : zh; }
 export function setLang(next, fromGame) {
   next = next === 'en' ? 'en' : 'zh';
   if (!fromGame && window.GtaPresentation?.setLanguage) { window.GtaPresentation.setLanguage(next); return; }  // re-enters via event
+  if(lang===next)return;
+  pending.clear();mo.takeRecords();
   lang = next;
   try { localStorage.setItem('kclCityLang', lang); } catch {}
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';

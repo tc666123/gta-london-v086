@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {dressSomerset} from './somerset-detail.mjs?v=0940';
+import {dressSomerset} from './somerset-detail.mjs?v=0959';
 import {frontageBatch,frontageMaterial,signageMaterial,finishes} from './frontage-kit.mjs?v=0950';
 
 const {stone,metal,lens}=finishes;

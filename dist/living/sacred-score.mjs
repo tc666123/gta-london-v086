@@ -6,7 +6,7 @@ const LAYER_GAIN={loading:[.030,.016,.030],ready:[.085,.045,.045],day:[.048,.026
 // Rendered scores (assets/audio). Title = sanctum only. In game the track follows where you are and what you do:
 // pursuit > interior > flight > night / rain > area (strand: Strand & Somerset House, westminster: Parliament Square & the Tower, thames: the river banks & London Eye).
 // Entries are [track, gain, low-pass Hz]. A missing area track quietly falls back to vigil.
-const MIX={loading:['sanctum',.34,5000],ready:['sanctum',.62,14000],flight:['skyward',.56,14000],interior:['interior',.46,3200],pursuit:['pursuit',.56,14000]};
+const MIX={vespers:['vespers',.52,10500],loading:['sanctum',.34,5000],ready:['sanctum',.62,14000],flight:['skyward',.56,14000],interior:['interior',.46,3200],pursuit:['pursuit',.56,14000]};
 const ZONE_MIX={strand:['strand',.52,14000],westminster:['westminster',.54,14000],thames:['thames',.52,14000]};
 const ANCHORS=[['westminster',51.5007,-.1246,420],['westminster',51.4994,-.1273,300],['strand',51.5111,-.1171,330]];
 const OLD_TRACKS=new Set(['sanctum','vigil','pursuit']);
@@ -53,7 +53,7 @@ export class SacredScore{
   x.onload=()=>{if(x.status!==200){this.failTrack(name);return}this.ctx.decodeAudioData(x.response).then(b=>{this.buffers[name]=b;this.update(true)}).catch(()=>this.failTrack(name))};x.onerror=x.ontimeout=()=>this.failTrack(name);x.send()}catch{this.failTrack(name)}}
  applyTrack(profile,t){let [name,vol,lp]=profileMix(profile,this.zone);name=this.alias?.[name]||name;if(this.lastLP!==lp){this.lastLP=lp;this.trackLP.frequency.setTargetAtTime(lp,t,.8);}
   if(name!==this.curTrack){this.loadTrack(name);const buf=this.buffers[name];if(buf){const old=this.cur;if(old){old.gain.gain.setTargetAtTime(0,t,1.5);old.src.stop(t+8);old.src.onended=()=>{old.src.disconnect();old.gain.disconnect()}}
-    const g=this.ctx.createGain();g.gain.value=0;g.connect(this.trackLP);const src=this.ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);src.start(0,OLD_TRACKS.has(name)&&name!=='vigil'?0:Math.random()*buf.duration*.6);g.gain.setTargetAtTime(vol,t,2);this.cur={src,gain:g,vol};this.curTrack=name}}
+    const g=this.ctx.createGain();g.gain.value=0;g.connect(this.trackLP);const src=this.ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);src.start(0,name==='vespers'||OLD_TRACKS.has(name)&&name!=='vigil'?0:Math.random()*buf.duration*.6);g.gain.setTargetAtTime(vol,t,2);this.cur={src,gain:g,vol};this.curTrack=name}}
   else if(this.cur&&this.cur.vol!==vol){this.cur.vol=vol;this.cur.gain.gain.setTargetAtTime(vol,t,1.2)}}
  areaZone(){const W=window.CityWorld,pos=window.game?.player?.pos;if(!W||!pos||!W.latLonToWorld)return this.zone||'strand';
   const now=performance.now();if(this.zoneAt&&now-this.zoneAt<900)return this.rawZone;this.zoneAt=now;
@@ -71,9 +71,9 @@ export class SacredScore{
     if(!this.zone)this.zone=raw;else if(raw!==this.zone){if(raw!==this.pendZone){this.pendZone=raw;this.pendSince=t}else if(t-this.pendSince>4&&t-(this.zoneSince||0)>24){this.zone=raw;this.zoneSince=t}}else this.pendZone=null }
   if(mood!==this.profile||force){this.profile=mood;this.layers?.forEach((l,i)=>l.gain.gain.setTargetAtTime(this.trackFailed?(LAYER_GAIN[mood]||LAYER_GAIN.day)[i]:0,t,1.8))}
   const live=this.enabled&&!this.radioActive&&!document.hidden;
-  const dialogue=!!L?.campaign?.isTalking||!!L?.campaign?.continuity?.workbench?.dialog.open;const target=live?(this.trackFailed?.30:1)*(dialogue?.48:1):0;if(force||this.lastMaster!==target){this.lastMaster=target;this.master.gain.setTargetAtTime(target,t,1);}
+  const dialogue=!!L?.interiors?.dialog?.open||!!L?.campaign?.isTalking||!!L?.campaign?.continuity?.workbench?.dialog.open;const target=live?(this.trackFailed?.30:1)*(dialogue?.48:1):0;if(force||this.lastMaster!==target){this.lastMaster=target;this.master.gain.setTargetAtTime(target,t,1);}
   if(!live)return;
-  if(!this.trackFailed){this.applyTrack(mood,t);return}
+  if(!this.trackFailed){this.applyTrack(mood==='interior'&&[4,7].includes(L?.interiors?.active?.id)?'vespers':mood,t);return}
   if(this.next<t-1)this.next=t+.1; // never replay a backlog after the tab was hidden
   while(this.next<t+1.2){this.schedule(this.next);this.next+=BEAT}
  }

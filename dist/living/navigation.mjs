@@ -1,5 +1,5 @@
 import {pointAhead} from '../game/route.js';
-import {entryInfo,interiorDestination} from './entrance-catalog.mjs?v=0954';
+import {entryInfo,interiorDestination} from './entrance-catalog.mjs?v=0959';
 const language=()=>globalThis.GtaPresentation?.language==='en'?'en':'zh';
 const words=(zh,en)=>language()==='en'?en:zh;
 const metric=n=>n>=1000?(n/1000).toFixed(2)+' km':Math.ceil(n)+' m';
@@ -26,7 +26,7 @@ export class StreetNavigation{
   this.roomGroup.label=words('可进入室内','Enterable interiors');this.placeGroup.label=words('室外地标与观赏点','Outdoor landmarks & viewpoints');
   this.roomList.replaceChildren();const title=document.createElement('h3');title.textContent=words('可进入室内 · '+this.rooms().length+' 处','Enterable interiors · '+this.rooms().length);this.roomList.append(title);
   for(const room of this.rooms()){const info=entryInfo(room,language()),button=document.createElement('button');button.type='button';button.dataset.room=room.id;const name=document.createElement('b'),desc=document.createElement('small'),action=document.createElement('span');name.textContent=info.name;desc.textContent=info.description;action.textContent=words('导航至门口 ↗','Navigate ↗');button.append(name,desc,action);this.roomList.append(button);const option=[...this.roomGroup.children].find(o=>o.value===String(room.id));if(option)option.textContent=info.name;}
-  const note=document.createElement('p');note.className='interior-note';note.textContent=words('选择入口可导航至门口。金色门框可进入；实际开放空间见各入口说明。','Navigate to an entrance and enter at the gold doorway. See each venue description for the spaces available.');this.roomList.append(note);
+  const note=document.createElement('p');note.className='interior-note';note.textContent=words('选择入口可导航至门口。大英博物馆请在正门台阶下进入。开放范围见各入口说明。','For the British Museum, enter at the foot of the main steps. See each venue for available spaces.');this.roomList.append(note);
  }
  commit(){if(!this.pending)return;this.goal=this.pending;this.pending=null;this.replan();this.onGoal?.(this.goal);this.button(false);this.openMap(false);}
  navigateInterior(id,options={}){const room=this.rooms().find(r=>r.id===id),dest=interiorDestination(room,language());if(!dest)return false;this.select(dest.x,dest.z,dest.label,dest.id,{...options,roomId:room.id});this.commit();return true;}

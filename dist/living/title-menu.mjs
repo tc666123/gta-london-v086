@@ -1,4 +1,4 @@
-import {uiText,applyTranslations} from './sacred-experience.mjs?v=089p4';
+import {uiText,applyTranslations} from './sacred-experience.mjs?v=0959';
 // Register before the game installs its window capture guard for loading.
 // Only the focused title actions own the arrows. Native dialogs keep theirs.
 function titleArrows(event){

@@ -81,7 +81,10 @@ function workshop(masonry){
       const side=Math.abs(axis.x)>Math.abs(axis.z);
       b.uv.push((side?point.z:point.x)*.46,(Math.abs(axis.y)>.7?(side?point.x:point.z):point.y)*.46);
     }
-    if(geo.index)for(const i of geo.index.array)b.idx.push(off+i);
+    // Skip only the buried rear cap of shallow applied trim on the elevation.
+    // BoxGeometry has -Z last, and trim only rotates around the facade normal.
+    const buried=geo===cube&&role==='stone'&&d<=.45&&z>0&&z<.65;
+    if(geo.index)for(let i=0;i<geo.index.count-(buried?6:0);i++)b.idx.push(off+geo.index.getX(i));
     else for(let i=0;i<p.count;i++)b.idx.push(off+i);
   }
   const box=(x,y,z,w,h,d,color=0xe6ddcd,role='stone',angle=0)=>piece(role,cube,x,y,z,color,w,h,d,angle);
@@ -244,6 +247,27 @@ function pavilionDress(kit){
   const {box,piece,turn}=kit;
   // The approved south portico model remains untouched. All trim is local
   // to its origin, including the 1.2 m offset from installPavilion.
+  // Projecting carved cornice, modillions and narrow lead drips on the south range.
+  for(const s of [-1,1]){
+    for(const [y,h,d,c] of [[16.11,.075,.31,shadow],[16.24,.118,.42,pale],[16.61,.11,.55,pale],[16.73,.045,.6,iron]]){
+      box(s*16.82,y,.058,15.18,h,d,c);
+    }
+    for(let j=0;j<37;j++){
+      const x=s*(9.46+j*.409);
+      box(x,16.43,.17,.19,.244,.31);
+      box(x,16.536,.219,.244,.077,.32,pale);
+    }
+    for(const centre of [11.35,15.13,18.91,22.69]){
+      const x=s*centre;
+      // Masonry returns, side hinges and worn stone at the threshold.
+      for(const sign of [-1,1]){
+       for(let j=0;j<7;j++)box(x+sign*1.45,.524+j*.475,.255,.372,.454,.324,j%2?pale:0xe5ddcb);
+       for(const y of [.86,2.09])box(x+sign*1.12,y,.46,.158,.076,.071,iron,'metal');
+       box(x+sign*1.46,3.621,.309,.55,.184,.417,pale);
+      }
+      box(x,.312,.845,2.81,.021,.28,shadow);
+    }
+  }
   const pulled=new T.CylinderGeometry(.023,.023,.34,10);
   for(const x of [0,-5.1,5.1,...[11.35,15.13,18.91,22.69].flatMap(a=>[-a,a])]){
     for(const s of [-1,1]){
@@ -256,7 +280,7 @@ function pavilionDress(kit){
     if(Math.abs(x)>9)pediment(kit,x,10.85,.437,2.61);
   }
   for(const s of [-1,1]){
-    for(const x of [9.36,13.24,20.80])lantern(kit,s*x,2.37,.67);
+    for(const x of [9.36,13.24,17.02,20.80])lantern(kit,s*x,2.37,.67);
     // Lead roof apron over the existing gap between the pavilion and
     // OSM wall. Raised balusters meet the stone cornice, never the paving.
     const slope=new T.BoxGeometry(15.38,.17,4.95).rotateX(.553);

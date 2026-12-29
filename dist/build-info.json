@@ -1,8 +1,12 @@
 {
-  "version": "0.9.5.8",
+  "version": "0.9.5.9",
   "date": "2026-12-29",
-  "base": "e7aec78",
+  "base": "99e88fc",
   "changes": [
+    "great-court-and-gallery-wings",
+    "night-trips-and-flight-control",
+    "coach-thresholds-and-localisation",
+    "cathedral-vespers",
     "bloomsbury-south-portico-and-court",
     "abbey-north-door-and-cloisters",
     "wilkins-quad",
@@ -119,5 +123,5 @@
     "transition-mist-and-night-bounce",
     "conservative-street-occlusion"
   ],
-  "build": "0958"
+  "build": "0959"
 }

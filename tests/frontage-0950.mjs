@@ -10,7 +10,7 @@ const url=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const kit=url(local('frontage-kit'));
 const {frontageBatch}=await import(kit);
 const {buildFacadeRelief}=await import(url(local('architecture')
-  .replace('./somerset-detail.mjs?v=0940',url(local('somerset-detail')))
+  .replace('./somerset-detail.mjs?v=0959',url(local('somerset-detail')))
   .replace('./frontage-kit.mjs?v=0950',kit)));
 
 const world=()=>({scene:new T.Scene(),camera:new T.PerspectiveCamera(),facadeStone:{diff:new T.Texture()}});

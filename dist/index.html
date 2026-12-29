@@ -181,23 +181,29 @@
 <link rel="stylesheet" href="living/divine-ui.css?v=0950">
 <link rel="stylesheet" href="./living/location-banner.css?v=0940">
 <link rel="stylesheet" href="living/royal-hud.css?v=1">
+<link rel="stylesheet" href="./living/journeys59.css?v=0959">
 </head>
 <body>
 <section id="loading" aria-label="游戏主界面">
  <div class="edition-art" aria-hidden="true"></div>
- <header><span>GTA LONDON</span><span>伦敦 · 斯特兰德</span></header>
+ <header><span>GTA LONDON</span><span data-ui-zh="伦敦 · 斯特兰德" data-ui-en="Strand · London">Strand · London</span></header>
  <main><p>THE ARCHANGEL EDITION</p><h1><small>GTA</small>London</h1><h2 data-ui-zh="翼临伦敦" data-ui-en="The Archangel">翼临伦敦</h2>
  <div class="load-status"><div id="loadmsg" role="status">正在载入伦敦街区…</div><div class="bar" style="height:5px;background:#88714755"><i id="loadbar"></i></div></div>
  <div id="edition-actions" hidden><button id="edition-play">进入伦敦 <span>↗</span></button><button id="edition-view">角色图鉴</button></div></main>
  <footer><span>STRAND &nbsp; / &nbsp; WC2</span><span>0.9.5 &nbsp;·&nbsp; SACRED LONDON</span></footer>
 </section>
 <script>
-(()=>{let bytes=0,active=0,done=0,last=Date.now();const get=()=>document.getElementById('loading');function update(){const root=get();if(!root)return;let box=document.getElementById('boot-transfer');if(!box){box=document.createElement('div');box.id='boot-transfer';box.style.cssText='margin-top:12px;font:12px/1.7 system-ui;color:#e3d4b2';root.querySelector('.load-status').append(box)}box.textContent=active?'正在下载 '+(bytes/1048576).toFixed(1)+' MB · '+active+' 个资源':done?'已下载 '+(bytes/1048576).toFixed(1)+' MB · 正在构建场景':'正在连接游戏资源…';}
-function fail(message){const root=get();if(!root)return;const menu=document.getElementById('edition-actions');if(root.classList.contains('ready')&&menu&&!menu.hidden||/NotAllowed|AbortError|AudioContext|play\(\)|ResizeObserver|Script error/i.test(String(message)))return;root.classList.add('boot-failed');document.getElementById('loadmsg').textContent='加载未完成：'+message;let b=document.getElementById('boot-retry');if(!b){b=document.createElement('button');b.id='boot-retry';b.textContent='重新连接并加载 / Retry';b.style.cssText='display:block;margin-top:16px;padding:12px 18px;background:#29251b;color:#f2deb0;border:1px solid #cbb37c;cursor:pointer';b.onclick=()=>{const u=new URL(location.href);u.searchParams.set('reconnect',Date.now());location.replace(u)};root.querySelector('.load-status').append(b)}}
+(()=>{let bytes=0,active=0,done=0,last=Date.now();
+ try{document.documentElement.lang=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('kclCityLang')||navigator.language).startsWith('zh')?'zh-CN':'en'}catch{}
+ if(document.documentElement.lang==='en'){document.querySelector('#loading h2').textContent='The Archangel';document.querySelector('#loadmsg').textContent='Loading London…';}
+ const get=()=>document.getElementById('loading');function update(){const root=get();if(!root)return;let box=document.getElementById('boot-transfer');if(!box){box=document.createElement('div');box.id='boot-transfer';box.style.cssText='margin-top:12px;font:12px/1.7 system-ui;color:#e3d4b2';root.querySelector('.load-status').append(box)}const mb=(bytes/1048576).toFixed(1)+' MB';
+ if(document.documentElement.lang==='en'){box.textContent=active?'Downloading '+mb+' · '+active+' files':done?'Downloaded '+mb+' · Building the scene':'Connecting to game assets…';return}
+ box.textContent=active?'正在下载 '+(bytes/1048576).toFixed(1)+' MB · '+active+' 个资源':done?'已下载 '+(bytes/1048576).toFixed(1)+' MB · 正在构建场景':'正在连接游戏资源…';}
+addEventListener('gta-ui-language',update);function fail(message){const root=get();if(!root)return;const menu=document.getElementById('edition-actions');if(root.classList.contains('ready')&&menu&&!menu.hidden||/NotAllowed|AbortError|AudioContext|play\(\)|ResizeObserver|Script error/i.test(String(message)))return;root.classList.add('boot-failed');document.getElementById('loadmsg').textContent='加载未完成：'+message;let b=document.getElementById('boot-retry');if(!b){b=document.createElement('button');b.id='boot-retry';b.textContent='重新连接并加载 / Retry';b.style.cssText='display:block;margin-top:16px;padding:12px 18px;background:#29251b;color:#f2deb0;border:1px solid #cbb37c;cursor:pointer';b.onclick=()=>{const u=new URL(location.href);u.searchParams.set('reconnect',Date.now());location.replace(u)};root.querySelector('.load-status').append(b)}}
 const original=fetch.bind(window);window.fetch=async function(input,options){let resource=false;try{resource=new URL(typeof input==='string'?input:input.url,location.href).pathname.includes('/assets/')}catch{}if(!resource)return original(input,options);active++;last=Date.now();update();try{const response=await original(input,options);if(!response.ok||!response.body){active--;update();return response}const reader=response.body.getReader();const stream=new ReadableStream({async pull(controller){try{const item=await reader.read();if(item.done){active--;done++;update();controller.close();return}bytes+=item.value.byteLength;last=Date.now();update();controller.enqueue(item.value)}catch(e){active--;controller.error(e);update()}},cancel(reason){active--;return reader.cancel(reason)}});return new Response(stream,{status:response.status,statusText:response.statusText,headers:response.headers})}catch(e){active--;update();throw e}};
 window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本下载失败，请检查网络后重试');else if(e.message)fail(e.message)},true);window.addEventListener('unhandledrejection',e=>fail(String(e.reason?.message||e.reason)));window.addEventListener('gta-boot-error',e=>fail(e.detail));const timer=setInterval(()=>{if(!get()){clearInterval(timer);return}update();if(active&&Date.now()-last>25000){document.getElementById('boot-transfer').textContent='网络响应较慢 · 已下载 '+(bytes/1048576).toFixed(1)+' MB';if(Date.now()-last>65000)fail('资源下载停滞，可重新连接；不会清除存档')}},1200);update();})();
 </script>
-<script type="module" src="living/cinematic-loading.mjs?v=0899"></script>
+<script type="module" src="living/cinematic-loading.mjs?v=0959"></script>
 <div id="app"></div>
 <div id="ui">
   <div class="panel" id="topbar">
@@ -209,7 +215,7 @@ window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本
       <button data-mode="drive"><kbd>4</kbd><span data-i18n="modeDrive">Drive</span></button>
       <button data-mode="strand"><kbd>5</kbd><span data-i18n="strand">Strand car</span></button>
     </div>
-    <button id="lang" title="Language / 语言">中文</button>
+    <button id="lang" title="Language">ZH</button>
   </div>
   <div class="panel" id="side">
     <section><h4 data-i18n="places">Places</h4><div class="pois" id="pois"></div></section>
@@ -284,29 +290,29 @@ import {streetShader,streetLight,prepareCityLight} from './living/city-light.mjs
 import {VehicleAvatar} from './living/vehicle-avatar.mjs?v=0940a';
 import {installFloatingStructures} from './living/floating-structures.mjs?v=0900';
 import {installInteriorView} from './living/interior-view.mjs?v=0934';
-import {installJourneyHUD} from './living/journey-hud.mjs?v=0958';
+import {installJourneyHUD} from './living/journey-hud.mjs?v=0959';
 import {CampaignDirector} from './living/campaign-director.mjs?v=0950';
 import {civicPlan,civicRoofs,inBasin,courtStreet} from './living/civic-plan.mjs?v=0954';
 import {tagHeritage,installHeritage} from './living/heritage58.mjs?v=0958';
 import {installCivic} from './living/civic.mjs?v=0955b';
 import {festivePower,westEnd,washWalls,washStreet} from './living/festival-lights.mjs?v=0955b';
 let civicLight;
-import {registerCollection,registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0958';
+import {registerCollection,registerWestminsterHall,registerStPauls} from './living/landmark-interior.mjs?v=0959';
 import {CovenantJournal} from './living/covenant-journal.mjs?v=0950';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {installCourtFloor} from './living/court-floor.mjs';
 import {installPavilion} from './living/pavilion.mjs?v=0940';
 import {loadArchangel} from './living/archangel.mjs?v=0940';
 import {arrivalStage} from './living/arrival-stage.mjs';
-import {titleMenu} from './living/title-menu.mjs?v=0950a';
+import {titleMenu} from './living/title-menu.mjs?v=0959';
 import {installArcades,facadeBases} from './living/arcades.mjs?v=0958';
-import {StreetFleet,makeCoach,bodyStyle} from './living/coachwork.mjs?v=0952';
+import {StreetFleet,makeCoach,bodyStyle} from './living/coachwork.mjs?v=0959';
 import {updateDrivenVehicle} from './living/vehicle-motion.mjs?v=0950';
 import {createLocationBanner} from './living/location-banner.mjs?v=0940';
 import {installNearCivilians} from './living/near-civilians.mjs?v=0952';
 import {installBindings} from './living/bindings.mjs';
 import {installControls} from './living/play-controls.mjs?v=0900';
-import {installMobileControls} from './living/mobile-controls.mjs?v=0930';
+import {installMobileControls} from './living/mobile-controls.mjs?v=0959';
 import {streetSight} from './living/street-sight.mjs?v=0950';
 import {partitionMergedCity} from './living/render-budget.mjs';
 import {pointInRing} from './living/polygon-query.mjs?v=089p1';
@@ -317,7 +323,7 @@ import {createRouteValidator} from './living/route-feasibility.mjs?v=0892';
 import {createFrameCapture} from './living/frame-capture.mjs?v=089p1';
 import {axisFor,bindTrafficControls,clearPedestrianCrossing,crossingHasTraffic,followingSpeed,lightAt,pedestrianLightAt,signalLampMask,speedAtStop,stepTrafficSpeed,stoppingGap,updatePedestrianCrossing} from './living/traffic-signals.mjs?v=0952';
 import {FootRoutes} from './living/foot-route.mjs?v=0940';
-import {StreetNavigation} from './living/navigation.mjs?v=0954';
+import {StreetNavigation} from './living/navigation.mjs?v=0959';
 import { IntroSwoop } from './game/intro.js';
 import { playBoot } from './game/boot.js';
 import { PLAY_RADIUS, createPlayAreaRing } from './game/playArea.js';
@@ -339,7 +345,7 @@ import { Dispatch } from './game/dispatch.js';
 import { WantedLevel } from './game/wanted.js';
 
 import { InputState, KeyboardMouseSource, BotSource, pollGamepadJoins, GamepadSource } from './js/input.js?v=0900';
-import * as Players from './js/players.js?v=0953';
+import * as Players from './js/players.js?v=0959';
 import * as ChaseCam from './js/chaseCam.js?v=0940';
 import * as Views from './js/views.js';
 import * as Hud from './js/hud.js?v=0900';
@@ -347,7 +353,7 @@ import { loadSettings, applyToSource } from './js/settings.js';
 import {loadScannedTrees,ScannedTrees} from './living/scanned-trees.mjs?v=0950';
 import {StaticVisibility} from './living/static-visibility.mjs?v=0958';
 import {Progress} from './living/progress.mjs?v=0940';
-import {Interiors} from './living/interiors.mjs?v=0958';
+import {Interiors} from './living/interiors.mjs?v=0959';
 import {TerrainInspector} from './living/terrain-inspector.mjs';
 import {MeleeContactQueue} from './living/melee-contact.mjs?v=0894';
 import {GameEffects} from './living/effects.mjs?v=089p4';
@@ -357,7 +363,8 @@ import {PursuitState} from './living/pursuit.mjs';
 import {CrimeSystem,sweptContact} from './living/crime.mjs';
 import {upgradeCar} from './living/high-assets.mjs?v=0940';
 import { WorldState } from './living/world-state.mjs?v=0950';
-import { LivingLondon } from './living/living.mjs?v=0953';
+import {journeys} from './living/journeys59.mjs?v=0959';
+import { LivingLondon } from './living/living.mjs?v=0959';
 import { loadMaterials,NORMAL_GLSL } from './living/pbr.mjs';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 let PBR=null;
@@ -375,7 +382,7 @@ const I18N={
     look:'Look',lookLondon:'London mood',lookNatural:'Natural',
     helpDrive:'<b>Drive</b>　<span class="k">W/S</span> throttle / brake · <span class="k">A/D</span> steer · <span class="k">Space</span> handbrake · <span class="k">V</span> change vehicle · <span class="k">C</span> camera · <span class="k">R</span> back on road',
     car_cab:'Black cab',car_car:'Car',car_routemaster:'Routemaster bus',car_van:'Van',car_bus:'Double-decker bus',car_moto:'Roadster motorcycle',car_bike:'Bicycle',carReset:'Back on the road',carUnavailable:'No clear space for this vehicle',bikeStations:'Shared bicycle stations',quality:'Quality',qLow:'Fast',qMid:'Balanced',qHigh:'Detailed',attr:'Map data © OpenStreetMap contributors (ODbL). Ordinary building facades are generated in a London style.',
-    lockHint:'Click to lock the view (or hold the left button and drag) · Esc to release',langBtn:'中文',
+    lockHint:'Click to lock the view (or hold the left button and drag) · Esc to release',langBtn:'ZH',
     noData:'city-data.js is missing — keep it in the same folder as index.html',
     helpOrbit:'<b>Orbit</b>　<span class="k">Left drag</span> rotate · <span class="k">Right drag</span> pan · <span class="k">Wheel</span> zoom · <span class="k">WASD</span> move · <span class="k">Q/E</span> turn',
     helpWalk:'<b>Walk</b>　<span class="k">Click</span> lock mouse · <span class="k">WASD</span> walk · <span class="k">Shift</span> jog · <span class="k">Space</span> jump · <span class="k">V</span> 1st/3rd person · <span class="k">[ ]</span> camera · <span class="k">Esc</span> release',
@@ -3379,6 +3386,7 @@ async function init(){
   const compassDir=new THREE.Vector3();
   const heading=()=>{const cam=mode==='walk'?player.view.camera:camera;cam.getWorldDirection(compassDir);return Math.atan2(compassDir.x,-compassDir.z)};
   living.gps=new StreetNavigation({ground,heading,airborne:()=>!!player?.flight,router:new Router(buildGraph(r=>r.kind==='car')),footRouter:new Router(buildGraph(r=>r.type!=='motorway'&&r.type!=='motorway_link'),{walk:true}),getMode:()=>mode,position:gpsPos,rooms:()=>living.interiors.rooms,mission:()=>missions.currentTarget(),places:[...viewingPlaces,...missions.places.filter(p=>!p.counter&&p.name!=='Strand · 取件车')],range:RH,notify:showToast,openMap:open=>living.experience.map(open)});
+  journeys(living,()=>player,()=>missions.state==='free'&&!pursuit.level);
   living.locationBanner=createLocationBanner({city:CITY,latLonToWorld:window.CityWorld.latLonToWorld,isWater,getYear:()=>warp.retro?1997:2026});
   const navMarker=new THREE.Group();navMarker.name='Active navigation destination';
   const enamel=new THREE.MeshBasicMaterial({color:0x80dbca,transparent:true,opacity:.76,depthWrite:false});

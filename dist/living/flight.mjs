@@ -24,16 +24,17 @@ export function flyPlayer(p,dt,controls) {
  const sustain=f.turnDelay===0&&glide&&forward>.55&&alignment>.8&&f.age>.55;
  const run=sustain?Math.min(1,(f.run||0)+dt/2.15):0;
  f.run=run;
+ const topSpeed=Math.min(120,Math.max(54,Number(p.cruiseLimit)||54));
  let space=open;
  if(sustain&&space>0){
    // Ease off ahead of nearby roofs without auto-piloting up or sideways.
-   for(const ahead of [8,17,29]){
+   for(const ahead of [8,17,29,Math.max(30,topSpeed*.56)]){
      const x=pos.x+dx*ahead,z=pos.z+dz*ahead;
      space=Math.min(space,smooth((pos.y-controls.surface(x,z)-1)/9),smooth((controls.limit-Math.hypot(x,z))/16));
    }
  }
  f.cruise=smooth(run)*space*smooth((forward-.55)/.4);
- const speed=dive?42+14*open:glide?34+20*f.cruise:16+3*open;
+ const speed=dive?42+14*open:glide?34+(topSpeed-34)*f.cruise:16+3*open;
  const steer=1-Math.exp(-(moving<=.06?11:alignment<.5?13:9)*dt);
  p.vel.x+=(dx*speed-p.vel.x)*steer;p.vel.z+=(dz*speed-p.vel.z)*steer;
  const landingSpeed=-Math.min(8,Math.max(.55,f.altitude*3));

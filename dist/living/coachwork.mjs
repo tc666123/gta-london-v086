@@ -125,6 +125,9 @@ function hull(b,d,stations){
  };
  const zs=new Set(stations.map(p=>p[0]));
  for(const a of axles)for(let i=0;i<=archSteps;i++)zs.add(a+arch*Math.sin(pi*(i/archSteps-.5)));
+ // At the edge of the wheel opening the arch ends at axle height.
+ // A short return down to the sill keeps the whole lower skirt at floor level.
+ if(d.bus)for(const a of axles)for(const s of sides)zs.add(a+s*(arch+.034));
  const slices=[...zs].sort((a,b)=>a-b);
  const step=t=>slices[Math.round(t*(slices.length-1))];
  const foot=z=>Math.max(base,...axles.map(a=>Math.abs(z-a)<=arch+1e-6?r+Math.sqrt(Math.max(0,arch**2-(z-a)**2)):base));
@@ -280,15 +283,22 @@ function doubleDeck(b,d){
    const height=upper?2.88:1.19,h=upper?1.064:1.208;
    const stop=upper?z:lowerEnd;
    const start=!upper&&classic&&s>0?a+1.045:a;
-   const count=upper?(classic?7:9):(classic?5:8),gap=(stop-start)/count;
+   const count=upper?(classic?7:9):(classic?5:8),pitch=(stop-start)/count;
    for(let i=0;i<count;i++){
-    const p=start+gap*i,door=s===1&&!upper&&!classic&&(i===count-1||i===3);
+    const split=s===1&&!upper&&!classic?Math.max(stop-pitch,d.axles[1]+d.r+.09):stop-pitch;
+    const p=i===count-1?split:start+pitch*i;
+    const gap=(i===count-1?stop:i===count-2?split:start+pitch*(i+1))-p,door=s===1&&!upper&&!classic&&(i===count-1||i===3);
     if(door){
      const centre=p+gap*.5;
-     b.trim.box(s*w,.762,centre,.021,1.005,gap-.02,jet);
+     // Match the red rocker panel, leaving daylight below both doors.
+     const sill=d.base+.014;
+     b.trim.box(s*w,(1.252+sill)/2,centre,.021,1.252-sill,gap-.02,jet);
+     b.paint.box(s*(w+.018),sill+.095,centre,.022,.19,gap-.02,one);
+     b.trim.box(s*(w+.031),sill+.201,centre,.016,.029,gap-.03,steel);
+     b.trim.box(s*(w+.032),sill+.021,centre,.018,.028,gap-.03,seal);
      for(const offset of [-.25,.25]){
-      b.glass.patch((u,t)=>[s*(w+.018),.423+t*.701,centre+(offset+(u-.5)*.423)*gap],1,1,one,true);
-      b.trim.rod([s*(w+.021),.354,centre+offset*gap],[s*(w+.021),1.17,centre+offset*gap],.013,0xe6ae44);
+      b.glass.patch((u,t)=>[s*(w+.018),.543+t*.581,centre+(offset+(u-.5)*.423)*gap],1,1,one,true);
+      b.trim.rod([s*(w+.021),.557,centre+offset*gap],[s*(w+.021),1.17,centre+offset*gap],.013,0xe6ae44);
      }
     }
     const pieces=door?2:1;

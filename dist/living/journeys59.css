@@ -1,0 +1,37 @@
+#trip-settings:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:1/-1;padding:16px;background:linear-gradient(120deg,#192a31,#0c161d);border-block:1px solid #ddc08277;font:14px/1.5 system-ui;text-align:left;color:#fff1d1}
+#trip-settings :is(label,small,output[role]){grid-column:1/-1}
+#trip-settings input{width:100%;accent-color:#e0bf78}
+#trip-settings select,#satnav #trip-pin{background:#142831;color:#ffe4ad;border:1px solid #bd9953;padding:8px}
+#trip-settings select,#trip-settings output{float:right}
+#trip-settings small{color:#bacecd}
+#ex-menu{overflow:auto;max-height:88dvh}
+#satnav #trip-pin{width:100%;min-height:40px;cursor:pointer;grid-column:1/-1}
+.etch{display:block;width:95px;height:32px;fill:#d2b276;stroke:#4f3922;stroke-width:1.1;filter:drop-shadow(0 1px 2px #0008)}
+#experience .ex-weapon>button[data-action=weapons]{display:flex;align-items:center;gap:9px;grid-column:1/-1;padding:4px 10px!important;border:0!important;border-top:1px solid #ebc97f88!important;background:linear-gradient(105deg,#0a191c77,#111c23e8)!important;cursor:pointer;pointer-events:auto}
+#experience .ex-weapon>button[data-action=weapons] span{font:12px/1.3 system-ui;color:#fff0cb}
+#experience .ex-weapon>button[data-action=weapons]:hover .etch,#ex-sidebar button.selected .etch{fill:#fff1bd}
+#ex-sidebar .etch{width:76px}#ex-sidebar b{flex:1}
+#experience #trip-link{color:#f5d798;font-size:13px!important}
+@media(min-width:701px) and (min-height:521px){
+ body.journey-ui #experience .ex-tools{padding:3px;gap:1px;border:1px solid #efd49452;border-radius:7px;background:linear-gradient(110deg,#0b161ade,#16252bdd);box-shadow:0 5px 16px #04090c29;max-width:none!important}
+ body.journey-ui #experience .ex-tools>button{background:none!important;border:0!important;gap:6px;max-width:none!important;width:auto!important;padding:0 11px!important;font:500 13px/1.2 system-ui!important;box-shadow:none!important;color:#fff5db}
+ body.journey-ui #experience .ex-tools button:is(:hover,:focus-visible,[aria-expanded=true]){background:#967e453f!important;box-shadow:inset 0 -2px #e7c57b!important}
+ #experience #journey-more{display:inline-flex;align-items:center}
+ #experience #journey-more:after{content:attr(title)}
+ #experience #journey-more svg{fill:#e3c892}
+ #experience #journey-more-menu{display:none;position:absolute;top:55px;right:0;min-width:196px;max-height:65vh;overflow:auto;padding:8px;background:#0b191ff7;border:1px solid #cfb47777;border-radius:6px;box-shadow:0 15px 45px #0004}
+ #experience #journey-more-menu[data-open=true]{display:grid;gap:2px}
+ body.journey-ui #experience #journey-more-menu button{font:13px system-ui!important;max-width:none!important;width:100%;justify-content:flex-start;gap:10px;background:transparent!important;border:0!important}
+ body.journey-ui #experience #journey-more-menu .ex-home span{font-size:13px!important;display:inline}
+ body.journey-ui #experience #journey-more-menu .gta-lang-btn:before{content:attr(title)}
+}
+@media(max-width:700px),(max-height:520px){body.journey-ui #experience #trip-link{display:none!important}}
+@media(min-width:701px) and (max-width:1060px){body.journey-ui #experience .ex-tools>button{padding:0 7px!important;font-size:12px!important}body.journey-ui #experience .ex-tools>button svg{display:none}}
+#experience .ex-wheel .etch{max-width:100%;height:25px}
+#experience #trip-access{grid-column:1/-1;color:#f1d79d;display:flex;justify-content:space-between}
+#experience #trip-access:after{content:"Flight  /  Weather  /  Lights   ⌄";font-size:12px;opacity:.81}
+html[lang^="zh"] #experience #trip-access:after{content:"飞行  /  天气  /  夜景   ⌄"}
+#experience #trip-settings select{min-width:11em}
+@media(min-width:701px) and (max-width:1180px) and (min-height:521px){body.journey-ui #journey-compass{top:64px}}
+@media(max-height:520px){body.journey-ui #experience .ex-tools #trip-link{display:none!important}}
+@media(max-width:700px){body.journey-ui #experience .ex-tools #trip-link{display:none!important}}

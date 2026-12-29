@@ -187,6 +187,19 @@ export async function sacredFabric(k,dome,paint,vault){
   for(const x of [2.44,2.91,3.45])box(.089,.014,38,t*x,.034,-42,black,0,0);
   for(let j=0;j<19;j++)box(.275,.012,.275,t*2.67,.034,-24-2*j,black,pi/4,0);
  }
+ // Organ pipes with individual mouths, turned collars and graduated speaking lengths.
+ for(const side of [-1,1]){
+  for(const bay of [-1,0,1]){
+   const x0=side*(5.47+bay*.96);
+   for(let j=-3;j<=3;j++){
+    const x=x0+j*.115,h=4.84+(bay===0?1.27:0)-Math.abs(j)*.24;
+    cylinder(.049,.053,h,x,7.47+h*.5,-21.48,gold,10);
+    lathe([[.018,0],[.046,.28],[.059,.32],[.059,.37],[.049,.39]],x,7.11,-21.48,gold,10);
+    box(.067,.092,.014,x,7.72,-21.429,black,0,0);
+    for(const y of [7.58,7.92,7.47+h])cylinder(.057,.057,.024,x,y,-21.48,gold,10);
+   }
+  }
+ }
  // Small pendant fixtures over the stalls, clear of the processional aisle.
  const lit=k.glass.clone();lit.emissive.setHex(0xffdda2);lit.emissiveIntensity=2.6;k.materials.push(lit);
  for(const t of [-1,1])for(const z of [-34,-46,-58]){
@@ -199,6 +212,12 @@ export async function sacredFabric(k,dome,paint,vault){
    const curve=new T.QuadraticBezierCurve3(new T.Vector3(x,7.51,z),new T.Vector3(x+c*.51,6.8,z+s*.51),new T.Vector3(x+c*.61,7.4,z+s*.61));
    add(new T.TubeGeometry(curve,7,.025,5),gold);
    cylinder(.05,.074,.26,x+c*.61,7.53,z+s*.61,lit,8);
+   const chain=Array.from({length:9},(_,i)=>{
+    const b=a+i*pi/40;
+    return new T.Vector3(x+.605*Math.cos(b),7.33-.29*Math.sin(i*pi/8),z+.605*Math.sin(b));
+   });
+   add(new T.TubeGeometry(new T.CatmullRomCurve3(chain),8,.012,4),gold);
+   for(const v of [chain[2],chain[4],chain[6]])lathe([[.002,-.14],[.041,-.072],[.008,0]],v.x,v.y,v.z,lit,6);
    lathe([[.01,-.54],[.048,-.39],[.018,-.32],[.014,-.05]],x+c*.61,7.36,z+s*.61,lit,6);
   }
  }

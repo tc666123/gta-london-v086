@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {entryInfo} from './entrance-catalog.mjs?v=0954';
+import {entryInfo} from './entrance-catalog.mjs?v=0959';
 const lang=()=>globalThis.GtaPresentation?.language==='en'?'en':'zh';
 const text=(zh,en)=>lang()==='en'?en:zh;
 export class EntranceWayfinding{
@@ -16,7 +16,7 @@ export class EntranceWayfinding{
    else L.gps?.navigateInterior(room.id);
   };this.el.append(button);this.items.push({room,button,near:false});this.refresh();
  }
- refresh(){this.shortcut.textContent='⌑ '+text('室内入口','Enterable interiors')+' · '+this.items.length;this.shortcut.title=text('查看可进入的建筑并导航至金色门口','Find enterable buildings and navigate to their gold doorways');for(const {room,button}of this.items){const info=entryInfo(room,lang());button.querySelector('small').textContent=text('可进入 · 室内','ENTERABLE · INTERIOR');button.querySelector('b').textContent=info.name;button.setAttribute('aria-label',info.name+' · '+text('进入或导航至入口','Enter or navigate to entrance'));}}
+ refresh(){const item=document.querySelector('#ex-menu [data-action="interiors"]');if(item){item.dataset.uiEn='Interior entrances · '+this.items.length;item.dataset.uiZh='室内入口 · '+this.items.length+' 处';item.textContent=text(item.dataset.uiZh,item.dataset.uiEn)}this.shortcut.textContent='⌑ '+text('室内入口','Enterable interiors')+' · '+this.items.length;this.shortcut.title=text('查看可进入的建筑并导航至金色门口','Find enterable buildings and navigate to their gold doorways');for(const {room,button}of this.items){const info=entryInfo(room,lang());button.querySelector('small').textContent=text('可进入 · 室内','ENTERABLE · INTERIOR');button.querySelector('b').textContent=info.name;button.setAttribute('aria-label',info.name+' · '+text('进入或导航至入口','Enter or navigate to entrance'));}}
  update(dt){const I=this.I,L=I.W.living;this.age+=dt;const sync=this.age>=.2;if(sync)this.age=0;
   const active=!!I.active;this.exit.hidden=!active||L.photo||I.dialog.open;
   this.shortcut.hidden=active||!this.items.length||!!document.getElementById('loading')||L.photo||L.paused||document.body.classList.contains('ex-map-open')||document.body.classList.contains('hidden-ui');
