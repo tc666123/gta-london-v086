@@ -69,7 +69,7 @@ export function greatCourt(){
  for(const s of [-1,1]){
   for(let j=0;j<62;j++){
    const a=s*(.35+j*.022);
-   trim.box(23.08*Math.sin(a),1.35+.154*j,23.08*Math.cos(a),.55,.049,.08,glass,-s*.29,a);
+   trim.box(23.08*Math.sin(a),1.35+.154*j,23.08*Math.cos(a),.548,.049,.08,glass,s*Math.atan2(.154,.022*23.08),a);
    if(j%4===0)trim.box(23.08*Math.sin(a),1.245+.154*j,23.08*Math.cos(a),.035,.25,.043,glass,0,a);
   }
   for(let i=0;i<62;i++){

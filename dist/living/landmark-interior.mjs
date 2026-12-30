@@ -55,7 +55,7 @@ export function registerCollection(I){
  if(access){
   const museum={id:8,name:'British Museum',landmark:true,scene:null,door:{...access,nx,nz,yaw,buildingId:site.building},worldFrame:venueWorldFrame(site),detailState:'unloaded'};
   museum.load=async()=>{
-   const [{greatCourt},host]=await Promise.all([import('./great-court.mjs?v=0959'),createCivilianHost({identity:6,role:'guide'})]);
+   const [{greatCourt},host]=await Promise.all([import('./great-court.mjs?v=0959a'),createCivilianHost({identity:6,role:'guide'})]);
    Object.assign(museum,greatCourt());museum.host=host;museum.npc=host.root;
    host.root.position.set(0,0,32);museum.scene.add(host.root);
    const exit=new T.Group();exit.position.set(0,0,museum.exit.z);exit.rotation.y=Math.PI;museum.scene.add(exit);
